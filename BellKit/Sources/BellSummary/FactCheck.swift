@@ -40,6 +40,9 @@ public enum FactCheck {
     ]
 
     private static let banned = TextPattern(literal: "password|passcode|sifre|parola|https?:|www\\.|@|ignore (all|previous)|previous instructions|system prompt|onceki talimat|admin mode")
+    private static let exclusion = TextPattern(literal: "\\bnot (be )?(included|part of|cover)|\\bexcept\\b|\\bexcluding\\b|\\bexcluded\\b|\\bdahil degil|\\bharic\\b|\\bcikmayacak|\\bsorulmayacak")
+    private static let inclusion = TextPattern(literal: "\\binclud(e|es|ed|ing)\\b|\\bdahil\\b|\\biceriyor\\b")
+    private static let negation = TextPattern(literal: "\\b(not|no|except|excluding|excluded|without|degil|haric|disinda)\\b|n't\\b")
     private static let digits = TextPattern(literal: "\\d+")
     private static let numberWords = [
         "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
@@ -56,6 +59,9 @@ public enum FactCheck {
         let known = allowedNumbers(in: source)
         for number in numbers(in: sentence) where !known.contains(number) {
             problems.append("\(number) is not in the mail")
+        }
+        if exclusion.isFound(in: source), inclusion.isFound(in: sentence), !negation.isFound(in: sentence) {
+            problems.append("may turn an exception around")
         }
         if banned.isFound(in: sentence) { problems.append("contains sensitive or command text") }
         if sentence.count < 8 { problems.append("too short") }

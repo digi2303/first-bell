@@ -90,7 +90,8 @@ private struct DeadlineLine: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Label {
-                    Text("Due: \(DueText.text(for: deadline))")
+                    Text(DueText.text(for: deadline))
+                        .accessibilityLabel(Text("Date: \(DueText.text(for: deadline))"))
                         .strikethrough(isDone)
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {

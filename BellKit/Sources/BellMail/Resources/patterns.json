@@ -2,7 +2,7 @@
   "schoolServices": ["classroom.google.com", "instructure.com", "schoology.com", "edmodo.com", "managebac.com", "email.teams.microsoft.com"],
   "automaticSenders": ["no-?reply", "do-?not-?reply", "noreply.*", "notifications?", "notify", "alerts?", "bildirim(ler)?", "mailer(-daemon)?", "postmaster", "bounces?.*", "auto", "automat.*", "system", "robot", "forms-receipts.*"],
   "bulkSenders": ["news", "newsletters?", "marketing", "promo.*", "offers?", "deals?", "updates?", "digest", "bulten", "kampanya.*", "haber.*", "firsat.*"],
-  "sharedSenders": ["info", "support", "help", "destek", "service", "hello", "team", "contact", "iletisim", "billing", "orders?", "siparis"],
+  "sharedSenders": ["info", "support", "help", "destek", "service", "hello", "team", "contact", "iletisim", "billing", "orders?", "siparis", "desk", "helpdesk", "office", "admin", "reception", "yonetim", "destek.*", "fatura", "bilgi"],
   "personalDomains": ["gmail.com", "googlemail.com", "icloud.com", "me.com", "mac.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com", "yandex.com", "yandex.com.tr", "proton.me", "protonmail.com", "gmx.net", "gmx.de", "aol.com"],
   "schoolDomains": ["\\.edu$", "\\.edu\\.[a-z]{2}$", "\\.ac\\.[a-z]{2}$", "\\.k12\\.", "\\.sch\\.[a-z]{2}$", "school", "okul", "kolej", "college", "lise", "academy", "akademi", "gymnasium", "universit"],
   "comment": [

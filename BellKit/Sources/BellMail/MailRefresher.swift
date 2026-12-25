@@ -220,7 +220,8 @@ public actor MailRefresher {
             let summary = await summaries.summarize(request, usesModel: preferences.usesModel)
             item.sentence = summary.sentence
             item.sentenceSource = summary.isFromModel ? .model : .plain
-            let deadline = chosenDeadline(summary.deadline, options: options, fallback: finder.bestWithoutModel(mentions))
+            let isManipulative = item.verdict == .maybe && InstructionGuard.isFound(in: text)
+            let deadline = isManipulative ? nil : chosenDeadline(summary.deadline, options: options, fallback: finder.bestWithoutModel(mentions))
             try await store.finish(item, deadline: deadline.map { ($0.moment, $0.text) })
         } catch {
             try? await store.countFailedAttempt(item)
@@ -230,7 +231,7 @@ public actor MailRefresher {
     nonisolated private func chosenDeadline(_ choice: MailSummary.Choice, options: [DateMention], fallback: DateMention?) -> DateMention? {
         switch choice {
         case .option(let text): options.first { $0.text == text }
-        case .noDeadline: fallback?.strength == .firm ? fallback : nil
+        case .noDeadline: (fallback?.strength ?? .neutral) >= .event ? fallback : nil
         case .notAsked: fallback
         }
     }

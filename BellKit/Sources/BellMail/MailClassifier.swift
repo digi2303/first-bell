@@ -140,7 +140,7 @@ public struct MailClassifier: Sendable {
             isAutomatic = looksAutomatic || mail.headers?.isAutomatic == true
             let looksBulk = library.bulkSenders.isFound(in: local) || mail.headers?.isBulk == true
             isBulk = looksBulk && !(mail.headers?.isDiscussionList == true && isSchool)
-            isPerson = !isAutomatic && !isBulk && !isSchoolService && !library.sharedSenders.isFound(in: local)
+            isPerson = !isAutomatic && !isBulk && !isSchoolService && (isSchool || !library.sharedSenders.isFound(in: local))
         }
     }
 }

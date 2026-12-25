@@ -6,7 +6,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld yaklaşan teslim"
+            "value" : "%lld yaklaşan"
           }
         }
       }
@@ -311,12 +311,22 @@
         }
       }
     },
+    "Date: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih: %@"
+          }
+        }
+      }
+    },
     "Due soon" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teslimi yaklaşanlar"
+            "value" : "Yaklaşanlar"
           }
         }
       }
@@ -327,16 +337,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yaklaşan veya eksik teslimler"
-          }
-        }
-      }
-    },
-    "Due: %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son teslim: %@"
           }
         }
       }

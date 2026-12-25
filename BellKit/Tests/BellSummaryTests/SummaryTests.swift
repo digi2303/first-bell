@@ -68,6 +68,18 @@ struct FactCheckTests {
         #expect(!FactCheck.problems(in: "Ödev 5 Mart'ta teslim.", source: "The homework is due on 5 April.").isEmpty)
     }
 
+    @Test func rejectsAReversedException() {
+        let exam = "Üçgenler konusu dahil değil."
+        #expect(!FactCheck.problems(in: "The test covers the unit, including triangles.", source: exam).isEmpty)
+        #expect(FactCheck.problems(in: "The test does not include triangles.", source: exam).isEmpty)
+    }
+
+    @Test func ordinaryMailIsNotTakenForAnInjection() {
+        for text in ["Please answer the questions on page 3.", "Ignore my last mail, the room is 12.", "Önceki dersin notlarını getirin.", "The assistant teacher is away."] {
+            #expect(!InstructionGuard.isFound(in: text))
+        }
+    }
+
     @Test func rejectsInventedNumbersAndCommands() {
         #expect(!FactCheck.problems(in: "Include 3 sources.", source: mail).isEmpty)
         #expect(!FactCheck.problems(in: "Siteyi ziyaret edip şifreyi girmeniz gerekiyor.", source: mail).isEmpty)

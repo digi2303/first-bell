@@ -27,6 +27,9 @@ public struct SummaryService: Sendable {
     }
 
     public func summarize(_ request: SummaryRequest, usesModel: Bool) async -> MailSummary {
+        if InstructionGuard.isFound(in: request.subject + "\n" + request.body) {
+            return MailSummary(sentence: SecretRedactor.redact(request.subject, context: request.body), deadline: .notAsked, isFromModel: false)
+        }
         var summary: MailSummary?
         if let model, mode(languageCode: request.languageCode, usesModel: usesModel) == .model {
             summary = try? await model.summarize(request)
@@ -38,7 +41,8 @@ public struct SummaryService: Sendable {
     }
 
     public func isImportant(_ request: SummaryRequest, usesModel: Bool) async -> Bool? {
-        guard let model, mode(languageCode: request.languageCode, usesModel: usesModel) == .model else { return nil }
+        guard let model, mode(languageCode: request.languageCode, usesModel: usesModel) == .model,
+              !InstructionGuard.isFound(in: request.subject + "\n" + request.body) else { return nil }
         return try? await model.isImportant(request)
     }
 }

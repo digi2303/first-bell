@@ -114,6 +114,14 @@ struct ClassifierTests {
         #expect(decision.reason == .markedTeacher)
     }
 
+    @Test func sharedAddressesArePeopleOnlyAtTheSchool() {
+        var input = MailFixture.named("person-en").input
+        input.senderAddress = "office@lakeside.example"
+        #expect(makeClassifier().classify(input).verdict == .important)
+        input.senderAddress = "desk@library.example"
+        #expect(makeClassifier().classify(input).verdict == .maybe)
+    }
+
     @Test func suggestsSchoolDomainsFromAccounts() {
         let accounts = [
             MailAccount(id: "1", name: "A", addresses: ["a@gmail.com", "a@students.lakeside.k12.tr"]),
