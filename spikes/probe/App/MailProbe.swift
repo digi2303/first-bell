@@ -42,6 +42,22 @@ enum MailProbe {
             let box = inbox.element("mbxp", index: index)
             var result: [String: Any] = ["size": timed { try MailEvents.count("mssg", of: box) }]
             let newest = metadata(of: box)
+            if CommandLine.arguments.contains("lookup") {
+                result["accountIDFound"] = (try? MailEvents.get(box.property("mact").property("ID  ")).stringValue?.isEmpty == false) ?? false
+                result["addressCount"] = (try? MailEvents.get(box.property("mact").property("emad")).numberOfItems) ?? -1
+                result["lookup"] = [1, 10, 20].compactMap { position -> String? in
+                    guard newest.identifiers.count >= position else { return nil }
+                    let identifier = newest.identifiers[position - 1]
+                    let start = ContinuousClock.now
+                    let found = try? MailEvents.get(box.element("mssg", identifier: identifier).property("ID  ")).int32Value
+                    return "\(found == identifier) in \(elapsed(start)) s"
+                }
+                let start = ContinuousClock.now
+                let last = min(200, (try? MailEvents.count("mssg", of: box)) ?? 1)
+                let many = try? MailEvents.get(box.elements("mssg", from: 1, through: max(1, last)).property("ID  ")).numberOfItems
+                result["manyIDs"] = "\(many ?? -1) in \(elapsed(start)) s"
+                return result
+            }
             result.merge(newest.report) { first, _ in first }
             result.merge(bodies(of: box, newest: newest)) { first, _ in first }
             return result

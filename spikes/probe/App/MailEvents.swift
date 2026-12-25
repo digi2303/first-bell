@@ -17,6 +17,10 @@ struct MailObject {
         specifier(want: type, form: "indx", data: NSAppleEventDescriptor(int32: Int32(index)))
     }
 
+    func element(_ type: String, identifier: Int32) -> MailObject {
+        specifier(want: type, form: "ID  ", data: NSAppleEventDescriptor(int32: identifier))
+    }
+
     func all(_ type: String) -> MailObject {
         var ordinal = fourCharCode("all ")
         let data = NSAppleEventDescriptor(descriptorType: fourCharCode("abso"), bytes: &ordinal, length: 4)!
