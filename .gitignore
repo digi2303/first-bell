@@ -13,3 +13,4 @@ xcuserdata/
 *.dmg
 *.private
 spikes/**/output/
+xcshareddata/swiftpm/configuration/

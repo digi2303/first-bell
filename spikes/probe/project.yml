@@ -2,15 +2,18 @@ name: BellProbe
 options:
   deploymentTarget:
     macOS: "14.0"
+packages:
+  BellKit:
+    path: ../../BellKit
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    ONLY_ACTIVE_ARCH: NO
+    ONLY_ACTIVE_ARCH: YES
     ARCHS: "arm64 x86_64"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "3"
+    CURRENT_PROJECT_VERSION: "4"
 targets:
   BellProbe:
     type: application
@@ -18,6 +21,12 @@ targets:
     sources: [App]
     dependencies:
       - target: BellProbeWidget
+      - package: BellKit
+        product: BellCore
+      - package: BellKit
+        product: BellMail
+      - package: BellKit
+        product: BellSummary
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.digi.firstbell.probe
@@ -56,4 +65,4 @@ schemes:
       targets:
         BellProbe: all
     run:
-      config: Release
+      config: Debug
