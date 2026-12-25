@@ -14,3 +14,4 @@ xcuserdata/
 *.private
 spikes/**/output/
 xcshareddata/swiftpm/configuration/
+BellKit/Package.resolved

@@ -16,7 +16,7 @@
    scripts/release.sh
    ```
 
-   It checks for leaked keys, runs all tests, builds for Apple silicon and Intel, signs, makes the DMG and writes the update feed to `site/appcast.xml`. It publishes nothing. The first time, your Mac asks whether Terminal may control Finder. This is for the layout of the DMG.
+   It checks for leaked keys, runs all tests, builds for Apple silicon and Intel, signs, makes the DMG and writes the update feed `appcast.xml` next to it. It publishes nothing. The first time, your Mac asks whether Terminal may control Finder. This is for the layout of the DMG.
 
 4. Open the DMG from `~/Library/Caches/FirstBellRelease/<version>` and try the app.
 5. Publish the files first, then the feed. The other way round, people would be offered an update that is not there yet.
@@ -30,7 +30,7 @@
    ```
 
    ```bash
-   git add site/appcast.xml && git commit -m "Publish $version" && git push
+   cp ~/Library/Caches/FirstBellRelease/$version/appcast.xml site/ && git add site/appcast.xml && git commit -m "Publish $version" && git push
    ```
 
 The website is published on its own when something in `site` changes.

@@ -11,7 +11,7 @@ let package = Package(
         .library(name: "BellSummary", targets: ["BellSummary"])
     ],
     dependencies: [
-        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.12.1")
+        .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.12.1")
     ],
     targets: [
         .target(name: "BellGlance"),
