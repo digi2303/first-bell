@@ -22,9 +22,9 @@ struct KeeperNotice: View {
         if let problem = model.keeperProblem {
             VStack(alignment: .leading, spacing: 6) {
                 switch problem {
-                case .remindersDenied: NoticeLine(systemImage: "hand.raised", text: "First Bell may not use Reminders. You can allow it in System Settings.")
-                case .calendarDenied: NoticeLine(systemImage: "hand.raised", text: "First Bell may not add to Calendar. You can allow it in System Settings.")
-                case .failed: NoticeLine(systemImage: "exclamationmark.triangle", text: "The deadline could not be added. Please try again.")
+                case .remindersDenied: NoticeLine(systemImage: "hand.raised", text: "First Bell doesn\u{2019}t have access to Reminders. You can allow it in System Settings.")
+                case .calendarDenied: NoticeLine(systemImage: "hand.raised", text: "First Bell doesn\u{2019}t have access to Calendar. You can allow it in System Settings.")
+                case .failed: NoticeLine(systemImage: "exclamationmark.triangle", text: "The deadline couldn\u{2019}t be added. Try again.")
                 }
                 HStack {
                     if problem != .failed {
@@ -43,12 +43,12 @@ struct NotificationOffer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Get a notification when a brief is ready?", systemImage: "bell.badge")
+            Label("Want a notification when your brief is ready?", systemImage: "bell.badge")
                 .font(.callout.weight(.medium))
             HStack {
                 Button("Turn on") { model.askForNotifications() }
                     .buttonStyle(.borderedProminent)
-                Button("No thanks") { model.changeBriefPreferences { $0.hidesNotificationOffer = true } }
+                Button("Not now") { model.changeBriefPreferences { $0.hidesNotificationOffer = true } }
             }
             .controlSize(.small)
         }
@@ -67,38 +67,38 @@ struct PhaseNotice: View {
         case .starting, .ready:
             EmptyView()
         case .notAsked:
-            NoticeCard(systemImage: "envelope", title: "Connect Apple Mail", text: "First Bell reads your recent mail in Apple Mail and shows what matters. It never sends, changes or deletes anything. Your Mac will ask for permission.") {
+            NoticeCard(systemImage: "envelope", title: "Connect Apple Mail", text: "First Bell looks through your recent mail and picks out what\u{2019}s important. It never sends, changes or deletes anything. Your Mac will ask you for permission.") {
                 Button("Connect Mail") { Task { await model.refresh(asking: true) } }
                     .buttonStyle(.borderedProminent)
             }
         case .denied:
-            NoticeCard(systemImage: "hand.raised", title: "Permission is missing", text: "Open Automation in System Settings and switch on Mail under First Bell. Then try again.") {
+            NoticeCard(systemImage: "hand.raised", title: "First Bell can\u{2019}t read your mail", text: "In System Settings, open Automation and turn on Mail under First Bell. Then try again.") {
                 Button("Open System Settings") { model.openAutomationSettings() }
                     .buttonStyle(.borderedProminent)
                 TryAgainButton()
             }
         case .mailClosed:
-            NoticeCard(systemImage: "envelope", title: "Mail is closed", text: "Open Mail to see new messages. In Settings you can let First Bell open it quietly in the background.") {
+            NoticeCard(systemImage: "envelope", title: "Mail is closed", text: "Open Mail to get new messages. If you like, First Bell can open it in the background for you. You\u{2019}ll find that in Settings > Mail.") {
                 Button("Open Mail") { model.openMailApp() }
                     .buttonStyle(.borderedProminent)
                 TryAgainButton()
             }
         case .mailMissing:
-            NoticeCard(systemImage: "envelope", title: "Apple Mail was not found", text: "First Bell needs the Mail app that comes with your Mac.") {
+            NoticeCard(systemImage: "envelope", title: "Can\u{2019}t find Apple Mail", text: "First Bell works with the Mail app that comes with your Mac.") {
                 TryAgainButton()
             }
         case .noAccounts:
-            NoticeCard(systemImage: "person.crop.circle.badge.plus", title: "Mail has no account yet", text: "Add your account in Mail. In Mail, choose Mail, then Add Account, and sign in. If your school blocks this, please ask its IT staff.") {
+            NoticeCard(systemImage: "person.crop.circle.badge.plus", title: "There\u{2019}s no account in Mail yet", text: "Open Mail, choose Mail > Add Account and sign in. If your school doesn\u{2019}t allow this, ask its IT team.") {
                 Button("Open Mail") { model.openMailApp() }
                     .buttonStyle(.borderedProminent)
                 TryAgainButton()
             }
         case .notResponding:
-            NoticeCard(systemImage: "hourglass", title: "Mail is not answering", text: "Mail may be busy with new messages. Try again in a minute.") {
+            NoticeCard(systemImage: "hourglass", title: "Mail isn\u{2019}t responding", text: "It may be busy getting new mail. Try again in a minute.") {
                 TryAgainButton()
             }
         case .storageFailed:
-            NoticeCard(systemImage: "externaldrive.badge.exclamationmark", title: "First Bell cannot open its data", text: "Check that your Mac has free space, then quit and open First Bell again.") {
+            NoticeCard(systemImage: "externaldrive.badge.exclamationmark", title: "First Bell can\u{2019}t open its data", text: "Make sure your Mac has some free space, then quit First Bell and open it again.") {
                 EmptyView()
             }
         }

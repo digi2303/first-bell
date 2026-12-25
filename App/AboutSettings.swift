@@ -7,19 +7,19 @@ struct PrivacySettings: View {
     var body: some View {
         Form {
             Section {
-                Text("First Bell saves senders, subjects, short summaries, dates, your rules and your briefs. It does not save the full text of your mail, and it does not send any of it. The app only connects to the internet to look for updates.")
+                Text("First Bell saves senders, subjects, short summaries, dates, your rules and your briefs. It doesn\u{2019}t save the full text of your mail and never sends any of this anywhere. It only goes online to check for updates.")
                     .fixedSize(horizontal: false, vertical: true)
                 LabeledContent("Saved on this Mac") {
                     Button("Show in Finder") { model.showDataFolder() }.disabled(model.isDemo)
                 }
-                Picker("Keep history for", selection: Binding(
+                Picker("Keep briefs for", selection: Binding(
                     get: { model.briefPreferences.historyDays },
                     set: { days in model.changeBriefPreferences { $0.historyDays = days } }
                 )) {
                     ForEach([30, 90, 180, 365], id: \.self) { Text("\($0) days").tag($0) }
                 }
             } header: {
-                Text("Your data")
+                Text("What First Bell saves")
             }
             Section {
                 LabeledContent("Delete everything") {
@@ -27,17 +27,17 @@ struct PrivacySettings: View {
                         .disabled(model.isDeleting)
                 }
             } footer: {
-                Text("Your mail in Apple Mail is not touched. Entries you added to Reminders or Calendar stay there.")
+                Text("Your mail stays as it is, and so does anything you added to Reminders or Calendar.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .confirmationDialog("Delete all First Bell data?", isPresented: $isAsking) {
+        .confirmationDialog("Delete everything First Bell has saved?", isPresented: $isAsking) {
             Button("Delete everything", role: .destructive) { Task { await model.deleteEverything() } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This removes all summaries, deadlines, briefs, rules and settings from this Mac. It cannot be undone. Setup starts again.")
+            Text("This deletes all summaries, deadlines, briefs, rules and settings from this Mac. You can\u{2019}t undo it, and you\u{2019}ll go through setup again.")
         }
     }
 }
@@ -59,8 +59,18 @@ struct AboutSettings: View {
                         Text("Made by \("Ege Kahveci")").foregroundStyle(.secondary)
                     }
                 }
-                Text("First Bell is not connected to any school or to Apple.")
+                Text("First Bell isn\u{2019}t affiliated with any school or with Apple.")
                     .foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle("Check for updates automatically", isOn: Binding(get: { model.updater.checksAutomatically }, set: { model.updater.setChecksAutomatically($0) }))
+                    .disabled(model.isDemo)
+                LabeledContent("Updates") {
+                    Button("Check now") { model.updater.check() }
+                        .disabled(!model.updater.canCheck)
+                }
+            }
+            Section {
                 if let website = WebAddress.website { Link("Website", destination: website) }
                 if let source = WebAddress.source { Link("Source code", destination: source) }
             }
@@ -68,7 +78,7 @@ struct AboutSettings: View {
                 LicenseRow(name: "GRDB.swift", file: "GRDB")
                 LicenseRow(name: "Sparkle", file: "Sparkle")
             } header: {
-                Text("Open source software used")
+                Text("Open source software in First Bell")
             }
         }
         .formStyle(.grouped)

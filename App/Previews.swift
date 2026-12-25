@@ -33,8 +33,8 @@ import SwiftUI
     MailSettings().environment(BellModel.demo(arguments: ["--plain", "--domain-types", "--teacher"])).frame(width: 700, height: 480)
 }
 
-#Preview("Rules for teachers") {
-    RuleSettings().environment(BellModel.demo(arguments: ["--plain", "--teacher"])).frame(width: 700, height: 300)
+#Preview("Important mail for teachers") {
+    ImportanceSettings().environment(BellModel.demo(arguments: ["--plain", "--teacher"])).frame(width: 700, height: 420)
 }
 
 #Preview("Not important") {

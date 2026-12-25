@@ -66,6 +66,7 @@ final class BellModel {
     let isDemo: Bool
     private var showsSetupInDemo = false
     private var hasOwnDeadlineInDemo = false
+    private var opensMailInDemo = false
     private(set) var showsSettingsInDemo = false
     private let store: BellStore?
     private let refresher: MailRefresher?
@@ -124,6 +125,7 @@ final class BellModel {
         if arguments.contains("--history") { model.show(.history) }
         if arguments.contains("--deadlines") { model.show(.deadlines) }
         if arguments.contains("--own-deadline") { model.hasOwnDeadlineInDemo = true }
+        if arguments.contains("--openable") { model.opensMailInDemo = true }
         if arguments.contains("--setup") { model.showsSetupInDemo = true }
         if arguments.contains("--settings") { model.showsSettingsInDemo = true }
         if arguments.contains("--help-window") { model.openHelp() }
@@ -432,10 +434,11 @@ final class BellModel {
     }
 
     func canOpen(_ messageID: String) -> Bool {
-        !isDemo && messageID.contains("@")
+        (!isDemo || opensMailInDemo) && messageID.contains("@")
     }
 
     func open(_ messageID: String) {
+        guard !isDemo else { return }
         let identifier = messageID.trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
         guard let encoded = "<\(identifier)>".addingPercentEncoding(withAllowedCharacters: .alphanumerics),
               let url = URL(string: "message://\(encoded)") else { return }

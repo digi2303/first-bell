@@ -47,7 +47,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(app.buttons["setup-finish"].waitForExistence(timeout: 5))
         for step in ["mail", "firstBrief", "extras"] { XCTAssertEqual(value(of: step, in: app), "Not done yet") }
         app.buttons["step-firstBrief"].click()
-        XCTAssertTrue(app.staticTexts["First Bell needs your mail to prepare a brief."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Connect your mail first, and your brief will show up here."].waitForExistence(timeout: 5))
     }
 
     func testRefusedPermissionOffersSystemSettings() {
@@ -64,7 +64,7 @@ final class SetupTests: XCTestCase {
         let app = launch("--help-window")
         XCTAssertTrue(app.buttons["check-now"].waitForExistence(timeout: 10))
         app.buttons["check-now"].click()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "value CONTAINS 'First Bell can read Mail.' OR label CONTAINS 'First Bell can read Mail.'")).firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "value CONTAINS 'First Bell can read your mail.' OR label CONTAINS 'First Bell can read your mail.'")).firstMatch.waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["Check again"].waitForExistence(timeout: 5))
     }
 
@@ -90,8 +90,8 @@ final class SetupTests: XCTestCase {
 
     func testAllSettingsTabsAreReachable() {
         for (language, tabs) in [
-            ("en", ["General", "Mail", "School alerts", "Rules", "Briefs", "Privacy", "About"]),
-            ("tr", ["Genel", "Mail", "Okul bildirimleri", "Kurallar", "G\u{00FC}nl\u{00FC}k \u{00F6}zetler", "Gizlilik", "Hakk\u{0131}nda"])
+            ("en", ["General", "Mail", "Important mail", "Briefs", "Privacy", "About"]),
+            ("tr", ["Genel", "Mail", "\u{00D6}nemli mailler", "\u{00D6}zetler", "Gizlilik", "Hakk\u{0131}nda"])
         ] {
             let app = launch("--settings", language: language)
             XCTAssertTrue(app.buttons[tabs[0]].firstMatch.waitForExistence(timeout: 10))
@@ -111,9 +111,9 @@ final class SetupTests: XCTestCase {
     }
 
     func testTeacherModeHidesTheTeacherList() {
-        let hint = "Choose This is a teacher on a mail to add its sender."
+        let hint = "To add a teacher, choose \u{201C}This is a teacher\u{201D} from the menu next to one of their mails."
         let app = launch("--settings")
-        let rules = app.buttons["Rules"].firstMatch
+        let rules = app.buttons["Important mail"].firstMatch
         XCTAssertTrue(rules.waitForExistence(timeout: 10))
         rules.click()
         XCTAssertTrue(app.staticTexts[hint].waitForExistence(timeout: 5))
@@ -140,7 +140,7 @@ final class SetupTests: XCTestCase {
             app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98)).hover()
             var findings: Set<String> = []
             let drawnByTheSystem: Set<XCUIElement.ElementType> = [.group, .other, .popUpButton]
-            let systemTitles = ["First Bell Help", "Privacy", "Rules", "Today", "History", "Deadlines"]
+            let systemTitles = ["First Bell Help", "Privacy", "Important mail", "Today", "History", "Deadlines"]
             try app.performAccessibilityAudit { issue in
                 guard let element = issue.element else { return true }
                 let text = element.value as? String ?? element.label
@@ -160,7 +160,7 @@ final class SetupTests: XCTestCase {
         let recap = app.staticTexts["Haftal\u{0131}k \u{00F6}zet"].firstMatch
         XCTAssertTrue(recap.waitForExistence(timeout: 10))
         recap.click()
-        XCTAssertTrue(app.staticTexts["Haftan\u{0131}n \u{00F6}nemli mailleri"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Bu haftan\u{0131}n \u{00F6}nemli mailleri"].waitForExistence(timeout: 5))
         let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         picture.name = "recap"
         picture.lifetime = .keepAlways
@@ -199,11 +199,35 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Geography essay"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Art poster"].exists)
         app.descendants(matching: .any)["Mark as done"].firstMatch.click()
-        XCTAssertTrue(app.staticTexts["Finished"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Completed"].waitForExistence(timeout: 5))
         choose("Delete\u{2026}", for: "Geography essay", in: app)
         XCTAssertTrue(app.buttons["deadline-delete"].waitForExistence(timeout: 5))
         app.buttons["deadline-delete"].click()
         XCTAssertTrue(app.staticTexts["Geography essay"].waitForNonExistence(timeout: 5))
+    }
+
+    func testMailOpensWithOneClickOnItsText() {
+        let app = launch("--deadlines", "--openable")
+        let subject = app.staticTexts["Lab report"].firstMatch
+        XCTAssertTrue(subject.waitForExistence(timeout: 10))
+        let open = app.buttons.matching(NSPredicate(format: "label == 'Open in Mail'")).firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertTrue(open.isHittable)
+        XCTAssertTrue(open.frame.contains(subject.frame))
+        app.descendants(matching: .any)["Mark as done"].firstMatch.click()
+        XCTAssertTrue(app.staticTexts["Completed"].waitForExistence(timeout: 5))
+    }
+
+    func testSettingsAndHelpAreInTheMainWindow() {
+        let app = launch("--deadlines")
+        let settings = app.buttons["Settings\u{2026}"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.click()
+        XCTAssertTrue(app.buttons["Privacy"].firstMatch.waitForExistence(timeout: 5))
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(app.buttons["Privacy"].firstMatch.waitForNonExistence(timeout: 5))
+        app.buttons["Help"].firstMatch.click()
+        XCTAssertTrue(app.buttons["check-now"].waitForExistence(timeout: 5))
     }
 
     func testSearchFindsMailInOldBriefs() {

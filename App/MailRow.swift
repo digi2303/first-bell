@@ -6,30 +6,38 @@ struct MailRow: View {
     @State private var isChoosingRule = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(mail.item.displaySender)
-                    .font(.body.weight(.semibold))
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                Text(mail.item.receivedAt, format: receivedFormat)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                MailActions(mail: mail, isChoosingRule: $isChoosingRule)
-            }
-            if showsSubject {
-                Text(mail.item.subject)
-                    .font(.callout.weight(.medium))
-                    .lineLimit(2)
-            }
-            Text(mail.item.sentence ?? mail.item.subject)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            RowMark(deadline: mail.deadline)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(mail.item.displaySender)
+                        .font(.body.weight(.semibold))
+                        .lineLimit(1)
+                        .allowsHitTesting(false)
+                    Spacer(minLength: 4)
+                    Text(mail.item.receivedAt, format: receivedFormat)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .allowsHitTesting(false)
+                    MailActions(mail: mail, isChoosingRule: $isChoosingRule)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    if showsSubject {
+                        Text(mail.item.subject)
+                            .lineLimit(2)
+                    }
+                    Text(mail.item.sentence ?? mail.item.subject)
+                        .foregroundStyle(showsSubject ? .secondary : .primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let deadline = mail.deadline { DeadlineLine(deadline: deadline) }
+                    if let event = DueText.event(mail.item) { EventLine(text: event) }
+                }
                 .font(.callout)
-                .fixedSize(horizontal: false, vertical: true)
-                .help(showsSubject ? "" : mail.item.subject)
-            if let deadline = mail.deadline { DeadlineLine(deadline: deadline) }
-            if let event = DueText.event(mail.item) { EventLine(text: event) }
-            if isChoosingRule { RulePicker(item: mail.item, isShown: $isChoosingRule) }
+                .allowsHitTesting(false)
+                if isChoosingRule { RulePicker(item: mail.item, isShown: $isChoosingRule) }
+            }
         }
+        .background { OpenArea(item: mail.item, tip: showsSubject ? nil : mail.item.subject) }
         .accessibilityElement(children: .contain)
     }
 
@@ -42,6 +50,68 @@ struct MailRow: View {
     }
 }
 
+private struct OpenArea: View {
+    let item: MailItem
+    let tip: String?
+    @State private var isHovered = false
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        if model.canOpen(item.messageID) {
+            Button { model.open(item.messageID) } label: {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(.quaternary.opacity(isHovered ? 0.6 : 0))
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .padding(-7)
+            .onHover { isHovered = $0 }
+            .help(tip ?? "")
+            .accessibilityLabel(Text("Open in Mail"))
+        }
+    }
+}
+
+struct RowMark: View {
+    let deadline: Deadline?
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        Group {
+            if let deadline, model.briefPreferences.offersDone || deadline.doneAt != nil {
+                DoneButton(deadline: deadline)
+            } else {
+                Image(systemName: deadline == nil ? "envelope" : "calendar")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+            }
+        }
+        .frame(width: 20)
+    }
+}
+
+private struct DoneButton: View {
+    let deadline: Deadline
+    @Environment(BellModel.self) private var model
+
+    private var isDone: Bool { deadline.doneAt != nil }
+
+    private var title: LocalizedStringResource { isDone ? "Mark as not done" : "Mark as done" }
+
+    var body: some View {
+        Button { model.setDone(!isDone, deadline: deadline) } label: {
+            Label { Text(title) } icon: { Image(systemName: isDone ? "checkmark.circle.fill" : "circle") }
+                .contentShape(.rect)
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+        .font(.title3)
+        .foregroundStyle(isDone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+        .help(Text(title))
+    }
+}
+
 private struct MailActions: View {
     let mail: MailWithDeadline
     @Binding var isChoosingRule: Bool
@@ -50,7 +120,7 @@ private struct MailActions: View {
     private var item: MailItem { mail.item }
 
     var body: some View {
-        Menu("Actions", systemImage: "ellipsis") {
+        Menu("More actions", systemImage: "ellipsis") {
             if model.canOpen(item.messageID) {
                 Button("Open in Mail") { model.open(item.messageID) }
             }
@@ -102,7 +172,7 @@ struct TeacherButton: View {
     var body: some View {
         if model.preferences.role == .student {
             if model.isTeacher(address) {
-                Button("Not a teacher") { model.setTeacher(false, address: address) }
+                Button("This isn\u{2019}t a teacher") { model.setTeacher(false, address: address) }
             } else {
                 Button("This is a teacher") { model.setTeacher(true, address: address) }
             }
@@ -122,8 +192,8 @@ struct DeadlineLine: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Label {
                     Text(DueText.text(for: deadline))
                         .accessibilityLabel(Text("Date: \(DueText.text(for: deadline))"))
@@ -137,22 +207,14 @@ struct DeadlineLine: View {
                 .foregroundStyle(isDone ? .secondary : .primary)
                 if isOverdue {
                     Text("Overdue")
-                        .font(.caption.weight(.medium))
+                        .font(.callout.weight(.medium))
                         .foregroundStyle(.red)
                 }
-                if let previous = deadline.previousText {
-                    Text("Changed. Before: \u{201C}\(previous)\u{201D}")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
             }
-            Spacer(minLength: 0)
-            if model.briefPreferences.offersDone || isDone {
-                Button(isDone ? LocalizedStringResource("Not done") : LocalizedStringResource("Mark as done")) {
-                    model.setDone(!isDone, deadline: deadline)
-                }
-                .buttonStyle(.link)
-                .font(.callout)
+            if let previous = deadline.previousText {
+                Text("Date changed. It was \u{201C}\(previous)\u{201D}")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -195,9 +257,9 @@ struct RulePicker: View {
         VStack(alignment: .leading, spacing: 8) {
             Picker("Not important", selection: $choice) {
                 Text("Only this mail").tag(Choice.onlyThis)
-                Text("This sender").tag(Choice.rule(.sender))
-                if item.kind != .unclear { Text("This kind of mail").tag(Choice.rule(.kind)) }
-                Text("This domain").tag(Choice.rule(.domain))
+                Text("Everything from this sender").tag(Choice.rule(.sender))
+                if item.kind != .unclear { Text("All mail of this kind").tag(Choice.rule(.kind)) }
+                Text("Everyone at this domain").tag(Choice.rule(.domain))
             }
             .pickerStyle(.radioGroup)
             .labelsHidden()
@@ -222,7 +284,7 @@ struct RulePicker: View {
 
     private var explanation: LocalizedStringResource {
         switch choice {
-        case .onlyThis: "Moves this mail to the Skipped list. No rule is saved."
+        case .onlyThis: "Only this mail moves to Skipped."
         case .rule(let scope): model.makeRule(scope, for: item).explanation
         }
     }

@@ -20,11 +20,16 @@
     },
     "CFBundleName" : {
       "comment" : "Bundle name",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
+            "value" : "First Bell"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "First Bell"
           }
         }
@@ -36,13 +41,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail."
+            "value" : "First Bell looks through your recent mail to find what’s important. It never sends, changes or deletes anything."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First Bell, önemli olanları göstermek için Apple Mail’deki son maillerini okur. Mail göndermez, değiştirmez veya silmez."
+            "value" : "First Bell son maillerine bakıp önemli olanları bulur. Hiçbir şey göndermez, değiştirmez veya silmez."
           }
         }
       }
@@ -53,13 +58,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First Bell adds a deadline to Calendar when you click Add to Calendar."
+            "value" : "First Bell adds a deadline to Calendar when you click “Add to Calendar”."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Takvim’e ekle’yi tıkladığında First Bell son teslimi Takvim’e ekler."
+            "value" : "“Takvim’e ekle”ye tıkladığında First Bell o teslim tarihini Takvim’e ekler."
           }
         }
       }
@@ -70,13 +75,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First Bell adds a deadline to Reminders when you click Add to Reminders."
+            "value" : "First Bell adds a deadline to Reminders when you click “Add to Reminders”."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anımsatıcılar’a ekle’yi tıkladığında First Bell son teslimi Anımsatıcılar’a ekler."
+            "value" : "“Anımsatıcılar’a ekle”ye tıkladığında First Bell o teslim tarihini Anımsatıcılar’a ekler."
           }
         }
       }

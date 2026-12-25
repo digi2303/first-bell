@@ -11,15 +11,15 @@ extension SchoolRole {
 
     var suggestion: LocalizedStringResource {
         switch self {
-        case .student: "Your address is at a domain for students."
-        case .teacher: "Your address is at a domain for teachers."
+        case .student: "Your address looks like a student address."
+        case .teacher: "Your address looks like a teacher address."
         }
     }
 
     var switchTitle: LocalizedStringResource {
         switch self {
-        case .student: "Use Student Mode"
-        case .teacher: "Use Teacher Mode"
+        case .student: "Switch to Student Mode"
+        case .teacher: "Switch to Teacher Mode"
         }
     }
 }

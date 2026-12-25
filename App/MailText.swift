@@ -9,15 +9,15 @@ extension MailItem {
 extension MailKind {
     var title: LocalizedStringResource {
         switch self {
-        case .submissionReceipt: "Submission receipts"
+        case .submissionReceipt: "\u{201C}Turned in\u{201D} mail"
         case .newAssignment: "New assignments"
-        case .dueSoon: "Due soon or missing work"
+        case .dueSoon: "Work that\u{2019}s due soon or missing"
         case .workReturned: "Returned work and grades"
         case .teacherComment: "Comments and announcements"
         case .coursework: "Homework and exams"
-        case .person: "Mail from people"
+        case .person: "Personal mail"
         case .security: "Security notices"
-        case .newsletter: "Newsletters and promotions"
+        case .newsletter: "Newsletters and ads"
         case .unclear: "Other mail"
         case .ownDeadline: "Added by you"
         }
@@ -27,21 +27,21 @@ extension MailKind {
 extension VerdictReason {
     var explanation: LocalizedStringResource {
         switch self {
-        case .ownRuleAlways, .ownRuleNever: "One of your rules"
-        case .ownChoice: "You decided this"
-        case .receipt: "Automatic receipt for submitted work"
-        case .schoolAlert: "School alert"
-        case .alertSwitchedOff: "This school alert is switched off"
+        case .ownRuleAlways, .ownRuleNever: "Because of one of your rules"
+        case .ownChoice: "Your choice"
+        case .receipt: "Just confirms that you turned something in"
+        case .schoolAlert: "About one of your classes"
+        case .alertSwitchedOff: "You turned off this kind of class mail"
         case .coursework: "About homework, an exam or a deadline"
         case .markedTeacher: "You marked this sender as a teacher"
-        case .schoolStaff: "Looks like school staff"
+        case .schoolStaff: "Seems to be from school staff"
         case .schoolPerson: "Written by someone at your school"
         case .directPerson: "Written directly to you"
         case .securityNotice: "Security notice"
-        case .bulk: "Newsletter or promotion"
-        case .modelSaysImportant: "Apple Intelligence found it important"
-        case .modelSaysUnimportant: "Apple Intelligence found it unimportant"
-        case .unclear: "No clear reason to show it"
+        case .bulk: "Newsletter or ad"
+        case .modelSaysImportant: "Apple Intelligence thinks it\u{2019}s important"
+        case .modelSaysUnimportant: "Apple Intelligence thinks it\u{2019}s not important"
+        case .unclear: "Doesn\u{2019}t seem important"
         }
     }
 }
@@ -50,7 +50,7 @@ extension BriefKind {
     var title: LocalizedStringResource {
         switch self {
         case .morning: "Morning brief"
-        case .afterSchool: "After school brief"
+        case .afterSchool: "After-school brief"
         case .evening: "Evening brief"
         case .weeklyRecap: "Weekly recap"
         }
@@ -64,10 +64,10 @@ extension BriefSection.Topic {
         case .dueTomorrow: "Due tomorrow"
         case .newAssignments: "New assignments"
         case .newMail: "New mail"
-        case .openItems: "Still open"
+        case .openItems: "Still to do"
         case .security: "Security notices"
-        case .finished: "Finished"
-        case .weekMail: "Mail that mattered"
+        case .finished: "Completed"
+        case .weekMail: "Important mail this week"
         }
     }
 }
@@ -91,18 +91,18 @@ extension MailRule {
 
 extension SummaryMode {
     var title: LocalizedStringResource {
-        self == .model ? "Written by Apple Intelligence on this Mac" : "First useful sentence of each mail"
+        self == .model ? "Written by Apple Intelligence on this Mac" : "A sentence from the mail itself"
     }
 
     var explanation: LocalizedStringResource {
         switch self {
-        case .model: "Summaries are made on this Mac. Your mail is not sent anywhere."
-        case .systemTooOld: "Written summaries need macOS 26 and a Mac that supports Apple Intelligence."
-        case .macNotSupported: "This Mac does not support Apple Intelligence."
-        case .turnedOff: "This Mac supports Apple Intelligence, but it is switched off. You can turn it on in System Settings under Apple Intelligence & Siri."
-        case .downloading: "Apple Intelligence is still downloading. Written summaries start by themselves when it is ready."
-        case .languageMissing: "Apple Intelligence does not support this language yet. You can choose another one below."
-        case .disabledByUser: "Written summaries are switched off."
+        case .model: "Summaries are written on your Mac. Your mail isn\u{2019}t sent anywhere."
+        case .systemTooOld: "Summaries need macOS 26 and a Mac that supports Apple Intelligence."
+        case .macNotSupported: "This Mac doesn\u{2019}t support Apple Intelligence."
+        case .turnedOff: "Apple Intelligence is turned off on this Mac. You can turn it on in System Settings > Apple Intelligence & Siri."
+        case .downloading: "Apple Intelligence is still downloading. Summaries will start on their own once it\u{2019}s ready."
+        case .languageMissing: "Apple Intelligence doesn\u{2019}t support this language yet. You can pick another one below."
+        case .disabledByUser: "Apple Intelligence summaries are turned off."
         }
     }
 }

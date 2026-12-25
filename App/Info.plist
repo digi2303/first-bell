@@ -45,11 +45,11 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail.</string>
+	<string>First Bell looks through your recent mail to find what’s important. It never sends, changes or deletes anything.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>First Bell adds a deadline to Calendar when you click Add to Calendar.</string>
+	<string>First Bell adds a deadline to Calendar when you click “Add to Calendar”.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>First Bell adds a deadline to Reminders when you click Add to Reminders.</string>
+	<string>First Bell adds a deadline to Reminders when you click “Add to Reminders”.</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>

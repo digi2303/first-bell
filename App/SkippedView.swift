@@ -6,7 +6,7 @@ struct SkippedView: View {
 
     var body: some View {
         if model.skipped.isEmpty {
-            ContentUnavailableView("No skipped mail", systemImage: "tray", description: Text("Mail that First Bell leaves out appears here with the reason."))
+            ContentUnavailableView("No skipped mail", systemImage: "tray", description: Text("Mail that First Bell leaves out ends up here, along with the reason."))
         } else {
             List(model.skipped) { SkippedRow(item: $0) }
                 .listStyle(.inset)
@@ -36,7 +36,7 @@ private struct SkippedRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            Button("This was important") { model.choose(.important, for: item) }
+            Button("This is important") { model.choose(.important, for: item) }
         }
         .padding(.vertical, 4)
         .contextMenu {

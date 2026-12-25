@@ -23,24 +23,31 @@ extension BellModel.Section {
 
 struct MainView: View {
     @Environment(BellModel.self) private var model
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         @Bindable var model = model
         NavigationSplitView {
             List(BellModel.Section.allCases, id: \.self, selection: Binding(get: { model.section }, set: { if let section = $0 { model.section = section } })) { section in
-                Label(section.title, systemImage: section.systemImage)
+                HStack {
+                    Label(section.title, systemImage: section.systemImage)
+                    if section == .deadlines, !model.deadlines.isEmpty {
+                        Spacer(minLength: 4)
+                        Text(model.deadlines.count, format: .number)
+                            .font(.callout.monospacedDigit())
+                    }
+                }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { sidebarFooter }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 240)
         } detail: {
             detail
                 .navigationTitle(Text(model.section.title))
                 .toolbar {
-                    if model.section == .deadlines {
-                        ToolbarItem {
-                            Button("Add deadline", systemImage: "plus") { model.newDeadline() }
-                                .keyboardShortcut("n")
-                                .help("Add deadline")
-                        }
+                    ToolbarItem {
+                        Button("Add deadline", systemImage: "plus") { model.newDeadline() }
+                            .keyboardShortcut("n")
+                            .help("Add deadline")
                     }
                     ToolbarItem {
                         Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh(asking: model.phase == .notAsked) } }
@@ -48,15 +55,23 @@ struct MainView: View {
                             .disabled(model.isRefreshing)
                             .help("Refresh")
                     }
-                    ToolbarItem {
-                        Button("Help", systemImage: "questionmark.circle") { model.openHelp() }
-                            .help("Help")
-                    }
                 }
         }
         .frame(minWidth: 620, minHeight: 400)
         .sheet(item: $model.deadlineDraft) { DeadlineForm(draft: $0, today: Calendar.autoupdatingCurrent.startOfDay(for: model.now)) }
         .onAppear { model.popoverOpened() }
+    }
+
+    private var sidebarFooter: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { openSettings.inFront() } label: { SidebarFooterLabel(title: "Settings\u{2026}", systemImage: "gearshape") }
+            Button { model.openHelp() } label: { SidebarFooterLabel(title: "Help", systemImage: "questionmark.circle") }
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
     }
 
     @ViewBuilder private var detail: some View {
@@ -66,6 +81,21 @@ struct MainView: View {
         case .history: HistoryView()
         case .skipped: SkippedView()
         }
+    }
+}
+
+private struct SidebarFooterLabel: View {
+    let title: LocalizedStringResource
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .frame(width: 20)
+                .accessibilityHidden(true)
+            Text(title)
+        }
+        .contentShape(.rect)
     }
 }
 
@@ -88,9 +118,9 @@ private struct DeadlinesView: View {
     var body: some View {
         if model.deadlines.isEmpty, model.unclearDeadlines.isEmpty, model.missedDeadlines.isEmpty, model.doneDeadlines.isEmpty, !model.couldNotSave {
             ContentUnavailableView {
-                Label("No deadlines", systemImage: "calendar")
+                Label("Nothing due", systemImage: "calendar")
             } description: {
-                Text("Dates that First Bell finds in important mail appear here. You can also add your own.")
+                Text("When an important mail has a deadline, it shows up here. You can add your own, too.")
             } actions: {
                 Button("Add deadline\u{2026}") { model.newDeadline() }
             }
@@ -98,13 +128,13 @@ private struct DeadlinesView: View {
             Page {
                 VStack(alignment: .leading, spacing: 22) {
                     if model.couldNotSave {
-                        NoticeLine(systemImage: "exclamationmark.triangle", text: "Your last change could not be saved.")
+                        NoticeLine(systemImage: "exclamationmark.triangle", text: "Your last change couldn\u{2019}t be saved.")
                     }
                     if model.keeperProblem != nil { KeeperNotice() }
-                    if !model.deadlines.isEmpty { MailSection(title: "Open deadlines", mails: model.deadlines) }
-                    if !model.unclearDeadlines.isEmpty { MailSection(title: "Date not clear", mails: model.unclearDeadlines) }
-                    if !model.missedDeadlines.isEmpty { MailSection(title: "Past", mails: model.missedDeadlines) }
-                    if !model.doneDeadlines.isEmpty { MailSection(title: "Finished", mails: model.doneDeadlines) }
+                    if !model.deadlines.isEmpty { MailSection(title: "Coming up", mails: model.deadlines) }
+                    if !model.unclearDeadlines.isEmpty { MailSection(title: "No clear date", mails: model.unclearDeadlines) }
+                    if !model.missedDeadlines.isEmpty { MailSection(title: "Past their date", mails: model.missedDeadlines) }
+                    if !model.doneDeadlines.isEmpty { MailSection(title: "Completed", mails: model.doneDeadlines) }
                 }
             }
         }
@@ -168,7 +198,7 @@ private struct BriefList: View {
 
     var body: some View {
         if model.briefs.isEmpty {
-            ContentUnavailableView("No briefs yet", systemImage: "clock.arrow.circlepath", description: Text("Your morning, after school and evening briefs are kept here."))
+            ContentUnavailableView("No briefs yet", systemImage: "clock.arrow.circlepath", description: Text("Your briefs will be kept here, so you can look things up later."))
         } else {
             ScrollViewReader { reader in
                 Page {
@@ -227,13 +257,13 @@ struct BriefBody: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if content.isMailMissing {
-                NoticeLine(systemImage: "envelope.badge.shield.half.filled", text: "Mail could not be read for this brief.")
+                NoticeLine(systemImage: "envelope.badge.shield.half.filled", text: "Your mail couldn\u{2019}t be read for this brief.")
             }
             if !content.failedAccounts.isEmpty {
-                NoticeLine(systemImage: "clock.arrow.circlepath", text: "Not fully read: \(content.failedAccounts.formatted(.list(type: .and)))")
+                NoticeLine(systemImage: "clock.arrow.circlepath", text: "Couldn\u{2019}t read everything in: \(content.failedAccounts.formatted(.list(type: .and)))")
             }
             if content.isEmpty, !content.isMailMissing {
-                Text(brief.kind == .weeklyRecap ? LocalizedStringResource("A quiet week. There was no important mail or deadline.") : LocalizedStringResource("Nothing new in this brief."))
+                Text(brief.kind == .weeklyRecap ? LocalizedStringResource("A quiet week: no important mail and no deadlines.") : LocalizedStringResource("Nothing new this time."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

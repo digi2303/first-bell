@@ -8,10 +8,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             MailSettings()
                 .tabItem { Label("Mail", systemImage: "envelope") }
-            AlertSettings()
-                .tabItem { Label("School alerts", systemImage: "graduationcap") }
-            RuleSettings()
-                .tabItem { Label("Rules", systemImage: "list.bullet") }
+            ImportanceSettings()
+                .tabItem { Label("Important mail", systemImage: "star") }
             BriefSettings()
                 .tabItem { Label("Briefs", systemImage: "bell") }
             PrivacySettings()
@@ -47,49 +45,39 @@ private struct GeneralSettings: View {
                 RolePicker()
                 RoleSuggestion()
             } footer: {
-                Text("In Teacher Mode you cannot mark people as your teacher. People you marked before come back in Student Mode.")
+                Text("Teacher Mode leaves out the options for marking your teachers. If you switch back, the teachers you marked are still there.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            Section { LanguagePicker() } footer: { Text("First Bell restarts when you change the language.") }
+            Section { LanguagePicker() } footer: { Text("Changing the language restarts First Bell.") }
             Section {
                 Toggle("Open First Bell when you log in", isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) }))
                     .disabled(model.isDemo)
                 if loginItem.needsApproval {
                     HStack {
-                        Text("Please allow First Bell in System Settings under Login Items.")
+                        Text("Allow First Bell in System Settings, under Login Items.")
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button("Open System Settings") { loginItem.openSettings() }
                     }
                 }
                 if loginItem.hasFailed {
-                    Text("This could not be changed. Please try again.")
+                    Text("That didn\u{2019}t work. Try again.")
                         .foregroundStyle(.secondary)
                 }
             } footer: {
-                Text("Briefs are only prepared while First Bell is open.")
+                Text("First Bell can only prepare your briefs while it\u{2019}s open.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
-            }
-            Section {
-                Toggle("Check for updates automatically", isOn: Binding(get: { model.updater.checksAutomatically }, set: { model.updater.setChecksAutomatically($0) }))
-                    .disabled(model.isDemo)
-                LabeledContent("Version \(model.appVersion)") {
-                    Button("Check Now") { model.updater.check() }
-                        .disabled(!model.updater.canCheck)
-                }
-            } header: {
-                Text("Updates")
             }
             Section {
                 BriefToggle(title: "Mark as done", preference: \.offersDone)
                 BriefToggle(title: "Add to Reminders", preference: \.offersReminders)
                 BriefToggle(title: "Add to Calendar", preference: \.offersCalendar)
             } header: {
-                Text("Actions for deadlines")
+                Text("Buttons on deadlines")
             } footer: {
-                Text("Nothing is added without a click. Your Mac asks for permission the first time.")
+                Text("Nothing is added unless you click. Your Mac asks for permission the first time.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -110,27 +98,27 @@ struct BriefSettings: View {
             } header: {
                 Text("Briefs")
             } footer: {
-                Text("If your Mac was asleep, you get only the latest brief after it wakes up.")
+                Text("If your Mac was asleep, you just get the latest brief when it wakes up.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Section {
                 NotificationState()
-                BriefToggle(title: "Deadline within 24 hours", preference: \.deadlineAlerts)
-                BriefToggle(title: "Show mail content in notifications", preference: \.showsContentInNotifications)
+                BriefToggle(title: "When something is due within 24 hours", preference: \.deadlineAlerts)
+                BriefToggle(title: "Show what the mail says", preference: \.showsContentInNotifications)
             } header: {
                 Text("Notifications")
             } footer: {
-                Text("A brief with nothing new does not send a notification. The weekly recap never sends one.")
+                Text("If there\u{2019}s nothing new, you won\u{2019}t get a notification. The weekly recap is always silent.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Section {
-                BriefToggle(title: "Show mail subjects in the widget", preference: \.showsContentInWidget)
+                BriefToggle(title: "Show mail subjects", preference: \.showsContentInWidget)
             } header: {
                 Text("Widget")
             } footer: {
-                Text("Without this, the widget shows only dates and the number of important mails.")
+                Text("If this is off, the widget only shows dates and the number of important mails.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -209,17 +197,15 @@ struct MailSettings: View {
         Form {
             Section {
                 if model.accounts.isEmpty {
-                    Text("Your accounts appear here after First Bell has read Mail once.")
+                    Text("Your accounts show up here once First Bell has read your mail.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(model.accounts) { AccountToggle(account: $0) }
+                PreferenceToggle(title: "Open Mail in the background if it\u{2019}s closed", preference: \.opensMailInBackground)
             } header: {
                 Text("Accounts")
             }
             SchoolDomainSection()
-            Section {
-                PreferenceToggle(title: "Open Mail in the background when it is closed", preference: \.opensMailInBackground)
-            }
             SummarySections()
         }
         .formStyle(.grouped)
@@ -265,9 +251,9 @@ private struct SchoolDomainSection: View {
                     .disabled(!canAdd)
             }
         } header: {
-            Text("School domains")
+            Text("Your school\u{2019}s domains")
         } footer: {
-            Text("Mail written by people at these domains counts as important. If teachers and students have different domains, choose who uses each one. Otherwise First Bell can only guess.")
+            Text("The domain is the part after the @ in a school address. Mail from people there counts as important. If teachers and students have different ones, choose who uses which.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
@@ -308,32 +294,26 @@ private struct RemovableLine: View {
     }
 }
 
-private struct AlertSettings: View {
-    var body: some View {
-        Form {
-            Section {
-                PreferenceToggle(title: "New assignments", preference: \.newAssignmentAlerts)
-                PreferenceToggle(title: "Due soon or missing work", preference: \.dueSoonAlerts)
-                PreferenceToggle(title: "Returned work and grades", preference: \.workReturnedAlerts)
-                PreferenceToggle(title: "Comments and announcements", preference: \.teacherCommentAlerts)
-            } footer: {
-                Text("Automatic receipts for submitted work are always skipped. You can find them in the Skipped list.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-    }
-}
-
-struct RuleSettings: View {
+struct ImportanceSettings: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
         Form {
             Section {
+                PreferenceToggle(title: "New assignments", preference: \.newAssignmentAlerts)
+                PreferenceToggle(title: "Work that\u{2019}s due soon or missing", preference: \.dueSoonAlerts)
+                PreferenceToggle(title: "Returned work and grades", preference: \.workReturnedAlerts)
+                PreferenceToggle(title: "Comments and announcements", preference: \.teacherCommentAlerts)
+            } header: {
+                Text("Class mail")
+            } footer: {
+                Text("Mail that only confirms you turned something in is always skipped. You can still find it under Skipped.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
                 if model.rules.isEmpty {
-                    Text("You have no rules. Choose Not important on a mail to make one.")
+                    Text("No rules yet. To make one, choose \u{201C}Not important\u{201D} from the menu next to a mail.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(model.rules) { rule in
@@ -345,7 +325,7 @@ struct RuleSettings: View {
             if model.preferences.role == .student {
                 Section {
                     if model.preferences.teacherAddresses.isEmpty {
-                        Text("Choose This is a teacher on a mail to add its sender.")
+                        Text("To add a teacher, choose \u{201C}This is a teacher\u{201D} from the menu next to one of their mails.")
                             .foregroundStyle(.secondary)
                     }
                     ForEach(model.preferences.teacherAddresses, id: \.self) { address in
@@ -365,22 +345,22 @@ private struct SummarySections: View {
 
     var body: some View {
         Section {
-            LabeledContent("Now in use") { Text(model.summaryMode.title) }
+            LabeledContent("How they\u{2019}re written") { Text(model.summaryMode.title) }
             Text(model.summaryMode.explanation)
                 .foregroundStyle(.secondary)
             PreferenceToggle(title: "Use Apple Intelligence when available", preference: \.usesModel)
-            Picker("Language of summaries", selection: Binding(
+            Picker("Summary language", selection: Binding(
                 get: { model.preferences.summaryLanguage },
                 set: { language in model.changePreferences { $0.summaryLanguage = language } }
             )) {
-                Text("Same as this Mac").tag(String?.none)
+                Text("Same as my Mac").tag(String?.none)
                 Text(verbatim: "English").tag(String?.some("en"))
                 Text(verbatim: "T\u{00FC}rk\u{00E7}e").tag(String?.some("tr"))
             }
         } header: {
             Text("Summaries")
         } footer: {
-            Text("Changes apply to new mail. Without Apple Intelligence, the sentence stays in the language of the mail.")
+            Text("This applies to new mail. Without Apple Intelligence, you see a sentence from the mail in its own language.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }

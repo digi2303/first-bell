@@ -41,11 +41,11 @@ struct DeadlineForm: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding([.horizontal, .top], 20)
             Form {
-                TextField("Title", text: $draft.title, prompt: Text("Math worksheet"))
+                TextField("What\u{2019}s due?", text: $draft.title, prompt: Text("Math worksheet"))
                     .focused($isTitleFocused)
                     .accessibilityIdentifier("deadline-title")
                 DatePicker("Day", selection: $draft.date, in: earliest..., displayedComponents: .date)
-                Toggle("At a certain time", isOn: $draft.hasTime)
+                Toggle("Set a time", isOn: $draft.hasTime)
                     .accessibilityIdentifier("deadline-has-time")
                 if draft.hasTime {
                     DatePicker("Time", selection: $draft.date, displayedComponents: .hourAndMinute)
@@ -79,30 +79,33 @@ struct OwnDeadlineRow: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(mail.item.subject)
-                    .font(.body.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                Text("Added by you")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Menu("Actions", systemImage: "ellipsis") {
-                    Button("Edit\u{2026}") { model.editDeadline(mail) }
-                    if let deadline = mail.deadline, deadline.doneAt == nil { KeeperButtons(mail: mail, deadline: deadline) }
-                    Divider()
-                    Button("Delete\u{2026}") { isAskingToDelete = true }
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            RowMark(deadline: mail.deadline)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(mail.item.subject)
+                        .font(.body.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    Text("Added by you")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Menu("More actions", systemImage: "ellipsis") {
+                        Button("Edit\u{2026}") { model.editDeadline(mail) }
+                        if let deadline = mail.deadline, deadline.doneAt == nil { KeeperButtons(mail: mail, deadline: deadline) }
+                        Divider()
+                        Button("Delete\u{2026}") { isAskingToDelete = true }
+                    }
+                    .labelStyle(.iconOnly)
+                    .menuStyle(.button)
+                    .buttonStyle(.borderless)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .accessibilityLabel(Text("Actions for \(mail.item.subject)"))
                 }
-                .labelStyle(.iconOnly)
-                .menuStyle(.button)
-                .buttonStyle(.borderless)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .accessibilityLabel(Text("Actions for \(mail.item.subject)"))
+                if let deadline = mail.deadline { DeadlineLine(deadline: deadline) }
+                if isAskingToDelete { question }
             }
-            if let deadline = mail.deadline { DeadlineLine(deadline: deadline) }
-            if isAskingToDelete { question }
         }
         .accessibilityElement(children: .contain)
     }
@@ -115,7 +118,7 @@ struct OwnDeadlineRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Delete this deadline?")
             if isKeptElsewhere {
-                Text("Entries in Reminders and Calendar stay.")
+                Text("Anything you added to Reminders or Calendar stays there.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

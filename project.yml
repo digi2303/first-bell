@@ -66,9 +66,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.digi.firstbell
             CFBundleURLSchemes: [firstbell]
-        NSAppleEventsUsageDescription: First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail.
-        NSRemindersFullAccessUsageDescription: First Bell adds a deadline to Reminders when you click Add to Reminders.
-        NSCalendarsWriteOnlyAccessUsageDescription: First Bell adds a deadline to Calendar when you click Add to Calendar.
+        NSAppleEventsUsageDescription: First Bell looks through your recent mail to find what’s important. It never sends, changes or deletes anything.
+        NSRemindersFullAccessUsageDescription: First Bell adds a deadline to Reminders when you click “Add to Reminders”.
+        NSCalendarsWriteOnlyAccessUsageDescription: First Bell adds a deadline to Calendar when you click “Add to Calendar”.
   FirstBellWidget:
     type: app-extension
     platform: macOS

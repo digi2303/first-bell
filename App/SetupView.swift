@@ -7,7 +7,7 @@ extension SetupStep {
         case .welcome: "Welcome"
         case .mail: "Your mail"
         case .firstBrief: "Your first brief"
-        case .extras: "Stay up to date"
+        case .extras: "Almost done"
         }
     }
 
@@ -130,15 +130,15 @@ private struct WelcomePage: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     PageTitle(title: "Welcome to First Bell")
-                    Text("A short brief of the mail that matters at school.")
+                    Text("Your important school mail, kept short.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             VStack(alignment: .leading, spacing: 14) {
-                WelcomePoint(systemImage: "envelope.open", title: "Only what is important", text: "One sentence for each mail, with its deadline. Receipts and promotions stay out of the way.")
-                WelcomePoint(systemImage: "lock", title: "Everything stays on this Mac", text: "Your mail is not sent anywhere. There is no account and no tracking.")
-                WelcomePoint(systemImage: "eye", title: "Your mail is never changed", text: "First Bell only reads. It never sends, deletes or marks anything as read.")
+                WelcomePoint(systemImage: "envelope.open", title: "Only what\u{2019}s important", text: "One sentence per mail, plus the deadline. No newsletters, no ads.")
+                WelcomePoint(systemImage: "lock", title: "It all stays on your Mac", text: "Your mail isn\u{2019}t sent anywhere. No account, no tracking.")
+                WelcomePoint(systemImage: "eye", title: "Your mail stays as it is", text: "First Bell only reads. It never sends or deletes anything, and never marks mail as read.")
             }
             VStack(alignment: .leading, spacing: 8) {
                 RolePicker()
@@ -146,7 +146,7 @@ private struct WelcomePage: View {
                     .fixedSize()
                 LanguagePicker()
                     .fixedSize()
-                Text("First Bell restarts when you change the language.")
+                Text("Changing the language restarts First Bell.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -199,9 +199,9 @@ private struct MailPage: View {
             if model.isRefreshing, !model.setupFacts.isMailRead {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
-                    Text("Reading your recent mail")
+                    Text("Checking your mail\u{2026}")
                 }
-                Text("Messages read so far: \(model.readCount)")
+                Text("Mails read so far: \(model.readCount)")
                     .foregroundStyle(.secondary)
             } else if model.phase == .ready {
                 MailProof()
@@ -215,16 +215,22 @@ private struct MailPage: View {
 private struct MailProof: View {
     @Environment(BellModel.self) private var model
 
+    private var domainHint: LocalizedStringResource {
+        model.suggestedSchoolDomains.isEmpty
+            ? "The domain is the part after the @ in a school address. Mail from people there counts as important. If teachers and students have different ones, choose who uses which."
+            : "If you say yes, mail from people at your school counts as important. If teachers and students have different address endings, choose who uses which."
+    }
+
     var body: some View {
         Label {
-            Text("Connected. Recent messages read: \(model.readCount)")
+            Text("Connected. Recent mails read: \(model.readCount)")
                 .font(.headline)
                 .accessibilityIdentifier("mail-connected")
         } icon: {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
         }
         if !model.failedAccounts.isEmpty {
-            NoticeLine(systemImage: "clock.arrow.circlepath", text: "Could not finish reading \(model.failedAccounts.formatted(.list(type: .and))). First Bell will try again next time.")
+            NoticeLine(systemImage: "clock.arrow.circlepath", text: "Couldn\u{2019}t read everything in \(model.failedAccounts.formatted(.list(type: .and))). First Bell will try again at the next refresh.")
         }
         VStack(alignment: .leading, spacing: 6) {
             SectionTitle(title: "Accounts")
@@ -232,11 +238,11 @@ private struct MailProof: View {
         }
         if !model.suggestedSchoolDomains.isEmpty || !model.preferences.schoolDomains.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                SectionTitle(title: "School domains")
+                SectionTitle(title: "Your school\u{2019}s domains")
                 ForEach(model.preferences.schoolDomains, id: \.self) { SchoolDomainLine(domain: $0) }
                 ForEach(model.suggestedSchoolDomains, id: \.self) { DomainSuggestion(domain: $0) }
                 RoleSuggestion()
-                Text("If you say yes, mail from people at your school counts as important. If teachers and students have different domains, choose who uses each one.")
+                Text(domainHint)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -253,7 +259,7 @@ private struct FirstBriefPage: View {
             PageTitle(title: "Your first brief")
             if let brief = model.briefs.first(where: { $0.kind != .weeklyRecap }) {
                 if brief.content.isEmpty {
-                    Text("There was no important mail in the last two days. Your next brief comes by itself.")
+                    Text("No important mail in the last two days. Your next brief will come on its own.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
@@ -262,12 +268,12 @@ private struct FirstBriefPage: View {
             } else if model.isBuildingFirstBrief || model.isRefreshing {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
-                    Text("Preparing your brief")
+                    Text("Preparing your brief\u{2026}")
                 }
             } else {
-                Text("First Bell needs your mail to prepare a brief.")
+                Text("Connect your mail first, and your brief will show up here.")
                     .foregroundStyle(.secondary)
-                Button("Go to Your mail") { model.goTo(.mail) }
+                Button("Connect your mail") { model.goTo(.mail) }
             }
         }
         .task(id: model.isRefreshing) {
@@ -281,15 +287,15 @@ private struct ExtrasPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            PageTitle(title: "Stay up to date")
-            ExtraRow(systemImage: "bell.badge", title: "Notifications", text: "A short message when a brief is ready or a deadline is near. It shows no mail content unless you allow that in Settings.") {
+            PageTitle(title: "Almost done")
+            ExtraRow(systemImage: "bell.badge", title: "Notifications", text: "Get a short message when a brief is ready or something is due soon. It doesn\u{2019}t show what\u{2019}s in your mail unless you turn that on in Settings.") {
                 switch model.notificationPermission {
                 case .allowed: OnMark()
                 case .denied: Button("Open System Settings") { model.openNotificationSettings() }
                 case .notAsked, .unknown: Button("Turn on") { model.askForNotifications() }.disabled(model.isDemo)
                 }
             }
-            ExtraRow(systemImage: "power", title: "Open at login", text: "Briefs are only prepared while First Bell is open.") {
+            ExtraRow(systemImage: "power", title: "Open at login", text: "First Bell can only prepare your briefs while it\u{2019}s open.") {
                 if model.loginItem.status == .enabled {
                     OnMark()
                 } else if model.loginItem.needsApproval {
@@ -299,12 +305,12 @@ private struct ExtrasPage: View {
                 }
             }
             if model.loginItem.hasFailed {
-                Text("This could not be changed. Please try again.")
+                Text("That didn\u{2019}t work. Try again.")
                     .foregroundStyle(.secondary)
             }
             Divider()
             Label {
-                Text("First Bell lives in the menu bar at the top of your screen. Click the bell to see your mail.")
+                Text("You\u{2019}ll find First Bell in the menu bar at the top of your screen. Just click the bell.")
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "bell")
@@ -368,7 +374,7 @@ private struct SetupButtons: View {
                     .accessibilityIdentifier("setup-next")
                     .keyboardShortcut(isReady ? .defaultAction : nil)
             } else {
-                Button("Finish") {
+                Button("Done") {
                     model.finishSetup()
                     model.show(.today)
                     dismissWindow(id: WindowName.setup)

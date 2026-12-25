@@ -6,7 +6,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonrasında"
+            "value" : "Daha sonra"
           }
         }
       }
@@ -16,7 +16,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün önemli mail: %lld"
+            "value" : "Bugün %lld önemli mail"
           }
         }
       }
@@ -31,12 +31,12 @@
         }
       }
     },
-    "No open deadlines" : {
+    "Nothing due" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Açık son teslim yok"
+            "value" : "Yaklaşan teslim yok"
           }
         }
       }
@@ -86,7 +86,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sıradaki son teslimin ve bugünün önemli mailleri."
+            "value" : "Sıradaki teslimin ve bugünkü önemli maillerin."
           }
         }
       }

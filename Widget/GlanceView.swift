@@ -61,7 +61,7 @@ private struct NextDue: View {
                         .privacySensitive()
                 }
             } else {
-                Text(texts("No open deadlines"))
+                Text(texts("Nothing due"))
                     .font(.title3.weight(.semibold))
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)

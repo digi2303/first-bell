@@ -47,7 +47,7 @@ final class Notifier: NSObject {
 
     func post(_ notice: BriefNotice, showsContent: Bool) async -> Bool {
         var counts: [String] = []
-        if notice.newMailCount > 0 { counts.append(String(localized: "Important new mail: \(notice.newMailCount)")) }
+        if notice.newMailCount > 0 { counts.append(String(localized: "New important mail: \(notice.newMailCount)")) }
         if notice.dueCount > 0 {
             counts.append(notice.kind == .evening ? String(localized: "Due tomorrow: \(notice.dueCount)") : String(localized: "Due today: \(notice.dueCount)"))
         }
@@ -55,7 +55,7 @@ final class Notifier: NSObject {
     }
 
     func post(_ notice: DeadlineNotice, showsContent: Bool) async -> Bool {
-        let hidden = String(localized: "Open First Bell to see your deadlines: \(notice.deadlineIDs.count)")
+        let hidden = String(localized: "Deadlines in the next 24 hours: \(notice.deadlineIDs.count)")
         return await post(identifier: "deadlines", title: String(localized: "Due within 24 hours"), body: showsContent ? shortened(notice.lines) : hidden)
     }
 
