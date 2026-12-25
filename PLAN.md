@@ -36,6 +36,8 @@ Needs from digi: redacted samples of real Google Classroom and school mail.
 - Reminders and Calendar actions
 - Main window and history
 
+The Health page of the main window and the weekly recap come with Phase 3, because they need health data.
+
 ### Phase 3: health and iPhone
 
 - `BellHealth`: parser, hourly source choice, sleep, daily totals, averages

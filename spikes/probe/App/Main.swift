@@ -6,7 +6,7 @@ struct Probe {
     static func main() async {
         let arguments = CommandLine.arguments
         guard arguments.count >= 3 else {
-            print("usage: BellProbe <system|mail|cloud|summary|widget|kit-inbox|kit-en|kit-tr> <output file>")
+            print("usage: BellProbe <system|mail|cloud|summary|widget|kit-inbox|kit-headers|kit-en|kit-tr> <output file>")
             exit(2)
         }
         let report: [String: Any]
@@ -16,6 +16,7 @@ struct Probe {
         case "cloud": report = CloudProbe.run()
         case "summary": report = await SummaryProbe.run()
         case "widget": report = WidgetProbe.run()
+        case "kit-headers": report = await KitProbe.groupHeaders()
         case "kit-inbox": report = await KitProbe.inboxWithReadStatus()
         case "kit-en": report = await KitProbe.invented(language: "en")
         case "kit-tr": report = await KitProbe.invented(language: "tr")

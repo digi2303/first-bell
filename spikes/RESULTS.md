@@ -148,3 +148,12 @@ Run with the real mail module inside the probe app. Only counts and times were r
 - The first run found an injection that raised its own importance, a reversed fact, and a missing exam date. All three were fixed and did not come back in the second run.
 - Still wrong in the second run: one English sentence swapped who borrows from whom, and one Turkish sentence said "iki. ünite". Code cannot catch a swapped person.
 - Times of events that are not deadlines, such as a party or a water cut, were not shown. They were added afterwards.
+
+## 9. Phase 2 checks (25 December 2026)
+
+- The schedule was run with a shifted clock and invented mail. The 16:30 brief was published on time, right after a fresh mail check, and only once.
+- The database of a used copy was upgraded. All 14 mails and both deadlines were kept.
+- A real refresh in the installed app took about 20 s with Mail closed at the start, including new summaries for 8 mails. No account failed.
+- Mail sent through a Google group showed the group as sender. The headers that Mail returns for such mail have no From line, but they do name the original sender. After the fix, 11 mails came from 11 people instead of 6 addresses.
+- The app used no measurable CPU time in 8 idle seconds.
+- Not tested yet: a real notification and a click on it, adding to Reminders and Calendar, launch at login, and waking from sleep.

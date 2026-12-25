@@ -32,6 +32,29 @@ enum KitProbe {
         return report
     }
 
+    static func groupHeaders() async -> [String: Any] {
+        let provider = AppleMailProvider()
+        let names = ["from", "list-id", "mailing-list", "list-post", "x-original-sender", "x-original-from", "reply-to", "sender", "return-path", "x-google-group-id", "x-beenthere", "errors-to", "x-google-original-from"]
+        var shapes: [String] = []
+        for inbox in (try? await provider.inboxes()) ?? [] where inbox.messageCount > 0 {
+            for envelope in (try? await provider.envelopes(account: inbox.account.id, positions: 1...min(20, inbox.messageCount))) ?? [] {
+                let sender = MailAddress.parse(envelope.sender)
+                guard sender.name.contains("' via "), let raw = try? await provider.headers(account: inbox.account.id, libraryID: envelope.libraryID) else { continue }
+                let headers = MailHeaders(raw)
+                let fields = names.compactMap { name -> String? in
+                    guard let value = headers[name] else { return nil }
+                    let address = MailAddress.parse(value).address
+                    let mine = MailAddress.domain(of: sender.address)
+                    let theirs = MailAddress.domain(of: address)
+                    let relation = address == sender.address ? "group" : theirs == mine ? "sameDomain" : theirs.hasSuffix("." + mine) || mine.hasSuffix("." + theirs) ? "subdomain" : "other"
+                    return "\(name)=\(relation)\(value.lowercased().contains(sender.address) ? "+mentionsGroup" : "")"
+                }
+                shapes.append("lines \(raw.count > 0 ? raw.split(whereSeparator: \.isNewline).count : 0): " + fields.joined(separator: " "))
+            }
+        }
+        return ["shapes": counts(shapes)]
+    }
+
     static func readStatus() -> [String: Bool] {
         let inbox = MailObject.root.property("inmb")
         var states: [String: Bool] = [:]
