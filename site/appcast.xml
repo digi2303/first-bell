@@ -1,0 +1,27 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>First Bell</title>
+        <item>
+            <title>1.0</title>
+            <pubDate>Fri, 25 Dec 2026 20:07:38 +0300</pubDate>
+            <link>https://digi2303.github.io/first-bell/</link>
+            <sparkle:version>1</sparkle:version>
+            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[The first version of First Bell.
+
+- Your important school mail in the menu bar, one sentence each, with the deadline
+- A morning, an after school and an evening brief, and a recap on Sunday
+- A widget with your next deadline
+
+İlk First Bell sürümü.
+
+- Önemli okul maillerin menü çubuğunda, birer cümleyle ve son teslim tarihiyle
+- Sabah, okul çıkışı ve akşam özeti, pazar günü haftanın özeti
+- Sıradaki son teslimi gösteren araç takımı
+]]></description>
+            <enclosure url="https://github.com/digi2303/first-bell/releases/download/v1.0/First-Bell-1.0.dmg" length="6399541" type="application/octet-stream" sparkle:edSignature="Vo9vBZdGUpQrbZ1uthwWEGAi9YOqQ5At7NkxIHz+Y4Cp3IhCSdIVhxsEvtYKOROZYaEPxaFvqdN1I0zCU1C7CQ=="/>
+        </item>
+    </channel>
+</rss>
