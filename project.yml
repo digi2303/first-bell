@@ -30,6 +30,9 @@ targets:
     platform: macOS
     sources: [App]
     dependencies:
+      - target: FirstBellWidget
+      - package: BellKit
+        product: BellGlance
       - package: BellKit
         product: BellCore
       - package: BellKit
@@ -50,9 +53,38 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleLocalizations: [en, tr]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.digi.firstbell
+            CFBundleURLSchemes: [firstbell]
         NSAppleEventsUsageDescription: First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail.
         NSRemindersFullAccessUsageDescription: First Bell adds a deadline to Reminders when you click Add to Reminders.
         NSCalendarsWriteOnlyAccessUsageDescription: First Bell adds a deadline to Calendar when you click Add to Calendar.
+  FirstBellWidget:
+    type: app-extension
+    platform: macOS
+    sources: [Widget]
+    dependencies:
+      - package: BellKit
+        product: BellGlance
+    settings:
+      base:
+        PRODUCT_NAME: FirstBellWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.digi.firstbell.widget
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.temporary-exception.files.home-relative-path.read-only:
+          - /Library/Application Support/First Bell/Widget/
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: First Bell
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleLocalizations: [en, tr]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   FirstBellUITests:
     type: bundle.ui-testing
     platform: macOS

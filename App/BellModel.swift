@@ -1,8 +1,10 @@
 import AppKit
 import BellCore
+import BellGlance
 import BellMail
 import BellSummary
 import Observation
+import WidgetKit
 
 @MainActor
 @Observable
@@ -75,6 +77,9 @@ final class BellModel {
     private var openWindow: ((String) -> Void)?
     private var waitingWindow: String?
     private var hasOfferedSetup = false
+    private let glanceFile = GlanceFile(folder: dataFolder.appending(path: GlanceFile.folderName))
+    private var lastGlance: Glance?
+    private var hasUpdatedWidget = false
 
     private static let freshFor: TimeInterval = 5 * 60
 
@@ -200,6 +205,14 @@ final class BellModel {
         openWindow(named: WindowName.main)
     }
 
+    func open(_ link: WidgetLink) {
+        hasOfferedSetup = true
+        switch link {
+        case .deadlines: show(.deadlines)
+        case .setup: openSetup()
+        }
+    }
+
     var hasNewBrief: Bool {
         briefs.contains { $0.openedAt == nil && !$0.content.isEmpty }
     }
@@ -302,7 +315,22 @@ final class BellModel {
         briefs = snapshot.briefs
         setup = snapshot.setup
         readCount = snapshot.readCount
+        updateWidget()
         offerSetup()
+    }
+
+    private func updateWidget() {
+        guard !isDemo else { return }
+        let glance = Glance(snapshot, now: now, calendar: clock.calendar, language: Self.appLanguage)
+        guard !hasUpdatedWidget || glance != lastGlance else { return }
+        do {
+            if let glance { try glanceFile.write(glance) } else { try glanceFile.remove() }
+            hasUpdatedWidget = true
+            lastGlance = glance
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            hasUpdatedWidget = false
+        }
     }
 
     private func rebuildBoard() {

@@ -107,6 +107,15 @@ struct BriefSettings: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+            Section {
+                BriefToggle(title: "Show mail subjects in the widget", preference: \.showsContentInWidget)
+            } header: {
+                Text("Widget")
+            } footer: {
+                Text("Without this, the widget shows only dates and the number of important mails.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
         .task { await model.checkNotifications() }

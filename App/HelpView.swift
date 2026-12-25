@@ -29,6 +29,10 @@ struct HelpTopic: Identifiable {
             "First Bell has to be open to prepare a brief. If your Mac was asleep, you get only the latest one.",
             "A brief with nothing new does not send a notification."
         ]),
+        HelpTopic(id: "widget", title: "Widget", paragraphs: [
+            "Right-click your desktop, choose Edit Widgets and search for First Bell. The widget shows your next deadline and the number of important mails today.",
+            "It shows no mail text unless you allow subjects in Settings under Briefs. It is updated while First Bell is open."
+        ]),
         HelpTopic(id: "summaries", title: "Summaries", paragraphs: [
             "If your Mac supports Apple Intelligence, it writes the sentences on this Mac. Otherwise First Bell shows the first useful sentence of the mail.",
             "A written summary can be wrong. Open the mail when it matters."

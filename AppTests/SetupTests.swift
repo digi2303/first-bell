@@ -117,7 +117,7 @@ final class SetupTests: XCTestCase {
             XCTAssertTrue(app.buttons[ready].firstMatch.waitForExistence(timeout: 10), window)
             var findings: Set<String> = []
             let drawnByTheSystem: Set<XCUIElement.ElementType> = [.group, .other, .popUpButton]
-            let systemTitles = ["First Bell Help", "Privacy", "History", "Deadlines"]
+            let systemTitles = ["First Bell Help", "Privacy", "Today", "History", "Deadlines"]
             try app.performAccessibilityAudit { issue in
                 guard let element = issue.element else { return true }
                 let text = element.value as? String ?? element.label
