@@ -1,0 +1,119 @@
+import Foundation
+
+public struct BriefDesk: Sendable {
+    private let store: BellStore
+    private let clock: BellClock
+
+    private static let newMailWindow: TimeInterval = 48 * 3600
+    private static let openItemDays = 14
+    private static let alertHours = 7..<22
+    private static let waitForBrief: TimeInterval = 3600
+
+    public init(store: BellStore, clock: BellClock) {
+        self.store = store
+        self.clock = clock
+    }
+
+    public func dueBrief() throws -> BriefOccurrence? {
+        let snapshot = try store.snapshot()
+        guard snapshot.accounts.contains(where: { $0.lastReadAt != nil }) else { return nil }
+        return BriefSchedule(snapshot.briefPreferences, calendar: clock.calendar)
+            .due(at: clock.now(), lastBrief: snapshot.briefs.map(\.scheduledAt).max())
+    }
+
+    public func publish(_ occurrence: BriefOccurrence, isMailMissing: Bool = false, failedAccounts: [String] = []) async throws -> BriefNotice? {
+        let now = clock.now()
+        let snapshot = try store.snapshot()
+        let shown = snapshot.shown
+        let fresh = shown.filter { $0.item.briefedAt == nil && $0.item.receivedAt > now.addingTimeInterval(-Self.newMailWindow) }
+        let important = fresh.filter { $0.item.verdict == .important }
+        let today = clock.calendar.startOfDay(for: now)
+        let open = shown.openDeadlines(now: now, calendar: clock.calendar)
+
+        func daysAway(_ mail: MailWithDeadline) -> Int? {
+            guard let day = mail.deadline?.moment?.startOfDay(in: clock.calendar) else { return nil }
+            return clock.calendar.dateComponents([.day], from: today, to: day).day
+        }
+
+        var due: [MailWithDeadline] = []
+        var sections: [BriefSection] = []
+        var used = Set<Int64>()
+        func add(_ topic: BriefSection.Topic, _ mails: [MailWithDeadline]) {
+            let remaining = mails.filter { used.insert($0.id).inserted }
+            if !remaining.isEmpty { sections.append(BriefSection(topic: topic, entries: remaining.map(entry))) }
+        }
+
+        switch occurrence.kind {
+        case .morning:
+            due = open.filter { (daysAway($0) ?? 1) <= 0 }
+            add(.dueToday, due)
+        case .afterSchool:
+            add(.newAssignments, important.filter { $0.item.kind == .newAssignment })
+        case .evening:
+            due = open.filter { daysAway($0) == 1 }
+            add(.dueTomorrow, due)
+            add(.openItems, open.filter { (daysAway($0) ?? .max) <= Self.openItemDays })
+        }
+        add(.newMail, important)
+        add(.security, fresh.filter { $0.item.verdict == .security })
+
+        let content = BriefContent(sections: sections, isMailMissing: isMailMissing, failedAccounts: failedAccounts)
+        let brief = try await store.saveBrief(
+            Brief(kind: occurrence.kind, scheduledAt: occurrence.date, createdAt: now, content: content), covering: fresh.compactMap(\.item.id)
+        )
+        let newDue = due.filter { $0.deadline?.notifiedAt == nil }
+        guard let id = brief.id, !important.isEmpty || !newDue.isEmpty else { return nil }
+        let lines = sections.filter { $0.topic != .security && $0.topic != .openItems }.flatMap(\.entries).map(line)
+        return BriefNotice(
+            briefID: id, kind: occurrence.kind, newMailCount: important.count, dueCount: due.count,
+            lines: lines, deadlineIDs: (due + important.filter { isNear($0, now: now) }).compactMap(\.deadline?.id)
+        )
+    }
+
+    public func deadlineNotice() throws -> DeadlineNotice? {
+        let now = clock.now()
+        let snapshot = try store.snapshot()
+        guard snapshot.briefPreferences.deadlineAlerts, Self.alertHours.contains(clock.calendar.component(.hour, from: now)) else { return nil }
+        let near = snapshot.shown.openDeadlines(now: now, calendar: clock.calendar).filter { $0.deadline?.notifiedAt == nil && isNear($0, now: now) }
+        guard !near.isEmpty else { return nil }
+        if let next = BriefSchedule(snapshot.briefPreferences, calendar: clock.calendar).next(after: now), next.kind != .afterSchool,
+           next.date.timeIntervalSince(now) <= Self.waitForBrief,
+           near.allSatisfy({ ($0.deadline?.moment?.latest(in: clock.calendar) ?? now) > next.date }) { return nil }
+        return DeadlineNotice(deadlineIDs: near.compactMap(\.deadline?.id), lines: near.map(entry).map(line))
+    }
+
+    private func isNear(_ mail: MailWithDeadline, now: Date) -> Bool {
+        guard let latest = mail.deadline?.moment?.latest(in: clock.calendar) else { return false }
+        return latest > now && latest <= now.addingTimeInterval(24 * 3600)
+    }
+
+    private func entry(_ mail: MailWithDeadline) -> BriefEntry {
+        BriefEntry(
+            id: mail.id, messageID: mail.item.messageID, sender: mail.item.senderName.isEmpty ? mail.item.senderAddress : mail.item.senderName,
+            text: mail.item.sentenceSource == .model ? mail.item.sentence ?? mail.item.subject : mail.item.subject,
+            due: mail.deadline?.moment, dueText: mail.deadline?.originalText
+        )
+    }
+
+    private func line(_ entry: BriefEntry) -> String { "\(entry.sender): \(entry.text)" }
+}
+
+public extension MailSnapshot {
+    var shown: [MailWithDeadline] {
+        let hidden = Set(accounts.filter { !$0.isIncluded }.map(\.id))
+        return visible.filter { !hidden.contains($0.item.accountID) }
+    }
+}
+
+public extension [MailWithDeadline] {
+    static var overdueDays: Int { 2 }
+
+    func openDeadlines(now: Date, calendar: Calendar) -> [MailWithDeadline] {
+        let oldest = calendar.date(byAdding: .day, value: -Self.overdueDays, to: now) ?? now
+        return filter { mail in
+            guard mail.item.verdict == .important, let deadline = mail.deadline, deadline.doneAt == nil, let moment = deadline.moment else { return false }
+            return moment.latest(in: calendar) >= oldest
+        }
+        .sorted { ($0.deadline?.moment?.latest(in: calendar) ?? now) < ($1.deadline?.moment?.latest(in: calendar) ?? now) }
+    }
+}

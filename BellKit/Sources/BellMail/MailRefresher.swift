@@ -50,19 +50,19 @@ public actor MailRefresher {
         self.systemLanguage = systemLanguage
     }
 
-    public func refresh(asking: Bool = false) async -> RefreshOutcome {
+    public func refresh(asking: Bool = false, opensMail: Bool = true) async -> RefreshOutcome {
         if let running { return await running.value }
-        let task = Task { await run(asking: asking) }
+        let task = Task { await run(asking: asking, opensMail: opensMail) }
         running = task
         let outcome = await task.value
         running = nil
         return outcome
     }
 
-    private func run(asking: Bool) async -> RefreshOutcome {
+    private func run(asking: Bool, opensMail: Bool) async -> RefreshOutcome {
         let preferences = (try? await store.preferences()) ?? MailPreferences()
         var access = await provider.access(asking: asking)
-        if access == .mailClosed, preferences.opensMailInBackground || asking {
+        if access == .mailClosed, opensMail && preferences.opensMailInBackground || asking {
             guard await provider.openMail() else { return .mailMissing }
             access = await provider.access(asking: asking)
             let start = ContinuousClock.now
@@ -149,9 +149,10 @@ public actor MailRefresher {
     }
 
     nonisolated private func makeItem(_ envelope: MailEnvelope, account: String, headers: MailHeaders?, classifier: MailClassifier) -> MailItem {
-        let sender = MailAddress.parse(envelope.sender)
+        let parsed = MailAddress.parse(envelope.sender)
+        let sender = SenderResolver.resolve(name: parsed.name, address: parsed.address, headers: headers)
         let decision = classifier.classify(ClassifierInput(
-            senderName: sender.name, senderAddress: sender.address, subject: envelope.subject, headers: headers, body: nil
+            senderName: sender.name, senderAddress: sender.address, groupAddress: sender.groupAddress, subject: envelope.subject, headers: headers, body: nil
         ))
         let needsWork = decision.needsBody || decision.verdict == .important || decision.verdict == .maybe
         return MailItem(
@@ -184,8 +185,12 @@ public actor MailRefresher {
             let body = MailTextCleaner.clean(try await provider.body(account: item.accountID, libraryID: item.libraryID))
             var item = item
             item.threadKey = headers.threadRoot ?? item.messageID
+            let parsed = MailAddress.parse(headers["from"] ?? "")
+            let sender = SenderResolver.resolve(name: parsed.name, address: item.senderAddress, headers: headers)
+            if let group = sender.groupAddress, group == parsed.address { item.setSender(address: sender.address) }
             let decision = classifier.classify(ClassifierInput(
-                senderName: item.senderName, senderAddress: item.senderAddress, subject: item.subject, headers: headers, body: body
+                senderName: item.senderName, senderAddress: item.senderAddress,
+                groupAddress: parsed.address == item.senderAddress ? nil : parsed.address, subject: item.subject, headers: headers, body: body
             ))
             item.kind = decision.kind
             let isOwnDecision = [.ownChoice, .ownRuleAlways, .ownRuleNever].contains(item.reason)

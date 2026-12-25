@@ -19,6 +19,8 @@ public struct MailSnapshot: Equatable, Sendable {
     public var accounts: [MailAccount] = []
     public var rules: [MailRule] = []
     public var preferences = MailPreferences()
+    public var briefPreferences = BriefPreferences()
+    public var briefs: [Brief] = []
 
     public init() {}
 }
@@ -109,6 +111,27 @@ public final class BellStore: Sendable {
             }
             try db.execute(sql: "UPDATE mailItem SET stage = 'pending', attempts = 0 WHERE verdict IN ('important', 'maybe')")
         }
+        migrator.registerMigration("briefs") { db in
+            try db.alter(table: "mailItem") { table in
+                table.add(column: "briefedAt", .datetime)
+            }
+            try db.alter(table: "deadline") { table in
+                table.add(column: "notifiedAt", .datetime)
+                table.add(column: "reminderID", .text)
+                table.add(column: "reminderAddedAt", .datetime)
+                table.add(column: "calendarAddedAt", .datetime)
+            }
+            try db.create(table: "brief") { table in
+                table.autoIncrementedPrimaryKey("id")
+                table.column("kind", .text).notNull()
+                table.column("scheduledAt", .datetime).notNull().indexed()
+                table.column("createdAt", .datetime).notNull()
+                table.column("content", .jsonText).notNull()
+                table.column("openedAt", .datetime)
+            }
+            try db.execute(sql: "UPDATE mailItem SET stage = 'pending', attempts = 0 WHERE instr(senderName, ?) > 0", arguments: ["' via "])
+            try db.execute(sql: "UPDATE mailItem SET senderName = substr(senderName, 1, instr(senderName, ?) - 1) WHERE instr(senderName, ?) > 1", arguments: ["' via ", "' via "])
+        }
         return migrator
     }
 
@@ -135,23 +158,86 @@ public final class BellStore: Sendable {
     private static func fetchSnapshot(_ db: Database) throws -> MailSnapshot {
         var snapshot = MailSnapshot()
         let newestFirst = MailItem.order(Column("receivedAt").desc)
-        let shown = try newestFirst.filter(Column("verdict") != Verdict.skipped).limit(300).fetchAll(db)
         let deadlines = try Deadline.fetchAll(db)
+        let openMails = deadlines.filter { $0.doneAt == nil }.map(\.mailItemID)
+        let newest = try newestFirst.filter(Column("verdict") != Verdict.skipped).limit(300).fetchAll(db)
+        let known = Set(newest.compactMap(\.id))
+        let shown = try newest + newestFirst
+            .filter(Column("verdict") != Verdict.skipped && openMails.filter { !known.contains($0) }.contains(Column("id")))
+            .fetchAll(db)
         let byMail = Dictionary(deadlines.map { ($0.mailItemID, $0) }, uniquingKeysWith: { first, _ in first })
         snapshot.visible = shown.map { MailWithDeadline(item: $0, deadline: $0.id.flatMap { byMail[$0] }) }
         snapshot.skipped = try newestFirst.filter(Column("verdict") == Verdict.skipped).limit(300).fetchAll(db)
         snapshot.accounts = try MailAccount.order(Column("name")).fetchAll(db)
         snapshot.rules = try MailRule.order(Column("createdAt").desc).fetchAll(db)
         snapshot.preferences = try fetchPreferences(db)
+        snapshot.briefPreferences = try fetchBriefPreferences(db)
+        snapshot.briefs = try Brief.order(Column("scheduledAt").desc).fetchAll(db)
         return snapshot
     }
 
     private static func fetchPreferences(_ db: Database) throws -> MailPreferences {
-        guard let text = try String.fetchOne(db, sql: "SELECT value FROM preference WHERE name = 'mail'"),
-              let preferences = try? JSONDecoder().decode(MailPreferences.self, from: Data(text.utf8)) else {
-            return MailPreferences()
+        try fetchStored("mail", standard: MailPreferences(), db)
+    }
+
+    private static func fetchBriefPreferences(_ db: Database) throws -> BriefPreferences {
+        try fetchStored("briefs", standard: BriefPreferences(), db)
+    }
+
+    private static func fetchStored<Value: Codable>(_ name: String, standard: Value, _ db: Database) throws -> Value {
+        guard let text = try String.fetchOne(db, sql: "SELECT value FROM preference WHERE name = ?", arguments: [name]),
+              let stored = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+              let base = try JSONSerialization.jsonObject(with: JSONEncoder().encode(standard)) as? [String: Any] else { return standard }
+        let merged = try JSONSerialization.data(withJSONObject: base.merging(stored) { _, saved in saved })
+        return (try? JSONDecoder().decode(Value.self, from: merged)) ?? standard
+    }
+
+    private static func save(_ value: some Encodable, as name: String, _ db: Database) throws {
+        let text = String(decoding: try JSONEncoder().encode(value), as: UTF8.self)
+        try db.execute(sql: "INSERT OR REPLACE INTO preference (name, value) VALUES (?, ?)", arguments: [name, text])
+    }
+
+    public func updateBriefPreferences(at now: Date, _ change: @escaping @Sendable (inout BriefPreferences) -> Void) async throws {
+        try await writer.write { db in
+            let before = try Self.fetchBriefPreferences(db)
+            var preferences = before
+            change(&preferences)
+            if preferences.activeSince == nil || preferences.times != before.times { preferences.activeSince = now }
+            if preferences != before { try Self.save(preferences, as: "briefs", db) }
         }
-        return preferences
+    }
+
+    func saveBrief(_ brief: Brief, covering mails: [Int64]) async throws -> Brief {
+        try await writer.write { db in
+            var brief = brief
+            try brief.insert(db)
+            try MailItem.filter(mails.contains(Column("id"))).updateAll(db, Column("briefedAt").set(to: brief.createdAt))
+            return brief
+        }
+    }
+
+    public func openBriefs(at date: Date) async throws {
+        try await writer.write { db in
+            try db.execute(sql: "UPDATE brief SET openedAt = ? WHERE openedAt IS NULL", arguments: [date])
+        }
+    }
+
+    public func markNotified(_ deadlines: [Int64], at date: Date) async throws {
+        try await writer.write { db in
+            _ = try Deadline.filter(deadlines.contains(Column("id"))).updateAll(db, Column("notifiedAt").set(to: date))
+        }
+    }
+
+    public func markInReminders(_ deadlineID: Int64, identifier: String, at date: Date) async throws {
+        try await writer.write { db in
+            try db.execute(sql: "UPDATE deadline SET reminderID = ?, reminderAddedAt = ? WHERE id = ?", arguments: [identifier, date, deadlineID])
+        }
+    }
+
+    public func markInCalendar(_ deadlineID: Int64, at date: Date) async throws {
+        try await writer.write { db in
+            try db.execute(sql: "UPDATE deadline SET calendarAddedAt = ? WHERE id = ?", arguments: [date, deadlineID])
+        }
     }
 
     public func preferences() async throws -> MailPreferences {
@@ -164,8 +250,7 @@ public final class BellStore: Sendable {
             var preferences = before
             change(&preferences)
             guard preferences != before else { return }
-            let text = String(decoding: try JSONEncoder().encode(preferences), as: UTF8.self)
-            try db.execute(sql: "INSERT OR REPLACE INTO preference (name, value) VALUES ('mail', ?)", arguments: [text])
+            try Self.save(preferences, as: "mail", db)
             for var item in try MailItem.fetchAll(db) where Self.adjust(&item, from: before, to: preferences) {
                 try item.update(db)
             }
@@ -300,15 +385,16 @@ public final class BellStore: Sendable {
             if let earlier {
                 if earlier.moment == fresh.moment && (fresh.moment != nil || earlier.originalText == fresh.originalText) {
                     fresh.previousText = earlier.previousText
-                    fresh.doneAt = earlier.doneAt
+                    fresh.keepState(of: earlier)
                 } else {
                     fresh.previousText = earlier.originalText
+                    fresh.reminderID = earlier.reminderID
                 }
                 try earlier.delete(db)
             }
             if let own = try Deadline.filter(Column("mailItemID") == id).fetchOne(db),
                own.moment == fresh.moment, fresh.moment != nil || own.originalText == fresh.originalText {
-                fresh.doneAt = fresh.doneAt ?? own.doneAt
+                fresh.keepState(of: own)
                 fresh.previousText = fresh.previousText ?? own.previousText
             }
             try Deadline.filter(Column("mailItemID") == id).deleteAll(db)
@@ -362,6 +448,7 @@ public final class BellStore: Sendable {
         try await writer.write { db in
             try db.execute(sql: "DELETE FROM mailItem WHERE receivedAt < ?", arguments: [date])
             try db.execute(sql: "DELETE FROM seenMessage WHERE receivedAt < ?", arguments: [date])
+            try db.execute(sql: "DELETE FROM brief WHERE scheduledAt < ?", arguments: [date])
         }
     }
 

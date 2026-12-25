@@ -1,0 +1,180 @@
+import Foundation
+import Testing
+@testable import BellCore
+
+private let istanbul: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+    return calendar
+}()
+
+private func time(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+    istanbul.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+}
+
+struct ScheduleTests {
+    private let schedule = BriefSchedule(BriefPreferences(), calendar: istanbul)
+
+    @Test func publishesOnlyTheLatestMissedBrief() {
+        #expect(schedule.due(at: time(21, 21), lastBrief: time(20, 20, 30))?.kind == .evening)
+        #expect(schedule.due(at: time(21, 12), lastBrief: time(20, 20, 30))?.kind == .morning)
+        #expect(schedule.due(at: time(21, 21), lastBrief: time(21, 20, 30)) == nil)
+        #expect(schedule.due(at: time(22, 1), lastBrief: nil) == nil)
+    }
+
+    @Test func leavesOutBriefsThatAreOff() {
+        var preferences = BriefPreferences()
+        preferences.evening.isOn = false
+        let schedule = BriefSchedule(preferences, calendar: istanbul)
+        #expect(schedule.due(at: time(21, 21), lastBrief: time(21, 7, 15))?.kind == .afterSchool)
+        #expect(schedule.next(after: time(21, 17))?.date == time(22, 7, 15))
+    }
+
+    @Test func staysQuietAboutTimesBeforeTheFirstStart() {
+        var preferences = BriefPreferences()
+        preferences.activeSince = time(21, 18)
+        let schedule = BriefSchedule(preferences, calendar: istanbul)
+        #expect(schedule.due(at: time(21, 19), lastBrief: nil) == nil)
+        #expect(schedule.due(at: time(21, 20, 30), lastBrief: nil)?.kind == .evening)
+    }
+
+    @Test func keepsTheClockTimeWhenSummerTimeStarts() {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let before = berlin.date(from: DateComponents(year: 2027, month: 3, day: 27, hour: 22))!
+        let next = BriefSchedule(BriefPreferences(), calendar: berlin).next(after: before)
+        #expect(next.map { berlin.dateComponents([.day, .hour, .minute], from: $0.date) } == DateComponents(day: 28, hour: 7, minute: 15))
+    }
+
+    @Test func waitsForTheRefreshOrTheBrief() {
+        let plan = RefreshPlan(isSavingPower: false)
+        #expect(plan.wait(from: time(21, 12), lastRefresh: time(21, 12), nextBrief: time(21, 16, 30)) == 1800)
+        #expect(plan.wait(from: time(21, 16, 20), lastRefresh: time(21, 16, 20), nextBrief: time(21, 16, 30)) == 600)
+        #expect(plan.wait(from: time(21, 14), lastRefresh: time(21, 12), nextBrief: nil) == 5)
+        #expect(RefreshPlan(isSavingPower: true).wait(from: time(21, 12), lastRefresh: time(21, 12), nextBrief: nil) == 3600)
+        #expect(plan.isRefreshDue(at: time(21, 12), lastRefresh: time(21, 13)))
+        #expect(!plan.isRefreshDue(at: time(21, 12, 20), lastRefresh: time(21, 12)))
+    }
+}
+
+struct BriefDeskTests {
+    private let store: BellStore
+
+    init() async throws {
+        store = try BellStore()
+        _ = try await store.mergeAccounts([MailAccount(id: "a", name: "School", addresses: [])])
+        try await store.finishReading(account: "a", at: time(20, 12), failed: false)
+    }
+
+    private func desk(_ now: Date) -> BriefDesk { BriefDesk(store: store, clock: .fixed(now, calendar: istanbul)) }
+
+    private func add(_ id: Int, at date: Date, verdict: Verdict = .important, kind: MailKind = .person, due: DueMoment? = nil) async throws {
+        let item = MailItem(
+            messageID: "\(id)@x", accountID: "a", libraryID: id, threadKey: "\(id)", senderName: "Ana", senderAddress: "ana@x.example",
+            subject: "Mail \(id)", receivedAt: date, kind: kind, verdict: verdict, reason: .directPerson, stage: .pending
+        )
+        try await store.saveNew([item], account: "a")
+        let saved = try #require(try await store.pendingItems().first { $0.libraryID == id })
+        try await store.finish(saved, deadline: due.map { ($0, "then") })
+    }
+
+    private func publish(_ kind: BriefKind, at date: Date) async throws -> BriefNotice? {
+        try await desk(date).publish(BriefOccurrence(kind: kind, date: date))
+    }
+
+    private var topics: [BriefSection.Topic] {
+        get throws { try store.snapshot().briefs.first?.content.sections.map(\.topic) ?? [] }
+    }
+
+    @Test func morningShowsDueTodayFirst() async throws {
+        try await add(1, at: time(20, 18), due: DueMoment(year: 2026, month: 12, day: 21))
+        try await add(2, at: time(20, 22))
+        let notice = try #require(try await publish(.morning, at: time(21, 7, 15)))
+        #expect(try topics == [.dueToday, .newMail])
+        #expect(notice.newMailCount == 2 && notice.dueCount == 1)
+        #expect(notice.lines == ["Ana: Mail 1", "Ana: Mail 2"])
+    }
+
+    @Test func aBriefWithNothingNewStaysSilent() async throws {
+        try await add(1, at: time(20, 18))
+        #expect(try await publish(.evening, at: time(20, 20, 30)) != nil)
+        #expect(try await publish(.morning, at: time(21, 7, 15)) == nil)
+        #expect(try store.snapshot().briefs.count == 2)
+        #expect(try store.snapshot().briefs.first?.content.isEmpty == true)
+    }
+
+    @Test func skippedAndMaybeMailDoNotNotify() async throws {
+        try await add(1, at: time(20, 18), verdict: .maybe)
+        try await add(2, at: time(20, 19), verdict: .security)
+        #expect(try await publish(.evening, at: time(20, 20, 30)) == nil)
+        #expect(try topics == [.security])
+    }
+
+    @Test func afterSchoolPutsAssignmentsFirst() async throws {
+        try await add(1, at: time(21, 9))
+        try await add(2, at: time(21, 10), kind: .newAssignment)
+        _ = try await publish(.afterSchool, at: time(21, 16, 30))
+        #expect(try topics == [.newAssignments, .newMail])
+    }
+
+    @Test func aDeadlineIsNotAnnouncedTwice() async throws {
+        try await add(1, at: time(20, 18), due: DueMoment(year: 2026, month: 12, day: 21))
+        let notice = try #require(try await publish(.evening, at: time(20, 20, 30)))
+        try await store.markNotified(notice.deadlineIDs, at: time(20, 20, 30))
+        #expect(try desk(time(21, 12)).deadlineNotice() == nil)
+        #expect(try await publish(.morning, at: time(21, 7, 15)) == nil)
+    }
+
+    @Test func aFarDeadlineInABriefIsStillAnnouncedLater() async throws {
+        try await add(1, at: time(20, 18), due: DueMoment(year: 2026, month: 12, day: 24))
+        let notice = try #require(try await publish(.evening, at: time(20, 20, 30)))
+        #expect(notice.deadlineIDs.isEmpty)
+        #expect(try await publish(.evening, at: time(23, 20, 30))?.dueCount == 1)
+    }
+
+    @Test func combinesDeadlinesOfTheNextDay() async throws {
+        try await add(1, at: time(20, 18), due: DueMoment(year: 2026, month: 12, day: 21, hour: 12, minute: 0))
+        try await add(2, at: time(20, 18), due: DueMoment(year: 2026, month: 12, day: 21, hour: 13, minute: 0))
+        try await add(3, at: time(20, 18), due: DueMoment(year: 2026, month: 12, day: 25))
+        #expect(try desk(time(20, 14)).deadlineNotice()?.lines == ["Ana: Mail 1", "Ana: Mail 2"])
+        #expect(try desk(time(20, 20)).deadlineNotice() == nil)
+        #expect(try desk(time(20, 23)).deadlineNotice() == nil)
+        try await store.updateBriefPreferences(at: time(20, 14)) { $0.deadlineAlerts = false }
+        #expect(try desk(time(20, 14)).deadlineNotice() == nil)
+    }
+
+    @Test func aDeadlineBeforeTheNextBriefDoesNotWait() async throws {
+        try await add(1, at: time(20, 18), due: DueMoment(year: 2026, month: 12, day: 21, hour: 20, minute: 15))
+        #expect(try desk(time(21, 20)).deadlineNotice()?.deadlineIDs.count == 1)
+    }
+
+    @Test func openDeadlinesStayForTwoDays() async throws {
+        try await add(1, at: time(10, 9), due: DueMoment(year: 2026, month: 12, day: 20))
+        let snapshot = try store.snapshot()
+        #expect(MailBoard(snapshot, now: time(22, 12), calendar: istanbul).dueSoon.count == 1)
+        #expect(MailBoard(snapshot, now: time(23, 12), calendar: istanbul).dueSoon.isEmpty)
+    }
+
+    @Test func aChangedDateKeepsTheReminder() async throws {
+        try await add(1, at: time(20, 9), due: DueMoment(year: 2026, month: 12, day: 22))
+        let old = try #require(try store.snapshot().visible.first?.deadline?.id)
+        try await store.markInReminders(old, identifier: "R", at: time(20, 10))
+        try await store.markInCalendar(old, at: time(20, 10))
+        let item = MailItem(
+            messageID: "2@x", accountID: "a", libraryID: 2, threadKey: "1", senderName: "Ana", senderAddress: "ana@x.example",
+            subject: "New date", receivedAt: time(20, 11), kind: .person, verdict: .important, reason: .directPerson, stage: .pending
+        )
+        try await store.saveNew([item], account: "a")
+        let saved = try #require(try await store.pendingItems().first)
+        try await store.finish(saved, deadline: (DueMoment(year: 2026, month: 12, day: 23), "Wednesday"))
+        let deadline = try #require(try store.snapshot().visible.compactMap(\.deadline).first { $0.day == 23 })
+        #expect(deadline.reminderID == "R" && deadline.reminderAddedAt == nil && deadline.calendarAddedAt == nil)
+    }
+
+    @Test func saysWhenMailIsMissing() async throws {
+        _ = try await desk(time(20, 20, 30)).publish(BriefOccurrence(kind: .evening, date: time(20, 20, 30)), isMailMissing: true, failedAccounts: ["School"])
+        #expect(try store.snapshot().briefs.first?.content.isMailMissing == true)
+        #expect(try desk(time(20, 21)).dueBrief() == nil)
+        #expect(try desk(time(21, 8)).dueBrief()?.kind == .morning)
+    }
+}

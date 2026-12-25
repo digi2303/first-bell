@@ -12,17 +12,14 @@ public struct MailBoard: Equatable, Sendable {
     public init() {}
 
     public init(_ snapshot: MailSnapshot, now: Date, calendar: Calendar) {
-        let hidden = Set(snapshot.accounts.filter { !$0.isIncluded }.map(\.id))
         let today = calendar.startOfDay(for: now)
         let dueLimit = calendar.date(byAdding: .day, value: Self.dueSoonDays + 1, to: today) ?? now
         let oldest = calendar.date(byAdding: .day, value: -Self.recentDays, to: today) ?? now
 
-        for mail in snapshot.visible where !hidden.contains(mail.item.accountID) {
-            if mail.item.verdict == .important, let deadline = mail.deadline, deadline.doneAt == nil, let moment = deadline.moment,
-               moment.latest(in: calendar) >= now, moment.startOfDay(in: calendar) < dueLimit {
-                dueSoon.append(mail)
-                continue
-            }
+        let shown = snapshot.shown
+        dueSoon = shown.openDeadlines(now: now, calendar: calendar).filter { ($0.deadline?.moment?.startOfDay(in: calendar) ?? dueLimit) < dueLimit }
+        let dueSoonIDs = Set(dueSoon.map(\.id))
+        for mail in shown where !dueSoonIDs.contains(mail.id) {
             guard mail.item.receivedAt >= oldest else { continue }
             switch mail.item.verdict {
             case .important: important.append(mail)
@@ -31,7 +28,6 @@ public struct MailBoard: Equatable, Sendable {
             case .skipped: break
             }
         }
-        dueSoon.sort { ($0.deadline?.moment?.latest(in: calendar) ?? now) < ($1.deadline?.moment?.latest(in: calendar) ?? now) }
     }
 
     public var isEmpty: Bool { dueSoon.isEmpty && important.isEmpty && maybe.isEmpty && security.isEmpty }

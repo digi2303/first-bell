@@ -94,6 +94,7 @@ public struct MailItem: Codable, Identifiable, Hashable, Sendable, FetchableReco
     public var eventYear: Int?
     public var eventMonth: Int?
     public var eventDay: Int?
+    public var briefedAt: Date?
 
     public init(
         id: Int64? = nil, messageID: String, accountID: String, libraryID: Int, threadKey: String,
@@ -118,6 +119,11 @@ public struct MailItem: Codable, Identifiable, Hashable, Sendable, FetchableReco
         self.attempts = attempts
         self.sentence = sentence
         self.sentenceSource = sentenceSource
+    }
+
+    public mutating func setSender(address: String) {
+        senderAddress = address.lowercased()
+        senderDomain = MailAddress.domain(of: address)
     }
 
     public var eventDate: DueMoment? {
@@ -151,6 +157,10 @@ public struct Deadline: Codable, Identifiable, Hashable, Sendable, FetchableReco
     public var originalText: String
     public var previousText: String?
     public var doneAt: Date?
+    public var notifiedAt: Date?
+    public var reminderID: String?
+    public var reminderAddedAt: Date?
+    public var calendarAddedAt: Date?
 
     public init(id: Int64? = nil, mailItemID: Int64, threadKey: String, moment: DueMoment?, originalText: String, previousText: String? = nil, doneAt: Date? = nil) {
         self.id = id
@@ -169,6 +179,14 @@ public struct Deadline: Codable, Identifiable, Hashable, Sendable, FetchableReco
     public var moment: DueMoment? {
         guard let year, let month, let day else { return nil }
         return DueMoment(year: year, month: month, day: day, hour: hour, minute: minute)
+    }
+
+    mutating func keepState(of other: Deadline) {
+        doneAt = doneAt ?? other.doneAt
+        notifiedAt = notifiedAt ?? other.notifiedAt
+        reminderID = reminderID ?? other.reminderID
+        reminderAddedAt = reminderAddedAt ?? other.reminderAddedAt
+        calendarAddedAt = calendarAddedAt ?? other.calendarAddedAt
     }
 
     public mutating func didInsert(_ inserted: InsertionSuccess) {

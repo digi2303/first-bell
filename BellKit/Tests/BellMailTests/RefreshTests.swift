@@ -223,6 +223,12 @@ struct RefreshTests {
         #expect(try setup.store.snapshot().visible.first?.deadline?.doneAt == monday)
     }
 
+    @Test func aQuietRefreshLeavesMailClosed() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]], change: { $0.access = .mailClosed })
+        #expect(await setup.refresher.refresh(opensMail: false) == .mailClosed)
+        #expect(try setup.store.snapshot().visible.isEmpty)
+    }
+
     @Test func overlappingRefreshesRunOnce() async throws {
         let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]]) { $0.slowAccounts = ["a": .milliseconds(20)] }
         async let first = setup.refresher.refresh()

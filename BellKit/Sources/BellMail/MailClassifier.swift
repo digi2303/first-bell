@@ -8,10 +8,12 @@ public struct ClassifierInput: Sendable {
     public var subject: String
     public var headers: MailHeaders?
     public var body: String?
+    public var groupAddress: String?
 
-    public init(senderName: String, senderAddress: String, subject: String, headers: MailHeaders?, body: String?) {
+    public init(senderName: String, senderAddress: String, groupAddress: String? = nil, subject: String, headers: MailHeaders?, body: String?) {
         self.senderName = senderName
         self.senderAddress = senderAddress.lowercased()
+        self.groupAddress = groupAddress?.lowercased()
         self.subject = subject
         self.headers = headers
         self.body = body
@@ -56,7 +58,9 @@ public struct MailClassifier: Sendable {
     }
 
     private func ownRule(for mail: ClassifierInput, kind: MailKind) -> MailRule? {
-        let matching = rules.filter { $0.matches(address: mail.senderAddress, kind: kind) }
+        let matching = rules.filter { rule in
+            rule.matches(address: mail.senderAddress, kind: kind) || mail.groupAddress.map { rule.matches(address: $0, kind: kind) } == true
+        }
         return matching.first { $0.scope == .sender } ?? matching.first { $0.scope == .kind } ?? matching.first
     }
 
@@ -135,7 +139,9 @@ public struct MailClassifier: Sendable {
         init(_ mail: ClassifierInput, library: PatternLibrary, preferences: MailPreferences) {
             let local = FoldedText.fold(mail.senderAddress.split(separator: "@").first.map(String.init) ?? "")
             isSchoolService = library.schoolServices.contains { MailAddress.domain(of: mail.senderAddress, isWithin: $0) }
-            isSchool = preferences.schoolDomains.contains { MailAddress.domain(of: mail.senderAddress, isWithin: $0) }
+            isSchool = preferences.schoolDomains.contains { domain in
+                [mail.senderAddress, mail.groupAddress].compactMap { $0 }.contains { MailAddress.domain(of: $0, isWithin: domain) }
+            }
             let looksAutomatic = library.automaticSenders.isFound(in: local) || local.contains("noreply") || local.contains("no-reply")
             isAutomatic = looksAutomatic || mail.headers?.isAutomatic == true
             let looksBulk = library.bulkSenders.isFound(in: local) || mail.headers?.isBulk == true
