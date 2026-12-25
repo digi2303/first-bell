@@ -1,0 +1,59 @@
+name: BellProbe
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    ONLY_ACTIVE_ARCH: NO
+    ARCHS: "arm64 x86_64"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "3"
+targets:
+  BellProbe:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - target: BellProbeWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.digi.firstbell.probe
+        OTHER_LDFLAGS: "-weak_framework FoundationModels"
+    info:
+      path: App/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSAppleEventsUsageDescription: "First Bell Probe reads recent mail to measure speed. It never changes your mail."
+  BellProbeWidget:
+    type: app-extension
+    platform: macOS
+    sources: [Widget]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.digi.firstbell.probe.widget
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.temporary-exception.files.home-relative-path.read-only:
+          - /Library/Application Support/BellProbe/
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Bell Probe
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+schemes:
+  BellProbe:
+    build:
+      targets:
+        BellProbe: all
+    run:
+      config: Release

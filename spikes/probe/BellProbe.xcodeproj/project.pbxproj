@@ -1,0 +1,442 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		04EB99B65E47A9AE301B3C55 /* SummaryProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843F4E00BD212BC96C91E1BF /* SummaryProbe.swift */; };
+		0CE7C64BC42503653F80C1C0 /* MailEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83F2E1AFE2DB1BBE54B5028C /* MailEvents.swift */; };
+		1B338C6098374FD6E2A39068 /* SystemProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1694ACEBC36C4955B3A71777 /* SystemProbe.swift */; };
+		1F1C27CB6DDBBBED68B39D2D /* ProbeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4BFB54D712E5AD27D6E7358 /* ProbeWidget.swift */; };
+		387157DABEC434D879F29CA4 /* WidgetProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A934BF5CA6F344A77F21DE5 /* WidgetProbe.swift */; };
+		60B3E439B4CF3E2294C4781B /* BellProbeWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 927073AA09DF793E95842D60 /* BellProbeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A96B00B520877829427FFC5D /* MailProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8978DE5E0D826ECC5B9D8AFC /* MailProbe.swift */; };
+		BFAD9E8F28CC3DEF2199120C /* CloudProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFF2832F80B990191B0B288B /* CloudProbe.swift */; };
+		CBFC0FEF0B2846C4DB391946 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 035F11E66C1476AA2767283B /* Main.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A8FD178793CF509F9489C0A6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 572303508834E104A59FD5FD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 07D55CA70520DE69E771ACEA;
+			remoteInfo = BellProbeWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E5DD164C7BAFDF6385264C83 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				60B3E439B4CF3E2294C4781B /* BellProbeWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		035F11E66C1476AA2767283B /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
+		1694ACEBC36C4955B3A71777 /* SystemProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemProbe.swift; sourceTree = "<group>"; };
+		33F3E87DFAFB864D727445A7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6A934BF5CA6F344A77F21DE5 /* WidgetProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetProbe.swift; sourceTree = "<group>"; };
+		7AE407294371911C2A312D1B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		83F2E1AFE2DB1BBE54B5028C /* MailEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailEvents.swift; sourceTree = "<group>"; };
+		843F4E00BD212BC96C91E1BF /* SummaryProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryProbe.swift; sourceTree = "<group>"; };
+		8978DE5E0D826ECC5B9D8AFC /* MailProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailProbe.swift; sourceTree = "<group>"; };
+		927073AA09DF793E95842D60 /* BellProbeWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BellProbeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9646A1AA1DFFE0953C77CA92 /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+		AFF2832F80B990191B0B288B /* CloudProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudProbe.swift; sourceTree = "<group>"; };
+		E296A326E8CD29165E0A1F8C /* BellProbe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BellProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F4BFB54D712E5AD27D6E7358 /* ProbeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProbeWidget.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		123A0070B578A474466A222D /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				7AE407294371911C2A312D1B /* Info.plist */,
+				F4BFB54D712E5AD27D6E7358 /* ProbeWidget.swift */,
+				9646A1AA1DFFE0953C77CA92 /* Widget.entitlements */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		1EBAEF5FA354CC42B4223514 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E296A326E8CD29165E0A1F8C /* BellProbe.app */,
+				927073AA09DF793E95842D60 /* BellProbeWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D934E72CF3ADEA30D5970712 = {
+			isa = PBXGroup;
+			children = (
+				EC76ABE8ABB63509AC3BC17A /* App */,
+				123A0070B578A474466A222D /* Widget */,
+				1EBAEF5FA354CC42B4223514 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EC76ABE8ABB63509AC3BC17A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AFF2832F80B990191B0B288B /* CloudProbe.swift */,
+				33F3E87DFAFB864D727445A7 /* Info.plist */,
+				83F2E1AFE2DB1BBE54B5028C /* MailEvents.swift */,
+				8978DE5E0D826ECC5B9D8AFC /* MailProbe.swift */,
+				035F11E66C1476AA2767283B /* Main.swift */,
+				843F4E00BD212BC96C91E1BF /* SummaryProbe.swift */,
+				1694ACEBC36C4955B3A71777 /* SystemProbe.swift */,
+				6A934BF5CA6F344A77F21DE5 /* WidgetProbe.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		07D55CA70520DE69E771ACEA /* BellProbeWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 979758E8C32047751D9B6CDF /* Build configuration list for PBXNativeTarget "BellProbeWidget" */;
+			buildPhases = (
+				17A19944E0B2A1A36B8AF3F5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BellProbeWidget;
+			packageProductDependencies = (
+			);
+			productName = BellProbeWidget;
+			productReference = 927073AA09DF793E95842D60 /* BellProbeWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		112E3E6E1C0850EEEFA2E39E /* BellProbe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 52AF0C06866E76C50C1F81D5 /* Build configuration list for PBXNativeTarget "BellProbe" */;
+			buildPhases = (
+				09B88E64776B811EF0339769 /* Sources */,
+				E5DD164C7BAFDF6385264C83 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2E4EEB7A023C3B8E570B035B /* PBXTargetDependency */,
+			);
+			name = BellProbe;
+			packageProductDependencies = (
+			);
+			productName = BellProbe;
+			productReference = E296A326E8CD29165E0A1F8C /* BellProbe.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		572303508834E104A59FD5FD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					07D55CA70520DE69E771ACEA = {
+						ProvisioningStyle = Manual;
+					};
+					112E3E6E1C0850EEEFA2E39E = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 52F90FEFFFA233D33F8CE9FE /* Build configuration list for PBXProject "BellProbe" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D934E72CF3ADEA30D5970712;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1EBAEF5FA354CC42B4223514 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				112E3E6E1C0850EEEFA2E39E /* BellProbe */,
+				07D55CA70520DE69E771ACEA /* BellProbeWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		09B88E64776B811EF0339769 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFAD9E8F28CC3DEF2199120C /* CloudProbe.swift in Sources */,
+				0CE7C64BC42503653F80C1C0 /* MailEvents.swift in Sources */,
+				A96B00B520877829427FFC5D /* MailProbe.swift in Sources */,
+				CBFC0FEF0B2846C4DB391946 /* Main.swift in Sources */,
+				04EB99B65E47A9AE301B3C55 /* SummaryProbe.swift in Sources */,
+				1B338C6098374FD6E2A39068 /* SystemProbe.swift in Sources */,
+				387157DABEC434D879F29CA4 /* WidgetProbe.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		17A19944E0B2A1A36B8AF3F5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1F1C27CB6DDBBBED68B39D2D /* ProbeWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2E4EEB7A023C3B8E570B035B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 07D55CA70520DE69E771ACEA /* BellProbeWidget */;
+			targetProxy = A8FD178793CF509F9489C0A6 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4055391EDC2F2982EAEE080B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-weak_framework FoundationModels";
+				PRODUCT_BUNDLE_IDENTIFIER = com.digi.firstbell.probe;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		642F59BDEA9DCF01AD456B3E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = "arm64 x86_64";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		670E01F659015DD1ACC07543 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.digi.firstbell.probe.widget;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		6B200784400AC81B65691B99 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.digi.firstbell.probe.widget;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		867C66A973503C82608D7616 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = "arm64 x86_64";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		8D2B52720E3F12835A0D5D41 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-weak_framework FoundationModels";
+				PRODUCT_BUNDLE_IDENTIFIER = com.digi.firstbell.probe;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		52AF0C06866E76C50C1F81D5 /* Build configuration list for PBXNativeTarget "BellProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8D2B52720E3F12835A0D5D41 /* Debug */,
+				4055391EDC2F2982EAEE080B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		52F90FEFFFA233D33F8CE9FE /* Build configuration list for PBXProject "BellProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				867C66A973503C82608D7616 /* Debug */,
+				642F59BDEA9DCF01AD456B3E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		979758E8C32047751D9B6CDF /* Build configuration list for PBXNativeTarget "BellProbeWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6B200784400AC81B65691B99 /* Debug */,
+				670E01F659015DD1ACC07543 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 572303508834E104A59FD5FD /* Project object */;
+}
