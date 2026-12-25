@@ -56,6 +56,8 @@ Built on 25 December 2026, waiting for the design review. Checks are in `spikes/
 - Website, `README.md`, `PRIVACY.md`, `RELEASING.md`, `ROADMAP.md`, MIT license
 - Test on a clean macOS user account
 
+Built on 25 December 2026. Nothing is published. Checks are in `spikes/RESULTS.md`, section 11. The clean account is still to do.
+
 ## Open risks
 
 | Risk | Why it matters | How it gets settled |
@@ -63,7 +65,7 @@ Built on 25 December 2026, waiting for the design review. Checks are in `spikes/
 | Mail is slow right after it starts | Bodies can time out during the first brief | Phase 1: details first, bodies later, retries |
 | Read status on the mail server | Checked only in Mail on the Mac so far | Phase 1: compare with webmail |
 | Turkish quality of the on-device model | Half of the audience | Phase 1: larger test set, sentences checked in code |
-| Widget without a Team ID | Moves to version 2 if it asks again after a restart or update | Works on the desktop. Look again after a restart and an update |
-| Sparkle and Open Anyway with a self-signed app | Updates could lose permissions or ask again | Phase 5 |
+| Widget without a Team ID | Moves to version 2 if it asks again after a restart or update | Works on the desktop. An update went fine. Look again after a restart |
+| Sparkle and Open Anyway with a self-signed app | Updates could lose permissions or ask again | One real update kept everything and did not ask. The first Open Anyway of a downloaded copy is still to be seen |
 | Only one macOS version and one Apple silicon Mac at hand | macOS 14 and Intel behavior can be built and partly run, but not proven | Rosetta, a macOS 14 virtual machine or a borrowed Mac before release |
 | Classroom mail wording is not documented | Receipt rules need real samples | Start of Phase 1 |

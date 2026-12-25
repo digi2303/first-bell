@@ -115,13 +115,13 @@ What this changes for the app:
 
 ## 5. Signing and permissions
 
-Tested with a throwaway certificate, `First Bell Probe Test`, in its own keychain file. The real certificate does not exist yet.
+Tested with a throwaway certificate, `First Bell Probe Test`, in its own keychain file. The real certificate was made in Phase 5.
 
 - Three builds with different code had different code hashes and the same designated requirement: bundle ID plus certificate.
 - The Mail permission was given to build 1 and still worked in builds 2 and 3 without a new window. The iCloud Drive permission also survived.
 - `codesign` refuses files inside this repository, because macOS adds Finder attributes to files under Desktop. The release script has to build and sign somewhere else.
 - The certificate has to be made with `/usr/bin/openssl`. The Homebrew version writes a file the keychain cannot read.
-- Not tested yet: Sparkle, the Open Anyway step, and a downloaded copy with the quarantine flag.
+- Sparkle is covered in section 11. Not tested yet: the Open Anyway step with a downloaded copy.
 
 ## 6. Universal build
 
@@ -143,7 +143,7 @@ Tested with a throwaway certificate, `First Bell Probe Test`, in its own keychai
 - Clicking opens the deadlines, tested through the link `firstbell://deadlines` with the app open and closed.
 - Pictures of all states were made from the same view code in English and Turkish, light and dark. Xcode without a window cannot show widget previews.
 - digi placed the medium widget on the desktop on 25 December 2026. It showed the two real deadlines and the number of important mails, in Turkish and without mail text. Both dates match the words in the mails.
-- Still open: a restart and an update with the widget in place, the small size, and a click on the widget itself.
+- Still open: a restart with the widget in place, the small size, and a click on the widget itself.
 
 ## 8. Phase 1 checks (25 December 2026)
 
@@ -175,3 +175,13 @@ Run with the real mail module inside the probe app. Only counts and times were r
 - The Release build was installed over the used version. All 14 mails, 2 deadlines and 4 accounts were kept, and the next mail check had no failed account.
 - Not tested: using the app with VoiceOver by ear, with the keyboard only or with larger text, changing the language in the installed app, and "Delete everything" on real data.
 - Still open from Phase 2: a real notification and a click on it, Reminders, Calendar, launch at login, and waking from sleep.
+
+## 11. Phase 5 checks (25 December 2026)
+
+- A real update from 1.0 to 1.0.1 with Sparkle, both signed with `First Bell Self Signed`. Both were test copies with a feed on the same Mac. digi clicked through it and the app restarted with no warning from macOS.
+- After the update the designated requirement was the same, the signature was valid, all 14 mails, 2 deadlines and 4 accounts were still there, and Mail was read again without a question or a failed account.
+- The old copy was put in place by a script, not downloaded in a browser. So this does not show what happens after a first start with Open Anyway.
+- The DMG window was looked at in Finder. It fits with the tab bar and the path bar shown.
+- The secrets check passed on the whole history. It also found an update key that was planted in a test repository.
+- The website was looked at in both languages, at 1280 and at 390 points, light and dark. Nothing scrolls sideways.
+- Not tested: a clean macOS account, a DMG downloaded from GitHub, macOS 14 to 26, and a real Intel Mac.
