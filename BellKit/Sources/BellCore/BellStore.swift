@@ -446,6 +446,36 @@ public final class BellStore: Sendable {
         }
     }
 
+    public func addDeadline(_ title: String, due moment: DueMoment, at now: Date) async throws {
+        try await writer.write { db in
+            var item = MailItem(ownDeadline: title, at: now)
+            try item.insert(db)
+            guard let id = item.id else { return }
+            var deadline = Deadline(mailItemID: id, threadKey: item.threadKey, moment: moment, originalText: "")
+            try deadline.insert(db)
+        }
+    }
+
+    public func changeDeadline(_ itemID: Int64, title: String, due moment: DueMoment, at now: Date) async throws {
+        try await writer.write { db in
+            guard var item = try MailItem.fetchOne(db, key: itemID), item.isOwnDeadline,
+                  var deadline = try Deadline.filter(Column("mailItemID") == itemID).fetchOne(db) else { return }
+            item.subject = title
+            if deadline.moment != moment {
+                deadline.move(to: moment)
+                item.receivedAt = now
+                try deadline.update(db)
+            }
+            try item.update(db)
+        }
+    }
+
+    public func deleteDeadline(_ itemID: Int64) async throws {
+        try await writer.write { db in
+            _ = try MailItem.filter(Column("id") == itemID && Column("kind") == MailKind.ownDeadline).deleteAll(db)
+        }
+    }
+
     public func choose(_ verdict: Verdict, for itemID: Int64) async throws {
         try await writer.write { db in
             guard var item = try MailItem.fetchOne(db, key: itemID) else { return }
@@ -484,7 +514,11 @@ public final class BellStore: Sendable {
 
     public func prune(olderThan date: Date) async throws {
         try await writer.write { db in
-            try db.execute(sql: "DELETE FROM mailItem WHERE receivedAt < ?", arguments: [date])
+            try db.execute(sql: "DELETE FROM mailItem WHERE receivedAt < ? AND kind <> ?", arguments: [date, MailKind.ownDeadline])
+            for item in try MailItem.filter(Column("kind") == MailKind.ownDeadline).fetchAll(db) {
+                let deadline = try Deadline.filter(Column("mailItemID") == item.id).fetchOne(db)
+                if (deadline?.moment?.latest(in: .current) ?? item.receivedAt) < date { try item.delete(db) }
+            }
             try db.execute(sql: "DELETE FROM seenMessage WHERE receivedAt < ?", arguments: [date])
             try db.execute(sql: "DELETE FROM brief WHERE scheduledAt < ?", arguments: [date])
         }

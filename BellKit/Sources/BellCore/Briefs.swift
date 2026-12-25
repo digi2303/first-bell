@@ -125,6 +125,7 @@ public struct BriefEntry: Codable, Equatable, Identifiable, Sendable {
     public var messageID: String
     public var sender: String
     public var text: String
+    public var subject: String?
     public var due: DueMoment?
     public var dueText: String?
 }

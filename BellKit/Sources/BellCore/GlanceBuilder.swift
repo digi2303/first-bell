@@ -14,7 +14,7 @@ extension Glance {
             )
         }
         let today = calendar.startOfDay(for: now)
-        let important = shown.filter { $0.item.verdict == .important && $0.item.receivedAt >= today }.map(\.item.receivedAt)
+        let important = shown.filter { $0.item.verdict == .important && !$0.item.isOwnDeadline && $0.item.receivedAt >= today }.map(\.item.receivedAt)
         let updatedAt = snapshot.accounts.filter(\.isIncluded).compactMap(\.lastReadAt).max()
         self.init(dues: dues, importantMail: important, updatedAt: updatedAt, language: language)
     }

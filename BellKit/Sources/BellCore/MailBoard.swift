@@ -19,7 +19,7 @@ public struct MailBoard: Equatable, Sendable {
         let shown = snapshot.shown
         dueSoon = shown.openDeadlines(now: now, calendar: calendar).filter { ($0.deadline?.moment?.startOfDay(in: calendar) ?? dueLimit) < dueLimit }
         let dueSoonIDs = Set(dueSoon.map(\.id))
-        for mail in shown where !dueSoonIDs.contains(mail.id) {
+        for mail in shown where !dueSoonIDs.contains(mail.id) && !mail.item.isOwnDeadline {
             guard mail.item.receivedAt >= oldest else { continue }
             switch mail.item.verdict {
             case .important: important.append(mail)

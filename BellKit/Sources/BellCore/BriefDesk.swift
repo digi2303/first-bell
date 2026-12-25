@@ -9,6 +9,7 @@ public struct BriefDesk: Sendable {
     private static let alertHours = 7..<22
     private static let waitForBrief: TimeInterval = 3600
     private static let recapMailLimit = 10
+    private static let quietAfterAdding: TimeInterval = 2 * 3600
 
     public init(store: BellStore, clock: BellClock) {
         self.store = store
@@ -48,7 +49,7 @@ public struct BriefDesk: Sendable {
         let open = shown.openDeadlines(since: start, calendar: clock.calendar)
         let used = Set((finished + open).map(\.id))
         let mattered = shown
-            .filter { $0.item.verdict == .important && $0.item.receivedAt > start && !used.contains($0.id) }
+            .filter { $0.item.verdict == .important && !$0.item.isOwnDeadline && $0.item.receivedAt > start && !used.contains($0.id) }
             .sorted { ($0.item.reason.recapRank, $1.item.receivedAt) < ($1.item.reason.recapRank, $0.item.receivedAt) }
         var sections: [BriefSection] = []
         if !finished.isEmpty { sections.append(BriefSection(topic: .finished, entries: finished.map(entry))) }
@@ -65,7 +66,7 @@ public struct BriefDesk: Sendable {
         let now = clock.now()
         let snapshot = try store.snapshot()
         let shown = snapshot.shown
-        let fresh = shown.filter { $0.item.briefedAt == nil && $0.item.receivedAt > now.addingTimeInterval(-Self.newMailWindow) }
+        let fresh = shown.filter { !$0.item.isOwnDeadline && $0.item.briefedAt == nil && $0.item.receivedAt > now.addingTimeInterval(-Self.newMailWindow) }
         let important = fresh.filter { $0.item.verdict == .important }
         let today = clock.calendar.startOfDay(for: now)
         let open = shown.openDeadlines(now: now, calendar: clock.calendar)
@@ -116,7 +117,10 @@ public struct BriefDesk: Sendable {
         let now = clock.now()
         let snapshot = try store.snapshot()
         guard snapshot.briefPreferences.deadlineAlerts, Self.alertHours.contains(clock.calendar.component(.hour, from: now)) else { return nil }
-        let near = snapshot.shown.openDeadlines(now: now, calendar: clock.calendar).filter { $0.deadline?.notifiedAt == nil && isNear($0, now: now) }
+        let near = snapshot.shown.openDeadlines(now: now, calendar: clock.calendar).filter { mail in
+            let isJustAdded = mail.item.isOwnDeadline && mail.item.receivedAt > now.addingTimeInterval(-Self.quietAfterAdding)
+            return mail.deadline?.notifiedAt == nil && isNear(mail, now: now) && !isJustAdded
+        }
         guard !near.isEmpty else { return nil }
         if let next = BriefSchedule(snapshot.briefPreferences, calendar: clock.calendar).next(after: now), next.kind != .afterSchool,
            next.date.timeIntervalSince(now) <= Self.waitForBrief,
@@ -130,14 +134,15 @@ public struct BriefDesk: Sendable {
     }
 
     private func entry(_ mail: MailWithDeadline) -> BriefEntry {
-        BriefEntry(
+        let text = mail.item.sentenceSource == .model ? mail.item.sentence ?? mail.item.subject : mail.item.subject
+        return BriefEntry(
             id: mail.id, messageID: mail.item.messageID, sender: mail.item.senderName.isEmpty ? mail.item.senderAddress : mail.item.senderName,
-            text: mail.item.sentenceSource == .model ? mail.item.sentence ?? mail.item.subject : mail.item.subject,
+            text: text, subject: text == mail.item.subject ? nil : mail.item.subject,
             due: mail.deadline?.moment, dueText: mail.deadline?.originalText
         )
     }
 
-    private func line(_ entry: BriefEntry) -> String { "\(entry.sender): \(entry.text)" }
+    private func line(_ entry: BriefEntry) -> String { entry.sender.isEmpty ? entry.text : "\(entry.sender): \(entry.text)" }
 }
 
 public extension MailSnapshot {
@@ -149,6 +154,11 @@ public extension MailSnapshot {
 
 public extension [MailWithDeadline] {
     static var overdueDays: Int { 2 }
+
+    func missedOwnDeadlines(now: Date, calendar: Calendar) -> [MailWithDeadline] {
+        let current = Set(openDeadlines(now: now, calendar: calendar).map(\.id))
+        return openDeadlines(since: .distantPast, calendar: calendar).filter { $0.item.isOwnDeadline && !current.contains($0.id) }
+    }
 
     func openDeadlines(now: Date, calendar: Calendar) -> [MailWithDeadline] {
         openDeadlines(since: calendar.date(byAdding: .day, value: -Self.overdueDays, to: now) ?? now, calendar: calendar)

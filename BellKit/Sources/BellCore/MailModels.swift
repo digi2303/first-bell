@@ -12,6 +12,7 @@ public enum MailKind: String, Codable, CaseIterable, Sendable, DatabaseValueConv
     case security
     case newsletter
     case unclear
+    case ownDeadline
 }
 
 public enum Verdict: String, Codable, Sendable, DatabaseValueConvertible {
@@ -121,6 +122,16 @@ public struct MailItem: Codable, Identifiable, Hashable, Sendable, FetchableReco
         self.sentenceSource = sentenceSource
     }
 
+    public init(ownDeadline title: String, at date: Date) {
+        let identifier = "own-\(UUID().uuidString)"
+        self.init(
+            messageID: identifier, accountID: "", libraryID: 0, threadKey: identifier, senderName: "", senderAddress: "", subject: title,
+            receivedAt: date, kind: .ownDeadline, verdict: .important, reason: .ownChoice, stage: .ready
+        )
+    }
+
+    public var isOwnDeadline: Bool { kind == .ownDeadline }
+
     public mutating func setSender(address: String) {
         senderAddress = address.lowercased()
         senderDomain = MailAddress.domain(of: address)
@@ -179,6 +190,17 @@ public struct Deadline: Codable, Identifiable, Hashable, Sendable, FetchableReco
     public var moment: DueMoment? {
         guard let year, let month, let day else { return nil }
         return DueMoment(year: year, month: month, day: day, hour: hour, minute: minute)
+    }
+
+    mutating func move(to moment: DueMoment) {
+        year = moment.year
+        month = moment.month
+        day = moment.day
+        hour = moment.hour
+        minute = moment.minute
+        notifiedAt = nil
+        reminderAddedAt = nil
+        calendarAddedAt = nil
     }
 
     mutating func keepState(of other: Deadline) {
