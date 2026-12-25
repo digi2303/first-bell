@@ -19,6 +19,24 @@ struct FirstBellApp: App {
         }
         .defaultSize(width: 760, height: 560)
 
+        Window("Set up First Bell", id: WindowName.setup) {
+            SetupView()
+                .environment(model)
+        }
+        .windowResizability(.contentSize)
+
+        Window("First Bell Help", id: WindowName.help) {
+            HelpView()
+                .environment(model)
+        }
+        .defaultSize(width: 620, height: 640)
+        .commands {
+            CommandGroup(replacing: .help) {
+                Button("First Bell Help") { model.openHelp() }
+                    .keyboardShortcut("?")
+            }
+        }
+
         Settings {
             SettingsView()
                 .environment(model)
@@ -28,15 +46,21 @@ struct FirstBellApp: App {
 
 enum WindowName {
     static let main = "main"
+    static let setup = "setup"
+    static let help = "help"
 }
 
 private struct MenuBarLabel: View {
     let model: BellModel
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         Image(systemName: model.hasNewBrief ? "bell.badge" : "bell")
             .accessibilityLabel(model.hasNewBrief ? Text("First Bell, new brief") : Text("First Bell"))
-            .task { model.connectWindow { openWindow(id: WindowName.main) } }
+            .task {
+                model.connectWindows { openWindow(id: $0) }
+                if model.showsSettingsInDemo { openSettings() }
+            }
     }
 }

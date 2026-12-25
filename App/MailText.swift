@@ -51,6 +51,7 @@ extension BriefKind {
         case .morning: "Morning brief"
         case .afterSchool: "After school brief"
         case .evening: "Evening brief"
+        case .weeklyRecap: "Weekly recap"
         }
     }
 }
@@ -64,6 +65,8 @@ extension BriefSection.Topic {
         case .newMail: "New mail"
         case .openItems: "Still open"
         case .security: "Security notices"
+        case .finished: "Finished"
+        case .weekMail: "Mail that mattered"
         }
     }
 }

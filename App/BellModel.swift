@@ -49,10 +49,19 @@ final class BellModel {
     private(set) var briefPreferences = BriefPreferences()
     private(set) var notificationPermission = Notifier.Permission.unknown
     private(set) var keeperProblem: KeeperProblem?
+    private(set) var setup = SetupProgress()
+    private(set) var readCount = 0
+    private(set) var isBuildingFirstBrief = false
+    private(set) var isDeleting = false
+    private(set) var checkup: [CheckupLine] = []
+    private(set) var isCheckingSetup = false
+    let loginItem = LoginItem()
     var section = Section.today
     var openBriefID: Int64?
 
     let isDemo: Bool
+    private var showsSetupInDemo = false
+    private(set) var showsSettingsInDemo = false
     private let store: BellStore?
     private let refresher: MailRefresher?
     private let summaries: SummaryService
@@ -62,9 +71,10 @@ final class BellModel {
     private var runningRefresh: Task<Void, Never>?
     private var runner: BriefRunner?
     private let notifier: Notifier?
-    private let keeper: any TaskKeeper
-    private var openMainWindow: (() -> Void)?
-    private var isWaitingForWindow = false
+    let keeper: any TaskKeeper
+    private var openWindow: ((String) -> Void)?
+    private var waitingWindow: String?
+    private var hasOfferedSetup = false
 
     private static let freshFor: TimeInterval = 5 * 60
 
@@ -83,9 +93,8 @@ final class BellModel {
     static func launch(arguments: [String]) -> BellModel {
         let isPreview = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
         if arguments.contains("--demo") || isPreview { return demo(arguments: arguments) }
-        let folder = URL.applicationSupportDirectory.appending(path: "First Bell", directoryHint: .isDirectory)
         let model = BellModel(
-            store: try? BellStore(folder: folder), provider: AppleMailProvider(), summaries: SummaryService(), notifier: Notifier(), keeper: AppleTaskKeeper()
+            store: try? BellStore(folder: dataFolder), provider: AppleMailProvider(), summaries: SummaryService(), notifier: Notifier(), keeper: AppleTaskKeeper()
         )
         model.start()
         return model
@@ -98,14 +107,19 @@ final class BellModel {
         if arguments.contains("--no-accounts") { state.accounts = [] }
         if arguments.contains("--empty") { state.mail = [:] }
         if arguments.contains("--one-fails") { state.failingAccounts = ["home"] }
-        if arguments.contains("--slow") { state.slowAccounts = ["school": .seconds(2), "home": .seconds(2)] }
+        if arguments.contains("--slow") { state.slowAccounts = ["school": .milliseconds(300), "home": .milliseconds(300)] }
         let summaries = arguments.contains("--plain") ? SummaryService.plainOnly : SummaryService()
         let model = BellModel(store: try? BellStore(), provider: ScriptedMailProvider(state), summaries: summaries, isDemo: true)
         if arguments.contains("--offer") { model.notificationPermission = .notAsked }
         if arguments.contains("--history") { model.show(.history) }
+        if arguments.contains("--setup") { model.showsSetupInDemo = true }
+        if arguments.contains("--settings") { model.showsSettingsInDemo = true }
+        if arguments.contains("--help-window") { model.openHelp() }
         model.start(schoolDomain: arguments.contains("--no-school") ? nil : DemoInbox.schoolDomain)
         return model
     }
+
+    nonisolated static var dataFolder: URL { URL.applicationSupportDirectory.appending(path: "First Bell", directoryHint: .isDirectory) }
 
     nonisolated static var macLanguage: String { Locale.preferredLanguages.first ?? "en" }
 
@@ -123,6 +137,8 @@ final class BellModel {
             if let schoolDomain { try? await store.updatePreferences { $0.schoolDomains = [schoolDomain] } }
             guard let self else { return }
             if isDemo {
+                guard !showsSetupInDemo else { return }
+                try? await store.updateSetup { $0.isMailConnected = true; $0.isFinished = true }
                 await refresh()
                 await publishDemoBriefs()
             } else {
@@ -157,27 +173,35 @@ final class BellModel {
         for (kind, hours) in [(BriefKind.evening, 20.0), (.morning, 9.0)] {
             _ = try? await desk.publish(BriefOccurrence(kind: kind, date: clock.now().addingTimeInterval(-hours * 3600)))
         }
+        try? await desk.publishRecap(clock.now().addingTimeInterval(-15 * 3600))
     }
 
-    func connectWindow(_ open: @escaping () -> Void) {
-        openMainWindow = open
-        guard isWaitingForWindow else { return }
-        isWaitingForWindow = false
-        show(section)
+    func connectWindows(_ open: @escaping (String) -> Void) {
+        openWindow = open
+        guard let waitingWindow else { return }
+        self.waitingWindow = nil
+        openWindow(named: waitingWindow)
     }
 
-    func show(_ section: Section) {
-        self.section = section
-        guard let openMainWindow else {
-            isWaitingForWindow = true
+    private func openWindow(named name: String) {
+        guard let openWindow else {
+            waitingWindow = name
             return
         }
-        openMainWindow()
+        openWindow(name)
         NSApplication.shared.activate(ignoringOtherApps: true)
     }
 
+    func openHelp() { openWindow(named: WindowName.help) }
+    func openSetup() { openWindow(named: WindowName.setup) }
+
+    func show(_ section: Section) {
+        self.section = section
+        openWindow(named: WindowName.main)
+    }
+
     var hasNewBrief: Bool {
-        briefs.first.map { $0.openedAt == nil && !$0.content.isEmpty } ?? false
+        briefs.contains { $0.openedAt == nil && !$0.content.isEmpty }
     }
 
     func markBriefsOpened() {
@@ -276,6 +300,9 @@ final class BellModel {
         preferences = snapshot.preferences
         briefPreferences = snapshot.briefPreferences
         briefs = snapshot.briefs
+        setup = snapshot.setup
+        readCount = snapshot.readCount
+        offerSetup()
     }
 
     private func rebuildBoard() {
@@ -311,15 +338,26 @@ final class BellModel {
     }
 
     func refresh(asking: Bool = false) async {
-        if let runningRefresh { return await runningRefresh.value }
-        let task = Task { await read(asking: asking) }
+        while let runningRefresh {
+            await runningRefresh.value
+            guard asking, phase != .ready else { return }
+        }
+        let task = Task {
+            await read(asking: asking)
+            runningRefresh = nil
+        }
         runningRefresh = task
         await task.value
-        runningRefresh = nil
     }
 
     private func read(asking: Bool) async {
-        guard let refresher else { return }
+        guard let refresher, let store, !isDeleting else { return }
+        if asking {
+            try? await store.updateSetup { $0.isMailConnected = true }
+        } else if let current = try? store.snapshot(), !current.setup.isMailConnected, current.accounts.isEmpty {
+            phase = .notAsked
+            return
+        }
         isRefreshing = true
         defer { isRefreshing = false }
         let outcome = await refresher.refresh(asking: asking)
@@ -358,9 +396,111 @@ final class BellModel {
         openSettings("x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
     }
 
-    private func openSettings(_ address: String) {
+    func openSettings(_ address: String) {
         guard let url = URL(string: address) else { return }
         NSWorkspace.shared.open(url)
+    }
+
+    private func offerSetup() {
+        guard !hasOfferedSetup else { return }
+        hasOfferedSetup = true
+        if !setup.isFinished, !isDemo || showsSetupInDemo { openSetup() }
+    }
+
+    func goTo(_ step: SetupStep) {
+        save { try await $0.updateSetup { $0.step = step } }
+    }
+
+    func finishSetup() {
+        save { try await $0.updateSetup { $0.isFinished = true } }
+    }
+
+    func restartSetup() {
+        save { try await $0.updateSetup { $0.step = .welcome } }
+        openSetup()
+    }
+
+    func buildFirstBrief() async {
+        guard let store, briefs.isEmpty, setupFacts.isMailRead, !isBuildingFirstBrief else { return }
+        isBuildingFirstBrief = true
+        defer { isBuildingFirstBrief = false }
+        do {
+            try await BriefDesk(store: store, clock: clock).publishFirstBrief()
+        } catch {
+            couldNotSave = true
+        }
+    }
+
+    func checkEverything() async {
+        guard let store else {
+            checkup = checkupContext.lines(isStorageSound: false)
+            return
+        }
+        guard !isCheckingSetup else { return }
+        isCheckingSetup = true
+        defer { isCheckingSetup = false }
+        await refresh(asking: true)
+        await checkNotifications()
+        loginItem.check()
+        accounts = (try? store.snapshot().accounts) ?? accounts
+        checkup = checkupContext.lines(isStorageSound: await store.isSound())
+    }
+
+    func apply(_ fix: CheckupLine.Fix) {
+        switch fix {
+        case .automationSettings: openAutomationSettings()
+        case .openMail: openMailApp()
+        case .notificationSettings: openNotificationSettings()
+        case .allowNotifications: askForNotifications()
+        case .turnOnLogin: loginItem.set(true)
+        case .loginSettings: loginItem.openSettings()
+        case .reminderSettings: openKeeperSettings(.remindersDenied)
+        case .calendarSettings: openKeeperSettings(.calendarDenied)
+        }
+    }
+
+    func diagnostics() -> String {
+        #if arch(arm64)
+        let processor = "Apple silicon"
+        #else
+        let processor = "Intel"
+        #endif
+        let facts = [
+            ("App", appVersion), ("macOS", ProcessInfo.processInfo.operatingSystemVersionString), ("Built for", processor),
+            ("App language", Self.appLanguage), ("Mail state", "\(phase)"), ("Summaries", "\(summaryMode)"),
+            ("Notifications", "\(notificationPermission)"), ("Opens at login", "\(loginItem.isOn)"),
+            ("Reminders", "\(keeper.reminderAccess)"), ("Calendar", "\(keeper.calendarAccess)")
+        ]
+        return Diagnostics.report(snapshot, facts: facts, now: clock.now())
+    }
+
+    func showDataFolder() {
+        NSWorkspace.shared.activateFileViewerSelecting([Self.dataFolder])
+    }
+
+    func deleteEverything() async {
+        guard let store, !isDeleting else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        await runningRefresh?.value
+        do {
+            try await store.deleteEverything()
+        } catch {
+            couldNotSave = true
+            return
+        }
+        try? await store.updateBriefPreferences(at: clock.now()) { _ in }
+        notifier?.removeAll()
+        if !isDemo {
+            if loginItem.isOn { loginItem.set(false) }
+            if let name = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: name) }
+        }
+        checkup = []
+        failedAccounts = []
+        keeperProblem = nil
+        openBriefID = nil
+        phase = .notAsked
+        openSetup()
     }
 
     func setDone(_ isDone: Bool, deadline: Deadline) {

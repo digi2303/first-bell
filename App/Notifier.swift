@@ -59,6 +59,11 @@ final class Notifier: NSObject {
         return await post(identifier: "deadlines", title: String(localized: "Due within 24 hours"), body: showsContent ? shortened(notice.lines) : hidden)
     }
 
+    func removeAll() {
+        center.removeAllDeliveredNotifications()
+        center.removeAllPendingNotificationRequests()
+    }
+
     private func shortened(_ lines: [String]) -> String {
         lines.prefix(3).joined(separator: "\n") + (lines.count > 3 ? "\n\u{2026}" : "")
     }

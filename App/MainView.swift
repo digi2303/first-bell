@@ -40,6 +40,10 @@ struct MainView: View {
                             .disabled(model.isRefreshing)
                             .help("Refresh")
                     }
+                    ToolbarItem {
+                        Button("Help", systemImage: "questionmark.circle") { model.openHelp() }
+                            .help("Help")
+                    }
                 }
         }
         .frame(minWidth: 620, minHeight: 400)
@@ -123,7 +127,7 @@ private struct BriefCard: View {
 
     var body: some View {
         DisclosureGroup(isExpanded: $isOpen) {
-            BriefBody(content: brief.content)
+            BriefBody(brief: brief)
                 .padding(.top, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
@@ -134,6 +138,7 @@ private struct BriefCard: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+            .togglesOnClick($isOpen)
         }
         .padding(14)
         .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 10))
@@ -143,8 +148,10 @@ private struct BriefCard: View {
     }
 }
 
-private struct BriefBody: View {
-    let content: BriefContent
+struct BriefBody: View {
+    let brief: Brief
+
+    private var content: BriefContent { brief.content }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -155,7 +162,7 @@ private struct BriefBody: View {
                 NoticeLine(systemImage: "clock.arrow.circlepath", text: "Not fully read: \(content.failedAccounts.formatted(.list(type: .and)))")
             }
             if content.isEmpty, !content.isMailMissing {
-                Text("Nothing new in this brief.")
+                Text(brief.kind == .weeklyRecap ? LocalizedStringResource("A quiet week. There was no important mail or deadline.") : LocalizedStringResource("Nothing new in this brief."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -163,6 +170,11 @@ private struct BriefBody: View {
                 VStack(alignment: .leading, spacing: 10) {
                     SectionTitle(title: section.topic.title)
                     ForEach(section.entries) { BriefLine(entry: $0) }
+                    if let more = section.moreCount {
+                        Text("And \(more) more")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
@@ -193,5 +205,13 @@ private struct BriefLine: View {
                     .accessibilityLabel(Text("Open in Mail"))
             }
         }
+    }
+}
+
+extension View {
+    func togglesOnClick(_ isOpen: Binding<Bool>) -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture { isOpen.wrappedValue.toggle() }
     }
 }

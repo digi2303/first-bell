@@ -136,6 +136,7 @@ private struct MaybeSection: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            .togglesOnClick($isOpen)
         }
     }
 }
@@ -235,6 +236,10 @@ private struct PopoverFooter: View {
                 Button("History") { model.show(.history) }
                 Button("Skipped mail") { model.show(.skipped) }
                 Divider()
+                if !model.setup.isFinished {
+                    Button("Finish setup") { model.openSetup() }
+                }
+                Button("Help") { model.openHelp() }
                 Button("Settings\u{2026}") {
                     openSettings()
                     NSApplication.shared.activate(ignoringOtherApps: true)

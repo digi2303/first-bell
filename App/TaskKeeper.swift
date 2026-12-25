@@ -7,6 +7,12 @@ enum KeeperResult {
     case failed
 }
 
+enum KeeperAccess {
+    case notAsked
+    case allowed
+    case denied
+}
+
 struct KeeperEntry {
     var title: String
     var notes: String
@@ -15,12 +21,17 @@ struct KeeperEntry {
 
 @MainActor
 protocol TaskKeeper {
+    var reminderAccess: KeeperAccess { get }
+    var calendarAccess: KeeperAccess { get }
     func addReminder(_ entry: KeeperEntry, replacing identifier: String?) async -> KeeperResult
     func addEvent(_ entry: KeeperEntry) async -> KeeperResult
 }
 
 @MainActor
 final class DemoTaskKeeper: TaskKeeper {
+    let reminderAccess = KeeperAccess.notAsked
+    let calendarAccess = KeeperAccess.notAsked
+
     func addReminder(_ entry: KeeperEntry, replacing identifier: String?) async -> KeeperResult { .added(identifier: "demo") }
     func addEvent(_ entry: KeeperEntry) async -> KeeperResult { .added(identifier: "demo") }
 }
@@ -28,6 +39,18 @@ final class DemoTaskKeeper: TaskKeeper {
 @MainActor
 final class AppleTaskKeeper: TaskKeeper {
     private lazy var events = EKEventStore()
+
+    var reminderAccess: KeeperAccess { access(to: .reminder) }
+    var calendarAccess: KeeperAccess { access(to: .event) }
+
+    private func access(to type: EKEntityType) -> KeeperAccess {
+        switch EKEventStore.authorizationStatus(for: type) {
+        case .notDetermined: .notAsked
+        case .fullAccess: .allowed
+        case .writeOnly: type == .event ? .allowed : .denied
+        default: .denied
+        }
+    }
 
     func addReminder(_ entry: KeeperEntry, replacing identifier: String?) async -> KeeperResult {
         if EKEventStore.authorizationStatus(for: .reminder) != .fullAccess {

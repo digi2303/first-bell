@@ -62,7 +62,7 @@ final class BriefRunner {
     private func pause() async {
         let now = clock.now()
         let preferences = (try? store.snapshot().briefPreferences) ?? BriefPreferences()
-        let next = BriefSchedule(preferences, calendar: clock.calendar).next(after: now)?.date
+        let next = BriefSchedule(preferences, calendar: clock.calendar).nextMoment(after: now)
         let wait = RefreshPlan(isSavingPower: isSavingPower).wait(from: now, lastRefresh: lastRefresh ?? now, nextBrief: next)
         let continuous = ContinuousClock.now
         let awake = SuspendingClock.now
@@ -77,8 +77,9 @@ final class BriefRunner {
         let now = clock.now()
         await prune(at: now)
         let isBriefDue = (try? desk.dueBrief()) != nil
+        let isRecapDue = (try? desk.dueRecap()) != nil
         var result = RefreshResult(isMailMissing: false, failedAccounts: [])
-        if isBriefDue || RefreshPlan(isSavingPower: isSavingPower).isRefreshDue(at: now, lastRefresh: lastRefresh) {
+        if isBriefDue || isRecapDue || RefreshPlan(isSavingPower: isSavingPower).isRefreshDue(at: now, lastRefresh: lastRefresh) {
             result = await refresh()
             lastRefresh = clock.now()
         }
@@ -88,6 +89,9 @@ final class BriefRunner {
             if let notice, await notifier.post(notice, showsContent: showsContent) {
                 try? await store.markNotified(notice.deadlineIDs, at: clock.now())
             }
+        }
+        if isRecapDue, let date = try? desk.dueRecap() {
+            try? await desk.publishRecap(date, isMailMissing: result.isMailMissing, failedAccounts: result.failedAccounts)
         }
         if let notice = try? desk.deadlineNotice(), await notifier.post(notice, showsContent: showsContent) {
             try? await store.markNotified(notice.deadlineIDs, at: clock.now())

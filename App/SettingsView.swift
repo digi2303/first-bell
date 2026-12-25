@@ -12,10 +12,12 @@ struct SettingsView: View {
                 .tabItem { Label("School alerts", systemImage: "graduationcap") }
             RuleSettings()
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
-            SummarySettings()
-                .tabItem { Label("Summaries", systemImage: "text.alignleft") }
             BriefSettings()
                 .tabItem { Label("Briefs", systemImage: "bell") }
+            PrivacySettings()
+                .tabItem { Label("Privacy", systemImage: "hand.raised") }
+            AboutSettings()
+                .tabItem { Label("About", systemImage: "info.circle") }
         }
         .frame(width: 700, height: 480)
     }
@@ -36,10 +38,12 @@ private struct BriefToggle: View {
 
 private struct GeneralSettings: View {
     @Environment(BellModel.self) private var model
-    @State private var loginItem = LoginItem()
+
+    private var loginItem: LoginItem { model.loginItem }
 
     var body: some View {
         Form {
+            Section { LanguagePicker() } footer: { Text("First Bell restarts when you change the language.") }
             Section {
                 Toggle("Open First Bell when you log in", isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) }))
                     .disabled(model.isDemo)
@@ -71,14 +75,6 @@ private struct GeneralSettings: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            Section {
-                Picker("Keep history for", selection: Binding(
-                    get: { model.briefPreferences.historyDays },
-                    set: { days in model.changeBriefPreferences { $0.historyDays = days } }
-                )) {
-                    ForEach([30, 90, 180, 365], id: \.self) { Text("\($0) days").tag($0) }
-                }
-            }
         }
         .formStyle(.grouped)
         .onAppear { loginItem.check() }
@@ -91,7 +87,8 @@ struct BriefSettings: View {
     var body: some View {
         Form {
             Section {
-                ForEach(BriefKind.allCases, id: \.self) { BriefTimeRow(kind: $0) }
+                ForEach(BriefKind.daily, id: \.self) { BriefTimeRow(kind: $0, title: $0.title) }
+                BriefTimeRow(kind: .weeklyRecap, title: "Weekly recap on Sunday")
             } header: {
                 Text("Briefs")
             } footer: {
@@ -106,7 +103,7 @@ struct BriefSettings: View {
             } header: {
                 Text("Notifications")
             } footer: {
-                Text("A brief with nothing new does not send a notification.")
+                Text("A brief with nothing new does not send a notification. The weekly recap never sends one.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -118,6 +115,7 @@ struct BriefSettings: View {
 
 private struct BriefTimeRow: View {
     let kind: BriefKind
+    let title: LocalizedStringResource
     @Environment(BellModel.self) private var model
 
     private var time: BriefTime { model.briefPreferences[kind] }
@@ -129,10 +127,10 @@ private struct BriefTimeRow: View {
     var body: some View {
         HStack {
             Toggle(isOn: Binding(get: { time.isOn }, set: { isOn in model.changeBriefPreferences { [kind] in $0[kind].isOn = isOn } })) {
-                Text(kind.title)
+                Text(title)
             }
             DatePicker(selection: Binding(get: { date }, set: { change($0) }), displayedComponents: .hourAndMinute) {
-                Text("Time of \(String(localized: kind.title))")
+                Text("Time of \(String(localized: title))")
             }
             .labelsHidden()
             .disabled(!time.isOn)
@@ -195,6 +193,7 @@ private struct MailSettings: View {
             Section {
                 PreferenceToggle(title: "Open Mail in the background when it is closed", preference: \.opensMailInBackground)
             }
+            SummarySections()
         }
         .formStyle(.grouped)
     }
@@ -255,7 +254,7 @@ private struct SchoolDomainSection: View {
     }
 }
 
-private struct DomainSuggestion: View {
+struct DomainSuggestion: View {
     let domain: String
     @Environment(BellModel.self) private var model
 
@@ -335,32 +334,29 @@ private struct RuleSettings: View {
     }
 }
 
-private struct SummarySettings: View {
+private struct SummarySections: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
-        Form {
-            Section {
-                LabeledContent("Now in use") { Text(model.summaryMode.title) }
-                Text(model.summaryMode.explanation)
-                    .foregroundStyle(.secondary)
+        Section {
+            LabeledContent("Now in use") { Text(model.summaryMode.title) }
+            Text(model.summaryMode.explanation)
+                .foregroundStyle(.secondary)
+            PreferenceToggle(title: "Use Apple Intelligence when available", preference: \.usesModel)
+            Picker("Language of summaries", selection: Binding(
+                get: { model.preferences.summaryLanguage },
+                set: { language in model.changePreferences { $0.summaryLanguage = language } }
+            )) {
+                Text("Same as this Mac").tag(String?.none)
+                Text(verbatim: "English").tag(String?.some("en"))
+                Text(verbatim: "T\u{00FC}rk\u{00E7}e").tag(String?.some("tr"))
             }
-            Section {
-                PreferenceToggle(title: "Use Apple Intelligence when available", preference: \.usesModel)
-                Picker("Language of summaries", selection: Binding(
-                    get: { model.preferences.summaryLanguage },
-                    set: { language in model.changePreferences { $0.summaryLanguage = language } }
-                )) {
-                    Text("Same as this Mac").tag(String?.none)
-                    Text(verbatim: "English").tag(String?.some("en"))
-                    Text(verbatim: "T\u{00FC}rk\u{00E7}e").tag(String?.some("tr"))
-                }
-            } footer: {
-                Text("Changes apply to new mail. Without Apple Intelligence, the sentence stays in the language of the mail.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
+        } header: {
+            Text("Summaries")
+        } footer: {
+            Text("Changes apply to new mail. Without Apple Intelligence, the sentence stays in the language of the mail.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
-        .formStyle(.grouped)
     }
 }
