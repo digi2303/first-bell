@@ -10,7 +10,7 @@ Measured on 25 December 2026 on one Mac: Apple M4, 16 GB, macOS 27.3, Xcode 27.3
 | 4 | Generated and signed Shortcut | Works on the Mac. Not tested on an iPhone |
 | 5 | Permission after an update | Survives with the self-signed certificate |
 | 6 | Universal app for macOS 14 | Builds, runs on Apple silicon and under Rosetta. Not run on macOS 14 |
-| 7 | Widget without a Team ID | Almost. Data, restart and update work without a prompt, the widget has not been seen on a desktop yet |
+| 7 | Widget without a Team ID | Works on the desktop with real data. Only a restart with the widget in place is left to see |
 
 ## 1. Apple Mail
 
@@ -142,7 +142,8 @@ Tested with a throwaway certificate, `First Bell Probe Test`, in its own keychai
 - The file holds dates, times of important mails, the time of the last check and the language. Mail subjects are added only if the setting is on. A test checks this.
 - Clicking opens the deadlines, tested through the link `firstbell://deadlines` with the app open and closed.
 - Pictures of all states were made from the same view code in English and Turkish, light and dark. Xcode without a window cannot show widget previews.
-- Still open: the real widget on a real desktop. It needs a person, because the widget gallery cannot be controlled by a tool. Restart and update should be looked at once more with the widget in place.
+- digi placed the medium widget on the desktop on 25 December 2026. It showed the two real deadlines and the number of important mails, in Turkish and without mail text. Both dates match the words in the mails.
+- Still open: a restart and an update with the widget in place, the small size, and a click on the widget itself.
 
 ## 8. Phase 1 checks (25 December 2026)
 
