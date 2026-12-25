@@ -136,3 +136,15 @@ Tested with a throwaway certificate, `First Bell Probe Test`, in its own keychai
 - Apple's documentation says apps that are not sandboxed get asked each time they open another app's container. The widget's own app seems to be treated differently on macOS 27.3. This is not documented, so older versions may ask.
 - A second way is built in: the widget has read-only access to one folder of the app in Application Support. It does not touch a protected container at all.
 - Still open: the widget has not been placed on the desktop, and the restart and the update after it are not tested. Until then it has not passed.
+
+## 8. Phase 1 checks (25 December 2026)
+
+Run with the real mail module inside the probe app. Only counts and times were recorded.
+
+- 4 accounts, 14 mails from the last 48 hours, all from one account. First refresh 9.6 s including summaries, second refresh 3.8 s with no duplicates.
+- Decisions: 10 bulk, 2 about coursework, 2 judged unimportant by Apple Intelligence. Every mail was processed and no account failed.
+- Read status compared for 71 messages, 18 of them unread. None changed.
+- 12 invented mails, 7 English and 5 Turkish, each summarized in English and in Turkish, took 11 to 14 s per run.
+- The first run found an injection that raised its own importance, a reversed fact, and a missing exam date. All three were fixed and did not come back in the second run.
+- Still wrong in the second run: one English sentence swapped who borrows from whom, and one Turkish sentence said "iki. ünite". Code cannot catch a swapped person.
+- Times of events that are not deadlines, such as a party or a water cut, are not shown.

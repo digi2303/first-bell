@@ -52,7 +52,8 @@ final class BellModel {
     }
 
     static func launch(arguments: [String]) -> BellModel {
-        if arguments.contains("--demo") { return demo(arguments: arguments) }
+        let isPreview = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+        if arguments.contains("--demo") || isPreview { return demo(arguments: arguments) }
         let folder = URL.applicationSupportDirectory.appending(path: "First Bell", directoryHint: .isDirectory)
         let model = BellModel(store: try? BellStore(folder: folder), provider: AppleMailProvider(), summaries: SummaryService())
         model.start()
