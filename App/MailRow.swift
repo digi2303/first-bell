@@ -15,7 +15,7 @@ struct MailRow: View {
                 Text(mail.item.receivedAt, format: receivedFormat)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                MailActions(item: mail.item, isChoosingRule: $isChoosingRule)
+                MailActions(mail: mail, isChoosingRule: $isChoosingRule)
             }
             if showsSubject {
                 Text(mail.item.subject)
@@ -43,14 +43,19 @@ struct MailRow: View {
 }
 
 private struct MailActions: View {
-    let item: MailItem
+    let mail: MailWithDeadline
     @Binding var isChoosingRule: Bool
     @Environment(BellModel.self) private var model
 
+    private var item: MailItem { mail.item }
+
     var body: some View {
         Menu("Actions", systemImage: "ellipsis") {
-            if model.canOpen(item) {
-                Button("Open in Mail") { model.open(item) }
+            if model.canOpen(item.messageID) {
+                Button("Open in Mail") { model.open(item.messageID) }
+            }
+            if let deadline = mail.deadline, deadline.doneAt == nil, deadline.moment != nil {
+                KeeperButtons(mail: mail, deadline: deadline)
             }
             if item.verdict == .maybe {
                 Button("This is important") { model.choose(.important, for: item) }
@@ -65,6 +70,28 @@ private struct MailActions: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel(Text("Actions for mail from \(item.displaySender)"))
+    }
+}
+
+private struct KeeperButtons: View {
+    let mail: MailWithDeadline
+    let deadline: Deadline
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        if model.briefPreferences.offersReminders {
+            Button(reminderTitle, systemImage: deadline.reminderAddedAt == nil ? "checklist" : "checkmark") { model.addToReminders(mail) }
+                .disabled(deadline.reminderAddedAt != nil)
+        }
+        if model.briefPreferences.offersCalendar {
+            Button(deadline.calendarAddedAt == nil ? LocalizedStringResource("Add to Calendar") : LocalizedStringResource("Added to Calendar"), systemImage: deadline.calendarAddedAt == nil ? "calendar.badge.plus" : "checkmark") { model.addToCalendar(mail) }
+                .disabled(deadline.calendarAddedAt != nil)
+        }
+    }
+
+    private var reminderTitle: LocalizedStringResource {
+        if deadline.reminderAddedAt != nil { return "Added to Reminders" }
+        return deadline.reminderID == nil ? "Add to Reminders" : "Update the date in Reminders"
     }
 }
 
@@ -87,6 +114,11 @@ private struct DeadlineLine: View {
 
     private var isDone: Bool { deadline.doneAt != nil }
 
+    private var isOverdue: Bool {
+        guard !isDone, let moment = deadline.moment else { return false }
+        return moment.latest(in: .autoupdatingCurrent) < model.now
+    }
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
@@ -100,6 +132,11 @@ private struct DeadlineLine: View {
                 }
                 .font(.callout.weight(.medium))
                 .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+                if isOverdue {
+                    Text("Overdue")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.red)
+                }
                 if let previous = deadline.previousText {
                     Text("Changed. Before: \u{201C}\(previous)\u{201D}")
                         .font(.caption)
@@ -107,11 +144,13 @@ private struct DeadlineLine: View {
                 }
             }
             Spacer(minLength: 0)
-            Button(isDone ? LocalizedStringResource("Not done") : LocalizedStringResource("Mark as done")) {
-                model.setDone(!isDone, deadline: deadline)
+            if model.briefPreferences.offersDone || isDone {
+                Button(isDone ? LocalizedStringResource("Not done") : LocalizedStringResource("Mark as done")) {
+                    model.setDone(!isDone, deadline: deadline)
+                }
+                .buttonStyle(.link)
+                .font(.callout)
             }
-            .buttonStyle(.link)
-            .font(.callout)
         }
     }
 }

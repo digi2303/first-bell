@@ -4,6 +4,8 @@ import SwiftUI
 struct SettingsView: View {
     var body: some View {
         TabView {
+            GeneralSettings()
+                .tabItem { Label("General", systemImage: "gearshape") }
             MailSettings()
                 .tabItem { Label("Mail", systemImage: "envelope") }
             AlertSettings()
@@ -12,8 +14,153 @@ struct SettingsView: View {
                 .tabItem { Label("Rules", systemImage: "list.bullet") }
             SummarySettings()
                 .tabItem { Label("Summaries", systemImage: "text.alignleft") }
+            BriefSettings()
+                .tabItem { Label("Briefs", systemImage: "bell") }
         }
-        .frame(width: 520, height: 460)
+        .frame(width: 700, height: 480)
+    }
+}
+
+private struct BriefToggle: View {
+    let title: LocalizedStringResource
+    let preference: WritableKeyPath<BriefPreferences, Bool> & Sendable
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        Toggle(isOn: Binding(
+            get: { model.briefPreferences[keyPath: preference] },
+            set: { isOn in model.changeBriefPreferences { [preference] in $0[keyPath: preference] = isOn } }
+        )) { Text(title) }
+    }
+}
+
+private struct GeneralSettings: View {
+    @Environment(BellModel.self) private var model
+    @State private var loginItem = LoginItem()
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Open First Bell when you log in", isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) }))
+                    .disabled(model.isDemo)
+                if loginItem.needsApproval {
+                    HStack {
+                        Text("Please allow First Bell in System Settings under Login Items.")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open System Settings") { loginItem.openSettings() }
+                    }
+                }
+                if loginItem.hasFailed {
+                    Text("This could not be changed. Please try again.")
+                        .foregroundStyle(.secondary)
+                }
+            } footer: {
+                Text("Briefs are only prepared while First Bell is open.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                BriefToggle(title: "Mark as done", preference: \.offersDone)
+                BriefToggle(title: "Add to Reminders", preference: \.offersReminders)
+                BriefToggle(title: "Add to Calendar", preference: \.offersCalendar)
+            } header: {
+                Text("Actions for deadlines")
+            } footer: {
+                Text("Nothing is added without a click. Your Mac asks for permission the first time.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Picker("Keep history for", selection: Binding(
+                    get: { model.briefPreferences.historyDays },
+                    set: { days in model.changeBriefPreferences { $0.historyDays = days } }
+                )) {
+                    ForEach([30, 90, 180, 365], id: \.self) { Text("\($0) days").tag($0) }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear { loginItem.check() }
+    }
+}
+
+struct BriefSettings: View {
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(BriefKind.allCases, id: \.self) { BriefTimeRow(kind: $0) }
+            } header: {
+                Text("Briefs")
+            } footer: {
+                Text("If your Mac was asleep, you get only the latest brief after it wakes up.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                NotificationState()
+                BriefToggle(title: "Deadline within 24 hours", preference: \.deadlineAlerts)
+                BriefToggle(title: "Show mail content in notifications", preference: \.showsContentInNotifications)
+            } header: {
+                Text("Notifications")
+            } footer: {
+                Text("A brief with nothing new does not send a notification.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .task { await model.checkNotifications() }
+    }
+}
+
+private struct BriefTimeRow: View {
+    let kind: BriefKind
+    @Environment(BellModel.self) private var model
+
+    private var time: BriefTime { model.briefPreferences[kind] }
+
+    private var date: Date {
+        Calendar.current.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: .now) ?? .now
+    }
+
+    var body: some View {
+        HStack {
+            Toggle(isOn: Binding(get: { time.isOn }, set: { isOn in model.changeBriefPreferences { [kind] in $0[kind].isOn = isOn } })) {
+                Text(kind.title)
+            }
+            DatePicker(selection: Binding(get: { date }, set: { change($0) }), displayedComponents: .hourAndMinute) {
+                Text("Time of \(String(localized: kind.title))")
+            }
+            .labelsHidden()
+            .disabled(!time.isOn)
+        }
+    }
+
+    private func change(_ date: Date) {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        guard let hour = parts.hour, let minute = parts.minute else { return }
+        model.changeBriefPreferences { [kind] in
+            $0[kind].hour = hour
+            $0[kind].minute = minute
+        }
+    }
+}
+
+private struct NotificationState: View {
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        switch model.notificationPermission {
+        case .unknown: EmptyView()
+        case .allowed: LabeledContent("Notifications") { Text("Allowed") }
+        case .notAsked:
+            LabeledContent("Notifications") { Button("Turn on") { model.askForNotifications() } }
+        case .denied:
+            LabeledContent("Notifications are off for First Bell") { Button("Open System Settings") { model.openNotificationSettings() } }
+        }
     }
 }
 

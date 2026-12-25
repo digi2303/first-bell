@@ -45,6 +45,29 @@ extension VerdictReason {
     }
 }
 
+extension BriefKind {
+    var title: LocalizedStringResource {
+        switch self {
+        case .morning: "Morning brief"
+        case .afterSchool: "After school brief"
+        case .evening: "Evening brief"
+        }
+    }
+}
+
+extension BriefSection.Topic {
+    var title: LocalizedStringResource {
+        switch self {
+        case .dueToday: "Due today"
+        case .dueTomorrow: "Due tomorrow"
+        case .newAssignments: "New assignments"
+        case .newMail: "New mail"
+        case .openItems: "Still open"
+        case .security: "Security notices"
+        }
+    }
+}
+
 extension MailRule {
     var explanation: LocalizedStringResource {
         switch (action, scope) {
@@ -88,10 +111,14 @@ enum DueText {
         return "\(quoted) (\(day.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.wide))))"
     }
 
-    static func text(for deadline: Deadline, calendar: Calendar = .autoupdatingCurrent) -> String {
-        guard let moment = deadline.moment else { return "\u{201C}\(deadline.originalText)\u{201D}" }
+    static func text(for deadline: Deadline) -> String {
+        text(deadline.moment, original: deadline.originalText)
+    }
+
+    static func text(_ moment: DueMoment?, original: String, isRelative: Bool = true, calendar: Calendar = .autoupdatingCurrent) -> String {
+        guard let moment else { return "\u{201C}\(original)\u{201D}" }
         let date = moment.hasTime ? moment.latest(in: calendar) : moment.startOfDay(in: calendar)
-        guard calendar.isDateInToday(date) || calendar.isDateInTomorrow(date) else {
+        guard isRelative, calendar.isDateInToday(date) || calendar.isDateInTomorrow(date) else {
             var style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday(.wide).day().month(.wide)
             if !calendar.isDate(date, equalTo: .now, toGranularity: .year) { style = style.year() }
             if moment.hasTime { style = style.hour().minute() }

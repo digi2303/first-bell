@@ -40,8 +40,8 @@ private struct SkippedRow: View {
         }
         .padding(.vertical, 4)
         .contextMenu {
-            if model.canOpen(item) {
-                Button("Open in Mail") { model.open(item) }
+            if model.canOpen(item.messageID) {
+                Button("Open in Mail") { model.open(item.messageID) }
             }
             TeacherButton(address: item.senderAddress)
         }

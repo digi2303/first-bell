@@ -15,6 +15,49 @@ struct NoticeLine: View {
     }
 }
 
+struct KeeperNotice: View {
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        if let problem = model.keeperProblem {
+            VStack(alignment: .leading, spacing: 6) {
+                switch problem {
+                case .remindersDenied: NoticeLine(systemImage: "hand.raised", text: "First Bell may not use Reminders. You can allow it in System Settings.")
+                case .calendarDenied: NoticeLine(systemImage: "hand.raised", text: "First Bell may not add to Calendar. You can allow it in System Settings.")
+                case .failed: NoticeLine(systemImage: "exclamationmark.triangle", text: "The deadline could not be added. Please try again.")
+                }
+                HStack {
+                    if problem != .failed {
+                        Button("Open System Settings") { model.openKeeperSettings(problem) }
+                    }
+                    Button("Close") { model.dismissKeeperProblem() }
+                }
+                .controlSize(.small)
+            }
+        }
+    }
+}
+
+struct NotificationOffer: View {
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Get a notification when a brief is ready?", systemImage: "bell.badge")
+                .font(.callout.weight(.medium))
+            HStack {
+                Button("Turn on") { model.askForNotifications() }
+                    .buttonStyle(.borderedProminent)
+                Button("No thanks") { model.changeBriefPreferences { $0.hidesNotificationOffer = true } }
+            }
+            .controlSize(.small)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+    }
+}
+
 struct PhaseNotice: View {
     let phase: BellModel.Phase
     @Environment(BellModel.self) private var model

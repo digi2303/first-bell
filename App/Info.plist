@@ -31,5 +31,9 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>First Bell adds a deadline to Calendar when you click Add to Calendar.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>First Bell adds a deadline to Reminders when you click Add to Reminders.</string>
 </dict>
 </plist>

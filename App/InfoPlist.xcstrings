@@ -46,6 +46,40 @@
           }
         }
       }
+    },
+    "NSCalendarsWriteOnlyAccessUsageDescription" : {
+      "comment" : "Privacy - Calendars Write Only Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell adds a deadline to Calendar when you click Add to Calendar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim’e ekle’yi tıkladığında First Bell son teslimi Takvim’e ekler."
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription" : {
+      "comment" : "Privacy - Reminders Full Access Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell adds a deadline to Reminders when you click Add to Reminders."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anımsatıcılar’a ekle’yi tıkladığında First Bell son teslimi Anımsatıcılar’a ekler."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

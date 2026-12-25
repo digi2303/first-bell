@@ -58,7 +58,7 @@ private struct PopoverHeader: View {
     }
 }
 
-private struct PopoverContent: View {
+struct PopoverContent: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
@@ -72,6 +72,8 @@ private struct PopoverContent: View {
             if !model.failedAccounts.isEmpty {
                 NoticeLine(systemImage: "clock.arrow.circlepath", text: "Could not finish reading \(model.failedAccounts.formatted(.list(type: .and))). First Bell will try again next time.")
             }
+            if model.keeperProblem != nil { KeeperNotice() }
+            if model.offersNotifications { NotificationOffer() }
             if model.board.isEmpty {
                 if model.phase == .ready { CalmView() }
                 if model.phase == .starting { LoadingView() }
@@ -94,7 +96,7 @@ private struct BoardView: View {
     }
 }
 
-private struct MailSection: View {
+struct MailSection: View {
     let title: LocalizedStringResource
     let mails: [MailWithDeadline]
 
@@ -106,7 +108,7 @@ private struct MailSection: View {
     }
 }
 
-private struct SectionTitle: View {
+struct SectionTitle: View {
     let title: LocalizedStringResource
 
     var body: some View {
@@ -158,8 +160,8 @@ private struct SecurityLines: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             Spacer(minLength: 0)
-            if let newest = items.first, model.canOpen(newest) {
-                Button("Open") { model.open(newest) }
+            if let newest = items.first, model.canOpen(newest.messageID) {
+                Button("Open") { model.open(newest.messageID) }
                     .buttonStyle(.link)
                     .accessibilityLabel(Text("Open in Mail"))
             }
@@ -205,7 +207,6 @@ private struct PopoverFooter: View {
     let now: Date
     let isRefreshing: Bool
     @Environment(BellModel.self) private var model
-    @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
@@ -228,8 +229,16 @@ private struct PopoverFooter: View {
                 .help("Refresh")
             }
             Menu("More", systemImage: "ellipsis.circle") {
-                Button("Skipped mail") { show { openWindow(id: WindowName.skipped) } }
-                Button("Settings\u{2026}") { show { openSettings() } }
+                Button("Open First Bell") { model.show(.today) }
+                    .keyboardShortcut("o")
+                Button("Deadlines") { model.show(.deadlines) }
+                Button("History") { model.show(.history) }
+                Button("Skipped mail") { model.show(.skipped) }
+                Divider()
+                Button("Settings\u{2026}") {
+                    openSettings()
+                    NSApplication.shared.activate(ignoringOtherApps: true)
+                }
                     .keyboardShortcut(",")
                 Divider()
                 Button("Quit First Bell") { NSApplication.shared.terminate(nil) }
@@ -250,10 +259,5 @@ private struct PopoverFooter: View {
 
     private func updatedFormat(_ date: Date) -> Date.FormatStyle {
         Calendar.current.isDate(date, inSameDayAs: now) ? .dateTime.hour().minute() : .dateTime.day().month().hour().minute()
-    }
-
-    private func show(_ open: () -> Void) {
-        open()
-        NSApplication.shared.activate(ignoringOtherApps: true)
     }
 }

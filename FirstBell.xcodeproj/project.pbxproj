@@ -7,11 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		03EF4936474BEEF74A7BB11A /* BriefRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67FFDC54739ACC38D99C4B8 /* BriefRunner.swift */; };
+		06B7E8AAB448F704A8998AD6 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD620668DB9222B626E6F6FD /* MainView.swift */; };
 		122403B3A0E39C8515D99BA9 /* SkippedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */; };
 		1290B781E820BFCE32CA6C71 /* MailText.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD31DD00037EE264C7288E9E /* MailText.swift */; };
 		18E1940F1280DD04F3C0B3C6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C9883EF30398AA213D28DC22 /* Localizable.xcstrings */; };
 		53EA6B4ECD87193E41525763 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C100108B0F5B03E060B58EF6 /* InfoPlist.xcstrings */; };
+		55844B0EB96447D2767BA9C9 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10EA07FCE00968049CD0E0D8 /* LoginItem.swift */; };
+		5F47119C511992D50CE038A2 /* TaskKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A73D64A89E87372F27CB725 /* TaskKeeper.swift */; };
 		5FDC00E1F7591069E8791643 /* BellCore in Frameworks */ = {isa = PBXBuildFile; productRef = 30CC8897EF28D52BDBB9396D /* BellCore */; };
+		7571CD2C387EC2B3ABD120D9 /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416F9A3FF4679B29C3368CA4 /* Notifier.swift */; };
 		78ED0E39121C0BAE7E9864E4 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */; };
 		7BDF317B62B8CF0EF5330284 /* Notices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D6C2D98CFD88DD618516C24 /* Notices.swift */; };
 		8BED699B331D95A6C7DCD79A /* BellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17F88767F582A63734AAB165 /* BellModel.swift */; };
@@ -24,12 +29,15 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		10EA07FCE00968049CD0E0D8 /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
 		17C64A751745709E49238A09 /* FirstBellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstBellApp.swift; sourceTree = "<group>"; };
 		17F88767F582A63734AAB165 /* BellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellModel.swift; sourceTree = "<group>"; };
 		1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverView.swift; sourceTree = "<group>"; };
 		30B63D5FA93A7C06021597D4 /* FirstBell.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = FirstBell.xcconfig; sourceTree = "<group>"; };
 		37AAFF6D022A7E1787E06FB7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3F4E8B2DD28A2DBEAB7DC624 /* FirstBell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FirstBell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		416F9A3FF4679B29C3368CA4 /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
+		4A73D64A89E87372F27CB725 /* TaskKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskKeeper.swift; sourceTree = "<group>"; };
 		9D6C2D98CFD88DD618516C24 /* Notices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notices.swift; sourceTree = "<group>"; };
 		C100108B0F5B03E060B58EF6 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		C9883EF30398AA213D28DC22 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -37,6 +45,8 @@
 		CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailRow.swift; sourceTree = "<group>"; };
 		D76C3D50E845157215017900 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkippedView.swift; sourceTree = "<group>"; };
+		DD620668DB9222B626E6F6FD /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		E67FFDC54739ACC38D99C4B8 /* BriefRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BriefRunner.swift; sourceTree = "<group>"; };
 		F0C6F6FFD6A7EC5810FE32EC /* BellKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BellKit; path = BellKit; sourceTree = SOURCE_ROOT; };
 		FD6F2D4C2477537AD6421FAE /* Previews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Previews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -93,17 +103,22 @@
 			isa = PBXGroup;
 			children = (
 				17F88767F582A63734AAB165 /* BellModel.swift */,
+				E67FFDC54739ACC38D99C4B8 /* BriefRunner.swift */,
 				17C64A751745709E49238A09 /* FirstBellApp.swift */,
 				37AAFF6D022A7E1787E06FB7 /* Info.plist */,
 				C100108B0F5B03E060B58EF6 /* InfoPlist.xcstrings */,
 				C9883EF30398AA213D28DC22 /* Localizable.xcstrings */,
+				10EA07FCE00968049CD0E0D8 /* LoginItem.swift */,
 				CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */,
 				CD31DD00037EE264C7288E9E /* MailText.swift */,
+				DD620668DB9222B626E6F6FD /* MainView.swift */,
 				9D6C2D98CFD88DD618516C24 /* Notices.swift */,
+				416F9A3FF4679B29C3368CA4 /* Notifier.swift */,
 				1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */,
 				FD6F2D4C2477537AD6421FAE /* Previews.swift */,
 				D76C3D50E845157215017900 /* SettingsView.swift */,
 				DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */,
+				4A73D64A89E87372F27CB725 /* TaskKeeper.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -188,14 +203,19 @@
 			buildActionMask = 2147483647;
 			files = (
 				8BED699B331D95A6C7DCD79A /* BellModel.swift in Sources */,
+				03EF4936474BEEF74A7BB11A /* BriefRunner.swift in Sources */,
 				A73EAEEE81FB281ED644D008 /* FirstBellApp.swift in Sources */,
+				55844B0EB96447D2767BA9C9 /* LoginItem.swift in Sources */,
 				ACDD7DF3956C21A842E65915 /* MailRow.swift in Sources */,
 				1290B781E820BFCE32CA6C71 /* MailText.swift in Sources */,
+				06B7E8AAB448F704A8998AD6 /* MainView.swift in Sources */,
 				7BDF317B62B8CF0EF5330284 /* Notices.swift in Sources */,
+				7571CD2C387EC2B3ABD120D9 /* Notifier.swift in Sources */,
 				78ED0E39121C0BAE7E9864E4 /* PopoverView.swift in Sources */,
 				CCFB91FD608C8A0BB6941DCE /* Previews.swift in Sources */,
 				F83D78462FCE0D42ABEFF6B6 /* SettingsView.swift in Sources */,
 				122403B3A0E39C8515D99BA9 /* SkippedView.swift in Sources */,
+				5F47119C511992D50CE038A2 /* TaskKeeper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -39,3 +39,27 @@ import SwiftUI
         .frame(width: 348)
         .padding()
 }
+
+#Preview("Main window") {
+    MainView().environment(BellModel.demo(arguments: ["--plain"])).frame(width: 760, height: 560)
+}
+
+#Preview("Deadlines") {
+    let model = BellModel.demo(arguments: ["--plain"])
+    model.section = .deadlines
+    return MainView().environment(model).frame(width: 760, height: 420)
+}
+
+#Preview("History") {
+    let model = BellModel.demo(arguments: ["--plain"])
+    model.section = .history
+    return MainView().environment(model).frame(width: 760, height: 620)
+}
+
+#Preview("Brief settings") {
+    BriefSettings().environment(BellModel.demo(arguments: ["--offer"])).frame(width: 700, height: 440)
+}
+
+#Preview("Notification offer") {
+    PopoverView().environment(BellModel.demo(arguments: ["--plain", "--offer"]))
+}

@@ -50,6 +50,8 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleLocalizations: [en, tr]
         NSAppleEventsUsageDescription: First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail.
+        NSRemindersFullAccessUsageDescription: First Bell adds a deadline to Reminders when you click Add to Reminders.
+        NSCalendarsWriteOnlyAccessUsageDescription: First Bell adds a deadline to Calendar when you click Add to Calendar.
 schemes:
   FirstBell:
     build:

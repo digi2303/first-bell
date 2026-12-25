@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld days" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün"
+          }
+        }
+      }
+    },
     "%lld due soon" : {
       "localizations" : {
         "tr" : {
@@ -17,6 +27,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld önemli"
+          }
+        }
+      }
+    },
+    "A brief with nothing new does not send a notification." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni bir şey içermeyen özet bildirim göndermez."
           }
         }
       }
@@ -51,6 +71,16 @@
         }
       }
     },
+    "Actions for deadlines" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son teslim işlemleri"
+          }
+        }
+      }
+    },
     "Actions for mail from %@" : {
       "localizations" : {
         "tr" : {
@@ -81,12 +111,72 @@
         }
       }
     },
+    "Add to Calendar" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim’e ekle"
+          }
+        }
+      }
+    },
+    "Add to Reminders" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anımsatıcılar’a ekle"
+          }
+        }
+      }
+    },
     "Add your account in Mail. In Mail, choose Mail, then Add Account, and sign in. If your school blocks this, please ask its IT staff." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesabını Mail’de ekle. Mail’de önce Mail, sonra Hesap Ekle’yi seç ve giriş yap. Okulun bunu engelliyorsa lütfen bilgi işlem görevlilerine sor."
+          }
+        }
+      }
+    },
+    "Added to Calendar" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim’e eklendi"
+          }
+        }
+      }
+    },
+    "Added to Reminders" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anımsatıcılar’a eklendi"
+          }
+        }
+      }
+    },
+    "After school brief" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okul sonrası özeti"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin verildi"
           }
         }
       }
@@ -221,6 +311,26 @@
         }
       }
     },
+    "Briefs" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük özetler"
+          }
+        }
+      }
+    },
+    "Briefs are only prepared while First Bell is open." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük özetler yalnızca First Bell açıkken hazırlanır."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "tr" : {
@@ -271,6 +381,16 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        }
+      }
+    },
     "Comments and announcements" : {
       "localizations" : {
         "tr" : {
@@ -311,12 +431,52 @@
         }
       }
     },
+    "Date not clear" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarihi net değil"
+          }
+        }
+      }
+    },
     "Date: %@" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarih: %@"
+          }
+        }
+      }
+    },
+    "Dates that First Bell finds in important mail appear here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell’in önemli maillerde bulduğu tarihler burada görünür."
+          }
+        }
+      }
+    },
+    "Deadline within 24 hours" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 saat içindeki son teslimler"
+          }
+        }
+      }
+    },
+    "Deadlines" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son teslimler"
           }
         }
       }
@@ -341,6 +501,76 @@
         }
       }
     },
+    "Due today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün teslim"
+          }
+        }
+      }
+    },
+    "Due today: %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün teslim: %lld"
+          }
+        }
+      }
+    },
+    "Due tomorrow" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın teslim"
+          }
+        }
+      }
+    },
+    "Due tomorrow: %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın teslim: %lld"
+          }
+        }
+      }
+    },
+    "Due within 24 hours" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 saat içinde teslim"
+          }
+        }
+      }
+    },
+    "Evening brief" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akşam özeti"
+          }
+        }
+      }
+    },
+    "Finished" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlananlar"
+          }
+        }
+      }
+    },
     "First Bell" : {
       "localizations" : {
         "tr" : {
@@ -357,6 +587,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "First Bell verilerini açamıyor"
+          }
+        }
+      }
+    },
+    "First Bell may not add to Calendar. You can allow it in System Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell’in Takvim izni yok. Sistem Ayarları’nda izin verebilirsin."
+          }
+        }
+      }
+    },
+    "First Bell may not use Reminders. You can allow it in System Settings." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell’in Anımsatıcılar izni yok. Sistem Ayarları’nda izin verebilirsin."
           }
         }
       }
@@ -381,12 +631,52 @@
         }
       }
     },
+    "First Bell, new brief" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell, yeni özet"
+          }
+        }
+      }
+    },
     "First useful sentence of each mail" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Her mailin ilk anlamlı cümlesi"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genel"
+          }
+        }
+      }
+    },
+    "Get a notification when a brief is ready?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özetin hazır olunca bildirim gelsin mi?"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş"
           }
         }
       }
@@ -401,6 +691,16 @@
         }
       }
     },
+    "If your Mac was asleep, you get only the latest brief after it wakes up." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’in uykudaysa uyandığında yalnızca en son özeti alırsın."
+          }
+        }
+      }
+    },
     "Important mail" : {
       "localizations" : {
         "tr" : {
@@ -411,12 +711,32 @@
         }
       }
     },
+    "Important new mail: %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önemli yeni mail: %lld"
+          }
+        }
+      }
+    },
     "Is %@ your school?" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ senin okulun mu?"
+          }
+        }
+      }
+    },
+    "Keep history for" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmişi sakla"
           }
         }
       }
@@ -447,6 +767,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail"
+          }
+        }
+      }
+    },
+    "Mail could not be read for this brief." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu özet için mailler okunamadı."
           }
         }
       }
@@ -551,6 +881,16 @@
         }
       }
     },
+    "Morning brief" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah özeti"
+          }
+        }
+      }
+    },
     "Moves this mail to the Skipped list. No rule is saved." : {
       "localizations" : {
         "tr" : {
@@ -567,6 +907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni ödevler"
+          }
+        }
+      }
+    },
+    "New mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni mailler"
           }
         }
       }
@@ -601,6 +951,16 @@
         }
       }
     },
+    "No briefs yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz özet yok"
+          }
+        }
+      }
+    },
     "No clear reason to show it" : {
       "localizations" : {
         "tr" : {
@@ -611,12 +971,32 @@
         }
       }
     },
+    "No deadlines" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son teslim yok"
+          }
+        }
+      }
+    },
     "No skipped mail" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atlanan mail yok"
+          }
+        }
+      }
+    },
+    "No thanks" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayır, teşekkürler"
           }
         }
       }
@@ -637,6 +1017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geri al"
+          }
+        }
+      }
+    },
+    "Not fully read: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam okunamadı: %@"
           }
         }
       }
@@ -667,6 +1057,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugün önemli bir şey yok"
+          }
+        }
+      }
+    },
+    "Nothing is added without a click. Your Mac asks for permission the first time." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sen tıklamadan hiçbir şey eklenmez. Mac’in ilk seferde izin ister."
+          }
+        }
+      }
+    },
+    "Nothing new in this brief." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu özette yeni bir şey yok."
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimler"
+          }
+        }
+      }
+    },
+    "Notifications are off for First Bell" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell bildirimleri kapalı"
           }
         }
       }
@@ -721,6 +1151,36 @@
         }
       }
     },
+    "Open First Bell" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell’i aç"
+          }
+        }
+      }
+    },
+    "Open First Bell to see your deadlines: %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son teslimlerini görmek için First Bell’i aç: %lld"
+          }
+        }
+      }
+    },
+    "Open First Bell when you log in" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum açınca First Bell’i başlat"
+          }
+        }
+      }
+    },
     "Open Mail" : {
       "localizations" : {
         "tr" : {
@@ -761,6 +1221,16 @@
         }
       }
     },
+    "Open deadlines" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık teslimler"
+          }
+        }
+      }
+    },
     "Open in Mail" : {
       "localizations" : {
         "tr" : {
@@ -781,12 +1251,32 @@
         }
       }
     },
+    "Overdue" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecikti"
+          }
+        }
+      }
+    },
     "Permission is missing" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "İzin eksik"
+          }
+        }
+      }
+    },
+    "Please allow First Bell in System Settings under Login Items." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lütfen Sistem Ayarları’nda Oturum Açma Öğeleri altında First Bell’e izin ver."
           }
         }
       }
@@ -961,12 +1451,42 @@
         }
       }
     },
+    "Show mail content in notifications" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimlerde mail içeriğini göster"
+          }
+        }
+      }
+    },
+    "Skipped" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlananlar"
+          }
+        }
+      }
+    },
     "Skipped mail" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atlanan mailler"
+          }
+        }
+      }
+    },
+    "Still open" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hâlâ açık"
           }
         }
       }
@@ -986,7 +1506,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Özetler"
+            "value" : "Mail özetleri"
           }
         }
       }
@@ -1011,6 +1531,16 @@
         }
       }
     },
+    "The deadline could not be added. Please try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son teslim eklenemedi. Lütfen yeniden dene."
+          }
+        }
+      }
+    },
     "This Mac does not support Apple Intelligence." : {
       "localizations" : {
         "tr" : {
@@ -1027,6 +1557,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu Mac Apple Intelligence destekliyor ama kapalı. Sistem Ayarları’nda Apple Intelligence ve Siri bölümünden açabilirsin."
+          }
+        }
+      }
+    },
+    "This could not be changed. Please try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu değiştirilemedi. Lütfen yeniden dene."
           }
         }
       }
@@ -1101,12 +1641,52 @@
         }
       }
     },
+    "Time of %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat: %@"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
+          }
+        }
+      }
+    },
     "Try again" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeniden dene"
+          }
+        }
+      }
+    },
+    "Turn on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
+          }
+        }
+      }
+    },
+    "Update the date in Reminders" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anımsatıcılar’daki tarihi güncelle"
           }
         }
       }
@@ -1247,6 +1827,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son değişikliğin kaydedilemedi."
+          }
+        }
+      }
+    },
+    "Your morning, after school and evening briefs are kept here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah, okul sonrası ve akşam özetlerin burada saklanır."
           }
         }
       }
