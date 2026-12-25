@@ -1,68 +1,77 @@
 # First Bell
 
-A free Mac app for students and teachers. It reads your recent mail in Apple Mail and shows only what matters, one sentence each, with the deadline.
+[Türkçe](README.tr.md)
 
-[Website and download](https://digi2303.github.io/first-bell/) | [Privacy](PRIVACY.md) | [Roadmap](ROADMAP.md)
+I get a lot of school mail, and most of it doesn't matter. First Bell is a small Mac app that finds the part that does: homework, deadlines and messages from real people. It reads your inbox in Apple Mail and gives you a short list in the menu bar.
+
+It's free, and your mail never leaves your Mac.
+
+**[Download it from the website](https://digi2303.github.io/first-bell/)**
+
+<img src="site/images/popover-en.png" width="380" alt="First Bell showing two deadlines and two important mails. The people are made up.">
 
 ## What it does
 
-- Sits in the menu bar and prepares a morning, an after school and an evening brief, plus a weekly recap on Sunday.
-- Finds deadlines in English and Turkish mail. You can add them to Reminders or Calendar with a click.
+- Gives you a short brief in the morning, after school and in the evening, and a look back at the week on Sunday.
+- Finds deadlines in English and Turkish mail. You can send them to Reminders or Calendar.
 - Lets you add your own deadlines, for homework that was only mentioned in class.
-- Keeps your briefs and searches them by sender, subject or summary.
-- Skips receipts such as "assignment submitted", newsletters and promotions. The Skipped list shows every mail it left out and why.
-- Has a Student and a Teacher Mode, and knows which school domain belongs to teachers if you tell it.
-- Has a small and a medium widget with your next deadline.
-- Never sends, moves, deletes or marks mail. It only reads.
+- Leaves out newsletters, promotions and "assignment submitted" mail. You can always see what it skipped and why.
+- Lets you search your old briefs.
+- Has a Student Mode and a Teacher Mode.
+- Has a widget with your next deadline.
 
-Everything happens on your Mac. There is no account and no server.
+It only reads. It can't send, move or delete your mail, or mark it as read.
 
 ## What you need
 
 - macOS 14 or later, on Apple silicon or Intel
-- Your mail account set up in Apple Mail
-- Optional: a Mac with Apple Intelligence. It writes the summaries. Without it, First Bell shows the first useful sentence of the mail.
+- Your school account in Apple Mail
 
-First Bell was developed and tested on macOS 27 with Apple silicon. It is built for macOS 14 and Intel too, but nobody has confirmed it there yet. Reports are welcome.
+If your Mac has Apple Intelligence, First Bell uses it to write a short sentence about each mail. If not, you see the first useful sentence from the mail itself.
 
-## Install
+So far I've only tested it on macOS 27 with Apple silicon. It should work on older versions and on Intel, but nobody has confirmed that yet. If you try it, please [tell me how it went](https://github.com/digi2303/first-bell/issues).
 
-1. Download the DMG from the [website](https://digi2303.github.io/first-bell/), open it and drag First Bell to Applications.
-2. Open First Bell. macOS says it cannot check the app. Close the warning.
-3. Open System Settings, Privacy & Security, scroll down and click Open Anyway. The button stays for about an hour.
-4. Enter your Mac password. You only do this once.
+## Installing it
 
-On macOS 14 you can Control-click the app in Applications instead, choose Open, and click Open again.
+1. Open the file you downloaded and drag First Bell onto Applications.
+2. Open First Bell. Your Mac will say it can't check the app. Close that message.
+3. Go to System Settings > Privacy & Security, scroll down and click Open Anyway. The button only stays for about an hour.
+4. Type your Mac password. You only do this once.
 
-The warning appears because First Bell is not registered with Apple, which costs a yearly fee. The app is not checked by Apple. The full source code is here, so anyone can look at what it does.
+On macOS 14 you can also hold Control, click the app in Applications, choose Open, then click Open again.
 
-## Build it yourself
+You see the warning because Apple only checks apps from developers who pay a yearly fee, and I don't. All the code is here, so you can check it yourself.
 
-You need Xcode 26 or later. It was made with Xcode 27.3. Open `FirstBell.xcodeproj` and run the `FirstBell` scheme. The project file is made with [XcodeGen](https://github.com/yonaskolb/XcodeGen) from `project.yml`, so run `xcodegen generate` after you add or remove files.
+## Good to know
 
-Start the app with `--demo` to see every screen with invented mail and without any permission.
+- Summaries can be wrong. Open the mail when it matters.
+- First Bell can only prepare your briefs while it's running.
+- Some schools don't let you use your account in Apple Mail. First Bell can't change that, but your school's IT staff might.
+- First Bell has nothing to do with any school, Google or Apple.
 
-The logic is in the Swift package `BellKit`:
+What it reads and saves is described in [PRIVACY.md](PRIVACY.md). What might come next is in [ROADMAP.md](ROADMAP.md).
+
+## Building it yourself
+
+You need Xcode 26 or later. Open `FirstBell.xcodeproj` and run the `FirstBell` scheme. To see every screen with made-up mail and without giving any permission, start the app with `--demo`.
+
+The project file comes from `project.yml`. If you add or remove files, run `xcodegen generate` ([XcodeGen](https://github.com/yonaskolb/XcodeGen)).
+
+Most of the logic is in the Swift package `BellKit`, which has its own tests:
 
 ```bash
 swift test --package-path BellKit
 ```
 
-| Folder | Content |
+| Folder | What's in it |
 |---|---|
-| `App` | Menu bar, windows, setup, settings and help |
+| `App` | The menu bar, windows, setup, settings and help |
 | `Widget` | The widget |
 | `BellKit` | Mail rules, deadlines, summaries, schedule and database |
 | `site` | The website |
-| `scripts` | Release tools, described in `RELEASING.md` |
-| `spikes` | Early experiments and what they showed |
-
-## Good to know
-
-- Summaries are written by a small model on your Mac and can be wrong. Open the mail when it matters.
-- Briefs are only prepared while First Bell is open.
-- First Bell is not connected to any school, to Google or to Apple.
+| `scripts` | Release tools, explained in [RELEASING.md](RELEASING.md) |
+| `spikes` | Early experiments and what came out of them |
 
 ## License
 
-MIT, see [LICENSE](LICENSE). First Bell uses [GRDB](https://github.com/groue/GRDB.swift) and [Sparkle](https://sparkle-project.org).
+[MIT](LICENSE). First Bell uses [GRDB](https://github.com/groue/GRDB.swift) and [Sparkle](https://sparkle-project.org).

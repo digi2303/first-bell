@@ -2,74 +2,74 @@
 
 [Türkçe](#gizlilik)
 
-First Bell has no account, no server, no ads and no analytics. The person who makes First Bell never receives anything about you or your mail.
+First Bell has no accounts, no server, no ads and no tracking. I never receive anything about you or your mail.
 
 ## What it reads
 
-First Bell asks Apple Mail for the mail in your inboxes: the last 48 hours the first time, then only new mail. You choose which accounts are included. It never opens attachments, loads remote images, or sends, moves, deletes or marks mail.
+First Bell asks Apple Mail for the mail in your inboxes. The first time it looks at the last 48 hours, after that only at new mail. You choose which accounts it may use. It never opens attachments or loads images from the internet, and it never sends, moves, deletes or marks mail.
 
-## What it saves on your Mac
+## What it saves
 
-- Sender, subject, time and a short summary of each mail
-- Deadlines, your rules, your settings and your past briefs
-- For the widget, a small file with dates and the number of important mails. Subjects are only added if you turn that on.
+- The sender, subject, time and a short summary of each mail
+- Your deadlines, rules, settings and past briefs
+- A small file for the widget with dates and the number of important mails. Subjects are only in there if you turn that on.
 
-The full text of your mail is not saved. Codes for signing in are not copied into summaries, briefs or notifications.
+It doesn't save the full text of your mail. Sign-in codes are never copied into a summary, a brief or a notification.
 
-The data is in `~/Library/Application Support/First Bell`. Other user accounts on the Mac cannot open this folder. History is deleted after 90 days, and you can change that. "Delete everything" in Settings, Privacy removes all of it.
+All of this is in `~/Library/Application Support/First Bell` on your Mac, in a folder other users of the Mac can't open. Briefs are deleted after 90 days unless you choose another time. To remove everything, go to Settings > Privacy and choose "Delete everything".
 
 ## Summaries
 
-If your Mac supports Apple Intelligence, Apple's model on your Mac writes the summaries. The mail does not leave the Mac for this.
+If your Mac has Apple Intelligence, the summaries are written by Apple's model on your Mac. Your mail doesn't leave the Mac for this.
 
 ## Internet
 
-First Bell connects to the internet for one reason: about once a day it asks GitHub for the list of versions, and it downloads an update if you agree. Like any website, GitHub sees your IP address when this happens. You can turn the check off in Settings, General.
+First Bell goes online for one reason. About once a day it asks GitHub whether there's a new version, and it downloads the update if you agree. Like any website, GitHub can see your IP address when that happens. You can turn this off in Settings > About.
 
-Apple Mail gets your mail on its own, as it always does.
+Apple Mail still gets your mail by itself, as always.
 
 ## Reminders, Calendar and notifications
 
-First Bell adds an entry to Reminders or Calendar only when you click. If those apps sync with iCloud, the entry does too. Notifications hide mail content unless you allow it.
+First Bell only adds something to Reminders or Calendar when you tell it to. If those apps sync with iCloud, the new entry does too. Notifications don't show what's in your mail unless you allow it.
 
-## Diagnostics
+## Reporting a problem
 
-"Copy diagnostics" in Help puts a short report on your clipboard, without mail content. Nothing is sent. You decide whether to share it.
+"Copy report" in Help copies a short report without any mail content. It isn't sent anywhere. You decide whether to share it.
 
 ---
 
 # Gizlilik
 
-First Bell'de hesap, sunucu, reklam veya analiz yoktur. First Bell'i geliştiren kişiye senin veya maillerin hakkında hiçbir bilgi ulaşmaz.
+First Bell’de üyelik, sunucu, reklam veya takip yoktur. Senin veya maillerin hakkında bana hiçbir bilgi ulaşmaz.
 
-## Neyi okur
+## Neyi okur?
 
-First Bell, Apple Mail'den gelen kutularındaki mailleri ister: ilk seferde son 48 saati, sonra yalnızca yeni mailleri. Hangi hesapların dahil olacağını sen seçersin. Ekleri açmaz, uzaktaki görselleri yüklemez. Mail göndermez, taşımaz, silmez ve işaretlemez.
+First Bell, gelen kutularındaki mailleri Apple Mail’den alır. İlk seferde son 48 saate, sonra yalnızca yeni maillere bakar. Hangi hesapları kullanabileceğini sen seçersin. Ekleri açmaz, internetten görsel yüklemez. Mail göndermez, taşımaz, silmez veya işaretlemez.
 
-## Mac'inde ne saklar
+## Neyi kaydeder?
 
 - Her mailin göndereni, konusu, saati ve kısa bir özeti
-- Son teslim tarihleri, kuralların, ayarların ve geçmiş günlük özetlerin
-- Araç takımı için, tarihleri ve önemli mail sayısını içeren küçük bir dosya. Konular yalnızca sen açarsan eklenir.
+- Teslim tarihlerin, kuralların, ayarların ve geçmiş özetlerin
+- Araç takımı için tarihleri ve önemli mail sayısını içeren küçük bir dosya. Konular yalnızca sen açarsan eklenir.
 
-Maillerinin tam metni saklanmaz. Giriş kodları özetlere, günlük özetlere veya bildirimlere kopyalanmaz.
+Maillerinin tam metnini kaydetmez. Giriş kodları hiçbir özete veya bildirime yazılmaz.
 
-Veriler `~/Library/Application Support/First Bell` klasöründedir. Mac'teki diğer kullanıcı hesapları bu klasörü açamaz. Geçmiş 90 gün sonra silinir, bu süreyi değiştirebilirsin. Ayarlar, Gizlilik bölümündeki "Her şeyi sil" hepsini kaldırır.
+Bunların hepsi Mac’inde, `~/Library/Application Support/First Bell` klasöründe durur. Mac’teki diğer kullanıcılar bu klasörü açamaz. Başka bir süre seçmediysen özetler 90 gün sonra silinir. Hepsini kaldırmak için Ayarlar > Gizlilik’te “Her şeyi sil”i seç.
 
 ## Özetler
 
-Mac'in Apple Intelligence destekliyorsa özetleri Mac'indeki Apple modeli yazar. Mail bunun için Mac'inden çıkmaz.
+Mac’inde Apple Intelligence varsa özetleri Apple’ın Mac’indeki modeli yazar. Bunun için maillerin Mac’inden çıkmaz.
 
 ## İnternet
 
-First Bell internete tek bir nedenle bağlanır: günde yaklaşık bir kez GitHub'dan sürüm listesini ister ve kabul edersen güncellemeyi indirir. Her web sitesi gibi GitHub da bu sırada IP adresini görür. Bu denetimi Ayarlar, Genel bölümünden kapatabilirsin.
+First Bell internete tek bir nedenle bağlanır. Günde yaklaşık bir kez GitHub’a yeni sürüm olup olmadığını sorar ve kabul edersen güncellemeyi indirir. Her web sitesi gibi GitHub da o sırada IP adresini görebilir. Bunu Ayarlar > Hakkında’dan kapatabilirsin.
 
-Apple Mail, maillerini her zamanki gibi kendisi alır.
+Apple Mail, maillerini her zamanki gibi kendisi almaya devam eder.
 
 ## Anımsatıcılar, Takvim ve bildirimler
 
-First Bell, Anımsatıcılar'a veya Takvim'e yalnızca sen tıklayınca kayıt ekler. Bu uygulamalar iCloud ile eşzamanlanıyorsa kayıt da eşzamanlanır. Sen izin vermedikçe bildirimlerde mail içeriği görünmez.
+First Bell, Anımsatıcılar’a veya Takvim’e yalnızca sen istediğinde bir şey ekler. Bu uygulamalar iCloud’la eşzamanlanıyorsa eklenen kayıt da eşzamanlanır. Sen izin vermedikçe bildirimlerde maillerinin içeriği görünmez.
 
-## Tanılama
+## Sorun bildirme
 
-Yardım penceresindeki "Tanılama bilgisini kopyala" düğmesi, mail içeriği olmayan kısa bir raporu panoya kopyalar. Hiçbir şey gönderilmez. Paylaşıp paylaşmamaya sen karar verirsin.
+Yardım’daki “Raporu kopyala” düğmesi, içinde mail içeriği olmayan kısa bir rapor kopyalar. Rapor hiçbir yere gönderilmez. Paylaşıp paylaşmamak sana kalmış.
