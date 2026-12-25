@@ -29,6 +29,7 @@ public struct BriefPreferences: Codable, Equatable, Sendable {
     public var weeklyRecap = BriefTime(hour: 20, minute: 30)
     public var deadlineAlerts = true
     public var showsContentInNotifications = false
+    public var showsContentInWidget = false
     public var offersDone = true
     public var offersReminders = true
     public var offersCalendar = true

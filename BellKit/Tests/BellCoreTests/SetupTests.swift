@@ -1,3 +1,4 @@
+import BellGlance
 import Foundation
 import Testing
 @testable import BellCore
@@ -62,5 +63,22 @@ struct SetupTests {
         #expect(try store.snapshot() == MailSnapshot())
         for text in ["Hidden", "hidden.example", "hidden date"] { #expect(try !filesMention(text)) }
         #expect(await store.isSound())
+    }
+
+    @Test func widgetGetsNoMailTextUnlessAllowed() async throws {
+        let store = try BellStore()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date(timeIntervalSince1970: 1000)
+        #expect(Glance(try store.snapshot(), now: now, calendar: calendar, language: "en") == nil)
+        try await filledStore(store)
+        let hidden = try #require(Glance(try store.snapshot(), now: now, calendar: calendar, language: "tr"))
+        #expect(hidden.dues == [Glance.Due(year: 2026, month: 12, day: 21)])
+        #expect(hidden.importantMail == [Date(timeIntervalSince1970: 900)] && hidden.updatedAt == now && hidden.language == "tr")
+        #expect(!String(decoding: try JSONEncoder().encode(hidden), as: UTF8.self).localizedCaseInsensitiveContains("hidden"))
+        try await store.updateBriefPreferences(at: now) { $0.showsContentInWidget = true }
+        #expect(Glance(try store.snapshot(), now: now, calendar: calendar, language: "en")?.dues.first?.title == "Hidden subject")
+        try await store.deleteEverything()
+        #expect(Glance(try store.snapshot(), now: now, calendar: calendar, language: "en") == nil)
     }
 }
