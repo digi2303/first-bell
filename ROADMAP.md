@@ -10,4 +10,3 @@
 - Android and Health Connect
 - An optional downloadable AI model for Macs without Apple Intelligence
 - Direct IMAP sign-in
-- Search in old briefs

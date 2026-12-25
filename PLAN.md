@@ -65,6 +65,13 @@ Built on 25 December 2026. Nothing is published. Checks are in `spikes/RESULTS.m
 - The parent of a school address is suggested too, so a student at `my.lakeside.example` is asked about `lakeside.example`
 - The own address suggests a mode. The person decides
 
+### After 1.0: search and own deadlines
+
+- Search in History looks through senders, subjects and summaries. Full mails are not saved, so they cannot be searched
+- Own deadlines have a title, a day and an optional time. They appear in the briefs, alerts and the widget, but never count as mail
+- Own deadlines stay until their date is older than the history setting. Missed ones are listed under Past
+- No alert comes in the first two hours after adding one
+
 ## Open risks
 
 | Risk | Why it matters | How it gets settled |
