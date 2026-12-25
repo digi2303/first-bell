@@ -1,0 +1,63 @@
+{
+  "schoolServices": ["classroom.google.com", "instructure.com", "schoology.com", "edmodo.com", "managebac.com", "email.teams.microsoft.com"],
+  "automaticSenders": ["no-?reply", "do-?not-?reply", "noreply.*", "notifications?", "notify", "alerts?", "bildirim(ler)?", "mailer(-daemon)?", "postmaster", "bounces?.*", "auto", "automat.*", "system", "robot", "forms-receipts.*"],
+  "bulkSenders": ["news", "newsletters?", "marketing", "promo.*", "offers?", "deals?", "updates?", "digest", "bulten", "kampanya.*", "haber.*", "firsat.*"],
+  "sharedSenders": ["info", "support", "help", "destek", "service", "hello", "team", "contact", "iletisim", "billing", "orders?", "siparis"],
+  "personalDomains": ["gmail.com", "googlemail.com", "icloud.com", "me.com", "mac.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com", "yandex.com", "yandex.com.tr", "proton.me", "protonmail.com", "gmx.net", "gmx.de", "aol.com"],
+  "schoolDomains": ["\\.edu$", "\\.edu\\.[a-z]{2}$", "\\.ac\\.[a-z]{2}$", "\\.k12\\.", "\\.sch\\.[a-z]{2}$", "school", "okul", "kolej", "college", "lise", "academy", "akademi", "gymnasium", "universit"],
+  "comment": [
+    "\\bcommented\\b", "\\b(left|added|posted|wrote) (you )?an? (new )?(private |class )?comment\\b", "\\bnew (private |class )?comments?\\b",
+    "\\breplied to (your|a|the)\\b", "\\bmentioned you\\b", "\\b(posted|made|shared) an? (new )?announcement\\b", "\\bnew announcement\\b",
+    "\\byorum (yapti|ekledi|birakti|yazdi|gonderdi)\\b", "\\byeni (bir )?(ozel )?yorum\\b", "\\bozel yorum (var|aldiniz)\\b",
+    "\\b(yorumunuza|yorumuna|gonderinize) (yanit|cevap)", "\\bsizden bahsetti\\b", "\\bduyuru (yayinladi|paylasti|yapti|ekledi)\\b", "\\byeni (bir )?duyuru\\b"
+  ],
+  "missing": [
+    "\\bmissing (work|assignments?|homework|submissions?)\\b", "\\b(overdue|past due)\\b", "\\bnot (yet )?(been )?(submitted|turned in|handed in)\\b",
+    "\\bhas(n't| not) (yet )?(been )?(submitted|turned in|handed in)\\b", "\\beksik (odev|calisma|gorev|teslim)", "\\bteslim (edilmedi|etmediniz|edilmemis)",
+    "\\bteslim tarihi gecti", "\\bsuresi gecti"
+  ],
+  "receipt": [
+    "\\b(assignment|homework|work|quiz|test|essay|project|file|paper|response|submission|draft)s?\\b.{0,80}\\b(submitted|resubmitted|turned in|handed in|received|uploaded)\\b",
+    "\\b(you|has|have|was|were|been|successfully|student) (have |been )?(submitted|resubmitted|turned in|handed in)\\b", "\\b[a-z]+ (submitted|resubmitted|turned in|handed in)( (work|an assignment|the assignment|their|his|her))?\\b",
+    "\\bsubmission (receipt|confirmation|confirmed|received|successful)\\b", "\\bresponse receipt\\b", "\\bthanks? (you )?for (submitting|your submission)\\b",
+    "\\b(odev|odevi|odeviniz|odevini|calisma|calismaniz|calismasini|gorev|goreviniz|proje|projeniz|dosya|dosyaniz|yanitiniz)\\b.{0,80}\\b(teslim edildi|teslim ettiniz|teslim etti|teslim alindi|gonderildi|gonderdi|alindi|yuklendi|yukledi)\\b",
+    "\\bteslim (alindi|onayi|makbuzu|edildi|ettiniz|etti)\\b", "\\bbasariyla (teslim|gonderil|yuklen|tamamlan)"
+  ],
+  "returned": [
+    "\\b(returned|graded|marked)\\b", "\\b(new|your) (grade|score|mark)s?\\b", "\\bgrades? (posted|available|released|updated|for)\\b", "\\bfeedback (on|for|available)\\b",
+    "\\bnot(unuz|un|lar|lariniz)? (girildi|aciklandi|verildi|yayinlandi|guncellendi)\\b", "\\bpuan(iniz|in)? (girildi|aciklandi|verildi)\\b", "\\bnotlandirildi\\b",
+    "\\b(iade edildi|iade etti|geri verildi|geri verdi|degerlendirildi)\\b"
+  ],
+  "dueSoon": [
+    "\\bdue (soon|today|tomorrow|tonight|in \\d+|this|on|by)\\b", "\\breminder\\b.{0,60}\\bdue\\b", "\\bdeadline (is )?(approaching|soon|today|tomorrow)\\b",
+    "\\bteslim tarihi (yaklasiyor|yaklasti|yarin|bugun)", "\\b(yarin|bugun) teslim", "\\bsuresi doluyor", "\\bson (gun|teslim) (yarin|bugun|yaklas)", "\\bteslim hatirlat"
+  ],
+  "assignment": [
+    "\\bnew (assignment|homework|quiz|material|question|task|project)\\b", "\\b(assigned|posted|added|created|published) (you )?(an? )?(new )?(assignment|homework|quiz|material|question|task)\\b",
+    "\\b(assignment|homework|quiz) (posted|created|assigned|available|published)\\b",
+    "\\byeni (bir )?(odev|gorev|soru|materyal|sinav|proje|kisa sinav)\\b", "\\b(odev|gorev|materyal|soru) (verdi|verildi|yayinladi|yayinlandi|atadi|atandi|ekledi|eklendi|paylasti)\\b"
+  ],
+  "schoolWords": [
+    "\\b(assignment|homework|submission|classwork|coursework|quiz|essay|class|course|student|teacher|grade)s?\\b",
+    "\\b(odev|sinav|teslim|ders|sinif|ogrenci|ogretmen|okul)"
+  ],
+  "coursework": [
+    "\\b(homework|assignment|coursework|midterm|final exam|exams?|quiz(zes)?|essay|lab report|syllabus|problem set|term paper|deadline)\\b", "\\b(test|project|report|presentation)\\b.{0,40}\\b(due|on (mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|next week)\\b",
+    "\\bdue (date|by|on|tomorrow|today|(mon|tues|wednes|thurs|fri|satur|sun)day)\\b", "\\b(hand|turn) (it |them )?in\\b",
+    "\\bodev", "\\bsinav", "\\byazili (sinav|yoklama|haftasi|tarih)", "\\byazililar", "\\bson (teslim|basvuru)", "\\bteslim tarih", "\\bquiz", "\\bbutunleme\\b", "\\bvize (sinav|hafta|tarih)", "\\bfinal (sinav|hafta|tarih)", "\\bproje (teslim|sunum)"
+  ],
+  "exam": ["\\b(exams?|midterm|quiz(zes)?|test)\\b", "\\bsinav", "\\byazili (sinav|yoklama)", "\\bquiz"],
+  "security": [
+    "\\b(verification|security|one-?time|login|log-in|sign-?in|authentication|confirmation) (code|pin|password|passcode)\\b", "\\b(your|use) .{0,20}code\\b", "\\bcode is\\b", "\\bpasscode\\b", "\\botp\\b",
+    "\\b(new|unusual|suspicious|unrecognized) (sign-?in|login|log-in|activity|device)\\b", "\\bsecurity (alert|notice|warning)\\b", "\\b(reset|change|changed|recover).{0,20}password\\b", "\\bpassword.{0,20}(reset|changed|expires?)\\b", "\\b(2|two)-step\\b",
+    "\\b(dogrulama|guvenlik|onay|giris|erisim|aktivasyon) kodu", "\\btek kullanimlik", "\\bkodunuz\\b", "\\bguvenlik (uyarisi|bildirimi)", "\\byeni (bir )?(oturum|giris|cihaz)", "\\bsupheli (giris|oturum|etkinlik|hareket)", "\\bhesabiniza (giris|erisim)", "\\b(sifre|parola)(niz|nizi|n)?.{0,20}(sifirla|degis|yenile)"
+  ],
+  "promotion": [
+    "\\b\\d{1,2} ?% (off|indirim)", "% ?\\d{1,2}", "\\b(sale|discount|coupon|voucher|free shipping|shop now|limited time|special offer|best price|black friday|cyber monday|save up to)\\b", "\\b(only|just) (today|\\d+ hours)\\b",
+    "\\bindirim", "\\bkampanya", "\\bfirsat", "\\bkupon", "\\bucretsiz kargo", "\\bhemen al", "\\bson firsat", "\\bsepet", "\\btaksit"
+  ],
+  "staffHints": [
+    "\\b(mr|mrs|ms|miss|dr|prof|professor|sir)\\b\\.?", "\\b(teacher|principal|headteacher|counsell?or|coordinator|guidance|registrar|office|department|faculty|dean|librarian|lecturer)\\b",
+    "\\b(ogretmen|ogretmeni|hoca|hocaniz|mudur|mudurlugu|mudur yardimcisi|rehberlik|koordinator|danisman|bolum|dekan|sekreterlik|ogretim (uyesi|gorevlisi)|zumre)"
+  ]
+}
