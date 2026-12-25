@@ -25,6 +25,8 @@ private struct Setup {
         try await store.updatePreferences { $0.schoolDomains = ["lakeside.example"] }
         var limits = MailRefresher.Limits()
         limits.accountTime = .milliseconds(400)
+        limits.headerTime = .milliseconds(300)
+        limits.processingTime = .milliseconds(600)
         limits.launchTime = .milliseconds(50)
         limits.retryPause = .milliseconds(5)
         refresher = MailRefresher(provider: provider, store: store, summaries: summaries, clock: .fixed(monday, calendar: istanbul), limits: limits, systemLanguage: { "en" })
@@ -194,4 +196,72 @@ private struct Judge: SummaryEngine, ImportanceJudge {
     }
 
     func isImportant(_ request: SummaryRequest) async throws -> Bool { false }
+}
+
+struct SettingsChangeTests {
+    @Test func aNewSchoolDomainAppliesToStoredMail() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1, sender: "Tom Hale <t.hale@hillside.example>", subject: "Museum", headers: "List-Unsubscribe: <x>\nList-Id: <y>\nList-Post: <z>", body: "Bring your card.")]])
+        _ = await setup.refresher.refresh()
+        #expect(try setup.store.snapshot().visible.first?.item.verdict != .important)
+        try await setup.store.updatePreferences { $0.schoolDomains.append("hillside.example") }
+        await setup.refresher.processPending()
+        #expect(try setup.store.snapshot().visible.first?.item.reason == .schoolPerson)
+    }
+
+    @Test func switchesAndTeachersApplyToStoredMail() async throws {
+        let classroom = "Google Classroom <no-reply@classroom.google.com>"
+        let setup = try await Setup(["a": [
+            mail(1, hoursAgo: 1, sender: classroom, subject: "New assignment: \"Map\"", body: "Draw it."),
+            mail(2, hoursAgo: 2, sender: "Tutor <info@tutor.example>", subject: "Hello", body: "See you soon at the library.")
+        ]])
+        _ = await setup.refresher.refresh()
+        try await setup.store.updatePreferences { $0.newAssignmentAlerts = false }
+        #expect(try setup.store.snapshot().skipped.first?.reason == .alertSwitchedOff)
+        try await setup.store.updatePreferences { $0.newAssignmentAlerts = true; $0.teacherAddresses = ["info@tutor.example"] }
+        #expect(try setup.store.snapshot().visible.allSatisfy { $0.item.verdict == .important })
+        try await setup.store.updatePreferences { $0.teacherAddresses = [] }
+        await setup.refresher.processPending()
+        #expect(try setup.store.snapshot().visible.last?.item.verdict == .maybe)
+    }
+
+    @Test func deletingARuleRestoresTheUsualDecision() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]])
+        _ = await setup.refresher.refresh()
+        try await setup.store.addRule(MailRule(action: .never, scope: .sender, value: "ana@mail.example", createdAt: monday))
+        let rule = try #require(try setup.store.snapshot().rules.first?.id)
+        try await setup.store.deleteRule(rule)
+        await setup.refresher.processPending()
+        #expect(try setup.store.snapshot().visible.first?.item.reason == .directPerson)
+    }
+
+    @Test(arguments: [true, false])
+    func theDemoInboxFillsEveryGroup(isTurkish: Bool) async throws {
+        let provider = ScriptedMailProvider(DemoInbox.state(now: monday, isTurkish: isTurkish))
+        let store = try BellStore()
+        try await store.updatePreferences { $0.schoolDomains = [DemoInbox.schoolDomain] }
+        let refresher = MailRefresher(provider: provider, store: store, summaries: .plainOnly, clock: .fixed(monday, calendar: istanbul))
+        #expect(await refresher.refresh() == .finished(failedAccounts: []))
+        let snapshot = try store.snapshot()
+        let board = MailBoard(snapshot, now: monday, calendar: istanbul)
+        #expect(board.dueSoon.map(\.item.libraryID) == [8, 7])
+        #expect(board.important.map(\.item.libraryID) == [5, 4])
+        #expect(board.maybe.map(\.item.libraryID) == [11])
+        #expect(board.security.map(\.libraryID) == [13])
+        #expect(Set(snapshot.skipped.map(\.libraryID)) == [6, 12])
+    }
+
+    @Test func theBoardHidesExcludedAccountsAndOldOrFinishedWork() async throws {
+        let teacher = "Selin <selin@lakeside.example>"
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1, sender: teacher, subject: "Ödev", body: "Yarın teslim edin.")], "b": [mail(2, hoursAgo: 1)]])
+        _ = await setup.refresher.refresh()
+        try await setup.store.setAccount("b", included: false)
+        #expect(MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul).dueSoon.count == 1)
+        #expect(MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul).important.isEmpty)
+        #expect(MailBoard(try setup.store.snapshot(), now: monday.addingTimeInterval(9 * 86400), calendar: istanbul).isEmpty)
+        let deadline = try #require(try setup.store.snapshot().visible.compactMap(\.deadline).first?.id)
+        try await setup.store.setDone(deadline, at: monday)
+        let board = MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul)
+        #expect(board.dueSoon.isEmpty)
+        #expect(board.important.count == 1)
+    }
 }

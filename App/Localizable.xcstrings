@@ -1,0 +1,1266 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld due soon" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld yaklaşan teslim"
+          }
+        }
+      }
+    },
+    "%lld important" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld önemli"
+          }
+        }
+      }
+    },
+    "About homework, an exam or a deadline" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödev, sınav veya son teslim hakkında"
+          }
+        }
+      }
+    },
+    "Accounts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplar"
+          }
+        }
+      }
+    },
+    "Actions" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşlemler"
+          }
+        }
+      }
+    },
+    "Actions for mail from %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tarafından gelen mail için işlemler"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "Add a domain" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alan adı ekle"
+          }
+        }
+      }
+    },
+    "Add your account in Mail. In Mail, choose Mail, then Add Account, and sign in. If your school blocks this, please ask its IT staff." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabını Mail’de ekle. Mail’de önce Mail, sonra Hesap Ekle’yi seç ve giriş yap. Okulun bunu engelliyorsa lütfen bilgi işlem görevlilerine sor."
+          }
+        }
+      }
+    },
+    "Always show mail from %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gönderenden gelen mailleri hep göster: %@"
+          }
+        }
+      }
+    },
+    "Always show mail from everyone at %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu alan adındaki herkesten gelen mailleri hep göster: %@"
+          }
+        }
+      }
+    },
+    "Always show this kind: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu türü hep göster: %@"
+          }
+        }
+      }
+    },
+    "Always skip mail from %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gönderenden gelen mailleri hep atla: %@"
+          }
+        }
+      }
+    },
+    "Always skip mail from everyone at %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu alan adındaki herkesten gelen mailleri hep atla: %@"
+          }
+        }
+      }
+    },
+    "Always skip this kind: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu türü hep atla: %@"
+          }
+        }
+      }
+    },
+    "Apple Intelligence does not support this language yet. You can choose another one below." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence bu dili henüz desteklemiyor. Aşağıdan başka bir dil seçebilirsin."
+          }
+        }
+      }
+    },
+    "Apple Intelligence found it important" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence önemli buldu"
+          }
+        }
+      }
+    },
+    "Apple Intelligence found it unimportant" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence önemsiz buldu"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still downloading. Written summaries start by themselves when it is ready." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence hâlâ indiriliyor. Hazır olduğunda yazılı özetler kendiliğinden başlar."
+          }
+        }
+      }
+    },
+    "Apple Mail was not found" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Mail bulunamadı"
+          }
+        }
+      }
+    },
+    "Automatic receipt for submitted work" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teslim edilen ödev için otomatik onay"
+          }
+        }
+      }
+    },
+    "Automatic receipts for submitted work are always skipped. You can find them in the Skipped list." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teslim edilen ödevlerin otomatik onayları her zaman atlanır. Onları Atlananlar listesinde bulabilirsin."
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Changed. Before: “%@”" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişti. Önceki: “%@”"
+          }
+        }
+      }
+    },
+    "Changes apply to new mail. Without Apple Intelligence, the sentence stays in the language of the mail." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişiklikler yeni maillerde geçerli olur. Apple Intelligence olmadan cümle mailin kendi dilinde kalır."
+          }
+        }
+      }
+    },
+    "Check that your Mac has free space, then quit and open First Bell again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’inde boş alan olduğundan emin ol, sonra First Bell’i kapatıp yeniden aç."
+          }
+        }
+      }
+    },
+    "Choose This is a teacher on a mail to add its sender." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göndereni eklemek için bir mailde Bu bir öğretmen’i seç."
+          }
+        }
+      }
+    },
+    "Comments and announcements" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yorumlar ve duyurular"
+          }
+        }
+      }
+    },
+    "Connect Apple Mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Mail’i bağla"
+          }
+        }
+      }
+    },
+    "Connect Mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail’i bağla"
+          }
+        }
+      }
+    },
+    "Could not finish reading %@. First Bell will try again next time." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tam okunamadı. First Bell bir sonraki seferde yeniden dener."
+          }
+        }
+      }
+    },
+    "Due soon" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teslimi yaklaşanlar"
+          }
+        }
+      }
+    },
+    "Due soon or missing work" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan veya eksik teslimler"
+          }
+        }
+      }
+    },
+    "Due: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son teslim: %@"
+          }
+        }
+      }
+    },
+    "First Bell" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell"
+          }
+        }
+      }
+    },
+    "First Bell cannot open its data" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell verilerini açamıyor"
+          }
+        }
+      }
+    },
+    "First Bell needs the Mail app that comes with your Mac." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell, Mac ile birlikte gelen Mail uygulamasına ihtiyaç duyar."
+          }
+        }
+      }
+    },
+    "First Bell reads your recent mail in Apple Mail and shows what matters. It never sends, changes or deletes anything. Your Mac will ask for permission." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell, Apple Mail’deki son maillerini okur ve önemli olanları gösterir. Hiçbir şeyi göndermez, değiştirmez veya silmez. Mac’in senden izin isteyecek."
+          }
+        }
+      }
+    },
+    "First useful sentence of each mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her mailin ilk anlamlı cümlesi"
+          }
+        }
+      }
+    },
+    "Homework and exams" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödevler ve sınavlar"
+          }
+        }
+      }
+    },
+    "Important mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önemli mailler"
+          }
+        }
+      }
+    },
+    "Is %@ your school?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ senin okulun mu?"
+          }
+        }
+      }
+    },
+    "Language of summaries" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özetlerin dili"
+          }
+        }
+      }
+    },
+    "Looks like school staff" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okul çalışanı gibi görünüyor"
+          }
+        }
+      }
+    },
+    "Mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        }
+      }
+    },
+    "Mail from people" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişilerden gelen mailler"
+          }
+        }
+      }
+    },
+    "Mail has no account yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail’de henüz hesap yok"
+          }
+        }
+      }
+    },
+    "Mail is closed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail kapalı"
+          }
+        }
+      }
+    },
+    "Mail is not answering" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail yanıt vermiyor"
+          }
+        }
+      }
+    },
+    "Mail may be busy with new messages. Try again in a minute." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail yeni mesajlarla meşgul olabilir. Bir dakika sonra yeniden dene."
+          }
+        }
+      }
+    },
+    "Mail that First Bell leaves out appears here with the reason." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell’in göstermediği mailler nedenleriyle birlikte burada görünür."
+          }
+        }
+      }
+    },
+    "Mail written by people at these domains counts as important. First Bell cannot always tell teachers and students apart." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu alan adlarındaki kişilerin yazdığı mailler önemli sayılır. First Bell öğretmenleri ve öğrencileri her zaman ayırt edemez."
+          }
+        }
+      }
+    },
+    "Mark as done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamla"
+          }
+        }
+      }
+    },
+    "Maybe" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belki"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer"
+          }
+        }
+      }
+    },
+    "Moves this mail to the Skipped list. No rule is saved." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu maili Atlananlar listesine taşır. Kural kaydedilmez."
+          }
+        }
+      }
+    },
+    "New assignments" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni ödevler"
+          }
+        }
+      }
+    },
+    "Newsletter or promotion" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bülten veya kampanya"
+          }
+        }
+      }
+    },
+    "Newsletters and promotions" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bültenler ve kampanyalar"
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayır"
+          }
+        }
+      }
+    },
+    "No clear reason to show it" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göstermek için belirgin bir neden yok"
+          }
+        }
+      }
+    },
+    "No skipped mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlanan mail yok"
+          }
+        }
+      }
+    },
+    "Not a teacher" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğretmen değil"
+          }
+        }
+      }
+    },
+    "Not done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri al"
+          }
+        }
+      }
+    },
+    "Not important" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önemli değil"
+          }
+        }
+      }
+    },
+    "Not important…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önemli değil…"
+          }
+        }
+      }
+    },
+    "Nothing important today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün önemli bir şey yok"
+          }
+        }
+      }
+    },
+    "Now in use" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu an kullanılan"
+          }
+        }
+      }
+    },
+    "One of your rules" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurallarından biri"
+          }
+        }
+      }
+    },
+    "Only this mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu mail"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
+          }
+        }
+      }
+    },
+    "Open Automation in System Settings and switch on Mail under First Bell. Then try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları’nda Otomasyon bölümünü aç ve First Bell altında Mail’i etkinleştir. Sonra yeniden dene."
+          }
+        }
+      }
+    },
+    "Open Mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail’i aç"
+          }
+        }
+      }
+    },
+    "Open Mail in the background when it is closed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail kapalıysa arka planda aç"
+          }
+        }
+      }
+    },
+    "Open Mail to see new messages. In Settings you can let First Bell open it quietly in the background." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni mesajları görmek için Mail’i aç. Ayarlar’da First Bell’in onu arka planda sessizce açmasına izin verebilirsin."
+          }
+        }
+      }
+    },
+    "Open System Settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları’nı aç"
+          }
+        }
+      }
+    },
+    "Open in Mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail’de aç"
+          }
+        }
+      }
+    },
+    "Other mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer mailler"
+          }
+        }
+      }
+    },
+    "Permission is missing" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin eksik"
+          }
+        }
+      }
+    },
+    "Quit First Bell" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell’den çık"
+          }
+        }
+      }
+    },
+    "Reading mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mailler okunuyor"
+          }
+        }
+      }
+    },
+    "Reading your recent mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son maillerin okunuyor"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenile"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır: %@"
+          }
+        }
+      }
+    },
+    "Returned work and grades" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri verilen ödevler ve notlar"
+          }
+        }
+      }
+    },
+    "Rules" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurallar"
+          }
+        }
+      }
+    },
+    "Same as this Mac" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac ile aynı"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "School alert" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okul bildirimi"
+          }
+        }
+      }
+    },
+    "School alerts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okul bildirimleri"
+          }
+        }
+      }
+    },
+    "School domains" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okul alan adları"
+          }
+        }
+      }
+    },
+    "Security notice" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güvenlik bildirimi"
+          }
+        }
+      }
+    },
+    "Security notice from %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güvenlik bildirimi: %@"
+          }
+        }
+      }
+    },
+    "Security notices" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güvenlik bildirimleri"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar…"
+          }
+        }
+      }
+    },
+    "Skipped mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atlanan mailler"
+          }
+        }
+      }
+    },
+    "Submission receipts" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teslim onayları"
+          }
+        }
+      }
+    },
+    "Summaries" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özetler"
+          }
+        }
+      }
+    },
+    "Summaries are made on this Mac. Your mail is not sent anywhere." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özetler bu Mac’te hazırlanır. Maillerin hiçbir yere gönderilmez."
+          }
+        }
+      }
+    },
+    "Teachers" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğretmenler"
+          }
+        }
+      }
+    },
+    "This Mac does not support Apple Intelligence." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac Apple Intelligence desteklemiyor."
+          }
+        }
+      }
+    },
+    "This Mac supports Apple Intelligence, but it is switched off. You can turn it on in System Settings under Apple Intelligence & Siri." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac Apple Intelligence destekliyor ama kapalı. Sistem Ayarları’nda Apple Intelligence ve Siri bölümünden açabilirsin."
+          }
+        }
+      }
+    },
+    "This domain" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu alan adı"
+          }
+        }
+      }
+    },
+    "This is a teacher" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bir öğretmen"
+          }
+        }
+      }
+    },
+    "This is important" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu önemli"
+          }
+        }
+      }
+    },
+    "This kind of mail" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tür mailler"
+          }
+        }
+      }
+    },
+    "This school alert is switched off" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu okul bildirimi kapalı"
+          }
+        }
+      }
+    },
+    "This sender" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gönderen"
+          }
+        }
+      }
+    },
+    "This was important" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu önemliydi"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden dene"
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellendi: %@"
+          }
+        }
+      }
+    },
+    "Use Apple Intelligence when available" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsa Apple Intelligence kullan"
+          }
+        }
+      }
+    },
+    "Written by Apple Intelligence on this Mac" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac’te Apple Intelligence yazıyor"
+          }
+        }
+      }
+    },
+    "Written by someone at your school" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okulundan biri yazdı"
+          }
+        }
+      }
+    },
+    "Written directly to you" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrudan sana yazıldı"
+          }
+        }
+      }
+    },
+    "Written summaries are switched off." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılı özetler kapalı."
+          }
+        }
+      }
+    },
+    "Written summaries need macOS 26 and a Mac that supports Apple Intelligence." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazılı özetler için macOS 26 ve Apple Intelligence destekleyen bir Mac gerekir."
+          }
+        }
+      }
+    },
+    "Yes, add it" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evet, ekle"
+          }
+        }
+      }
+    },
+    "You are up to date. Enjoy your day." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şey yolunda. Günün güzel geçsin."
+          }
+        }
+      }
+    },
+    "You decided this" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buna sen karar verdin"
+          }
+        }
+      }
+    },
+    "You have no rules. Choose Not important on a mail to make one." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiç kuralın yok. Kural oluşturmak için bir mailde Önemli değil’i seç."
+          }
+        }
+      }
+    },
+    "You marked this sender as a teacher" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu göndereni öğretmen olarak işaretledin"
+          }
+        }
+      }
+    },
+    "Your accounts appear here after First Bell has read Mail once." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Bell Mail’i bir kez okuduktan sonra hesapların burada görünür."
+          }
+        }
+      }
+    },
+    "Your last change could not be saved." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son değişikliğin kaydedilemedi."
+          }
+        }
+      }
+    },
+    "Your rules" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuralların"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

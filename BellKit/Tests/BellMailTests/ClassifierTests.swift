@@ -155,6 +155,7 @@ struct DeadlineTests {
         ("En geç 4 Ocak Pazartesi günü saat 17.00'de teslim edin.", DueMoment(year: 2027, month: 1, day: 4, hour: 17, minute: 0), "4 Ocak Pazartesi günü saat 17.00"),
         ("Haftaya cuma gününe kadar gönderin.", DueMoment(year: 2027, month: 1, day: 1), "Haftaya cuma"),
         ("3 gün içinde teslim edin.", DueMoment(year: 2026, month: 12, day: 24), "3 gün içinde"),
+        ("Hand it in within 2 days.", DueMoment(year: 2026, month: 12, day: 23), "within 2 days"),
         ("Return the form within two weeks, by email.", DueMoment(year: 2027, month: 1, day: 4), "within two weeks")
     ])
     func readsDates(text: String, expected: DueMoment, original: String) {

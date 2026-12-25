@@ -1,0 +1,41 @@
+import BellCore
+import SwiftUI
+
+#Preview("Popover") {
+    PopoverView().environment(BellModel.demo(arguments: ["--plain"]))
+}
+
+#Preview("Permission") {
+    PopoverView().environment(BellModel.demo(arguments: ["--not-asked"]))
+}
+
+#Preview("No accounts") {
+    PopoverView().environment(BellModel.demo(arguments: ["--no-accounts"]))
+}
+
+#Preview("Nothing today") {
+    PopoverView().environment(BellModel.demo(arguments: ["--empty"]))
+}
+
+#Preview("One account fails") {
+    PopoverView().environment(BellModel.demo(arguments: ["--plain", "--one-fails"]))
+}
+
+#Preview("Skipped") {
+    SkippedView().environment(BellModel.demo(arguments: ["--plain"])).frame(width: 560, height: 260)
+}
+
+#Preview("Settings") {
+    SettingsView().environment(BellModel.demo(arguments: ["--plain", "--no-school"]))
+}
+
+#Preview("Not important") {
+    let item = MailItem(
+        messageID: "1@demo.example", accountID: "school", libraryID: 1, threadKey: "1", senderName: "Ana Silva", senderAddress: "ana@students.lakeside.example",
+        subject: "Saturday", receivedAt: .now, kind: .person, verdict: .important, reason: .schoolPerson, stage: .ready
+    )
+    RulePicker(item: item, isShown: .constant(true), choice: .rule(.domain))
+        .environment(BellModel.demo())
+        .frame(width: 348)
+        .padding()
+}

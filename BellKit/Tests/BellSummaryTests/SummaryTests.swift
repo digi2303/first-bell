@@ -30,6 +30,8 @@ struct PlainEngineTests {
         ("Hi everyone,\n\nThe lab is closed this week. Use room 12.", "The lab is closed this week."),
         ("Dear Maya, I read your draft. It is strong.", "I read your draft."),
         ("Merhaba arkadaşlar,\n\nUmarım iyisinizdir. Gezi formunu pazartesi getirin.", "Gezi formunu pazartesi getirin."),
+        ("Elif Demirtaş özel yorum ekledi:\nSon kıtayı yeniden yaz.", "Elif Demirtaş özel yorum ekledi: Son kıtayı yeniden yaz."),
+        ("Hi Deniz,\nHere is the plan:\n\nThanks", "Here is the plan"),
         ("Sayın Velimiz,\n\nToplantı B blokta yapılacaktır.\n\nSaygılarımla", "Toplantı B blokta yapılacaktır.")
     ])
     func findsTheFirstUsefulSentence(body: String, expected: String) async throws {

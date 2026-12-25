@@ -1,0 +1,415 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		122403B3A0E39C8515D99BA9 /* SkippedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */; };
+		1290B781E820BFCE32CA6C71 /* MailText.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD31DD00037EE264C7288E9E /* MailText.swift */; };
+		18E1940F1280DD04F3C0B3C6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C9883EF30398AA213D28DC22 /* Localizable.xcstrings */; };
+		53EA6B4ECD87193E41525763 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C100108B0F5B03E060B58EF6 /* InfoPlist.xcstrings */; };
+		5FDC00E1F7591069E8791643 /* BellCore in Frameworks */ = {isa = PBXBuildFile; productRef = 30CC8897EF28D52BDBB9396D /* BellCore */; };
+		78ED0E39121C0BAE7E9864E4 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */; };
+		7BDF317B62B8CF0EF5330284 /* Notices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D6C2D98CFD88DD618516C24 /* Notices.swift */; };
+		8BED699B331D95A6C7DCD79A /* BellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17F88767F582A63734AAB165 /* BellModel.swift */; };
+		A73EAEEE81FB281ED644D008 /* FirstBellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C64A751745709E49238A09 /* FirstBellApp.swift */; };
+		ACDD7DF3956C21A842E65915 /* MailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */; };
+		AE102A4715D5FDEB8CF40F05 /* BellMail in Frameworks */ = {isa = PBXBuildFile; productRef = 7AF404B992F310C46667FDE9 /* BellMail */; };
+		CCFB91FD608C8A0BB6941DCE /* Previews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6F2D4C2477537AD6421FAE /* Previews.swift */; };
+		F83D78462FCE0D42ABEFF6B6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3D50E845157215017900 /* SettingsView.swift */; };
+		FD4FBD7AAB327F6503665BD4 /* BellSummary in Frameworks */ = {isa = PBXBuildFile; productRef = 579399DDCC7419D70766C983 /* BellSummary */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		17C64A751745709E49238A09 /* FirstBellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstBellApp.swift; sourceTree = "<group>"; };
+		17F88767F582A63734AAB165 /* BellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellModel.swift; sourceTree = "<group>"; };
+		1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverView.swift; sourceTree = "<group>"; };
+		30B63D5FA93A7C06021597D4 /* FirstBell.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = FirstBell.xcconfig; sourceTree = "<group>"; };
+		37AAFF6D022A7E1787E06FB7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3F4E8B2DD28A2DBEAB7DC624 /* FirstBell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FirstBell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9D6C2D98CFD88DD618516C24 /* Notices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notices.swift; sourceTree = "<group>"; };
+		C100108B0F5B03E060B58EF6 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		C9883EF30398AA213D28DC22 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		CD31DD00037EE264C7288E9E /* MailText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailText.swift; sourceTree = "<group>"; };
+		CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailRow.swift; sourceTree = "<group>"; };
+		D76C3D50E845157215017900 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkippedView.swift; sourceTree = "<group>"; };
+		F0C6F6FFD6A7EC5810FE32EC /* BellKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BellKit; path = BellKit; sourceTree = SOURCE_ROOT; };
+		FD6F2D4C2477537AD6421FAE /* Previews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Previews.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9E8DCC0155B38AA881A495E7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5FDC00E1F7591069E8791643 /* BellCore in Frameworks */,
+				AE102A4715D5FDEB8CF40F05 /* BellMail in Frameworks */,
+				FD4FBD7AAB327F6503665BD4 /* BellSummary in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3BF6FC922D8072B49643EAC6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3F4E8B2DD28A2DBEAB7DC624 /* FirstBell.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		416199F8981A14E0A976C0CD = {
+			isa = PBXGroup;
+			children = (
+				FED4F6AF6B98B94FE79159F1 /* App */,
+				E0CE7E0481BDEDC846DF6885 /* Config */,
+				5E60DEACECB9E07AC48FF912 /* Packages */,
+				3BF6FC922D8072B49643EAC6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5E60DEACECB9E07AC48FF912 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				F0C6F6FFD6A7EC5810FE32EC /* BellKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		E0CE7E0481BDEDC846DF6885 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				30B63D5FA93A7C06021597D4 /* FirstBell.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		FED4F6AF6B98B94FE79159F1 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				17F88767F582A63734AAB165 /* BellModel.swift */,
+				17C64A751745709E49238A09 /* FirstBellApp.swift */,
+				37AAFF6D022A7E1787E06FB7 /* Info.plist */,
+				C100108B0F5B03E060B58EF6 /* InfoPlist.xcstrings */,
+				C9883EF30398AA213D28DC22 /* Localizable.xcstrings */,
+				CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */,
+				CD31DD00037EE264C7288E9E /* MailText.swift */,
+				9D6C2D98CFD88DD618516C24 /* Notices.swift */,
+				1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */,
+				FD6F2D4C2477537AD6421FAE /* Previews.swift */,
+				D76C3D50E845157215017900 /* SettingsView.swift */,
+				DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1EED0DAC6E672994DA4B023C /* FirstBell */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F24BEAEEEE95B5F730D1C7B3 /* Build configuration list for PBXNativeTarget "FirstBell" */;
+			buildPhases = (
+				14DA14DF2F06DC35E28207D7 /* Sources */,
+				BC61301DED7499301AAA2D42 /* Resources */,
+				9E8DCC0155B38AA881A495E7 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FirstBell;
+			packageProductDependencies = (
+				30CC8897EF28D52BDBB9396D /* BellCore */,
+				7AF404B992F310C46667FDE9 /* BellMail */,
+				579399DDCC7419D70766C983 /* BellSummary */,
+			);
+			productName = FirstBell;
+			productReference = 3F4E8B2DD28A2DBEAB7DC624 /* FirstBell.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EF8589B4243ED49479AA64DC /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					1EED0DAC6E672994DA4B023C = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 1F5903F4824F46F0B1B2A07E /* Build configuration list for PBXProject "FirstBell" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				tr,
+			);
+			mainGroup = 416199F8981A14E0A976C0CD;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FB6FD71A7A485DC11D990D38 /* XCLocalSwiftPackageReference "BellKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3BF6FC922D8072B49643EAC6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1EED0DAC6E672994DA4B023C /* FirstBell */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BC61301DED7499301AAA2D42 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				53EA6B4ECD87193E41525763 /* InfoPlist.xcstrings in Resources */,
+				18E1940F1280DD04F3C0B3C6 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		14DA14DF2F06DC35E28207D7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8BED699B331D95A6C7DCD79A /* BellModel.swift in Sources */,
+				A73EAEEE81FB281ED644D008 /* FirstBellApp.swift in Sources */,
+				ACDD7DF3956C21A842E65915 /* MailRow.swift in Sources */,
+				1290B781E820BFCE32CA6C71 /* MailText.swift in Sources */,
+				7BDF317B62B8CF0EF5330284 /* Notices.swift in Sources */,
+				78ED0E39121C0BAE7E9864E4 /* PopoverView.swift in Sources */,
+				CCFB91FD608C8A0BB6941DCE /* Previews.swift in Sources */,
+				F83D78462FCE0D42ABEFF6B6 /* SettingsView.swift in Sources */,
+				122403B3A0E39C8515D99BA9 /* SkippedView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1002C95B9B5DD995A83F2E7D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-weak_framework FoundationModels";
+				PRODUCT_MODULE_NAME = FirstBell;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		33F7283A0C6D240B41BDB5B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 30B63D5FA93A7C06021597D4 /* FirstBell.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = "arm64 x86_64";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		AC4D101018A6BD21766E76C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 30B63D5FA93A7C06021597D4 /* FirstBell.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = "arm64 x86_64";
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E699B4D85BCE9877A7DB7588 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = "-weak_framework FoundationModels";
+				PRODUCT_MODULE_NAME = FirstBell;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1F5903F4824F46F0B1B2A07E /* Build configuration list for PBXProject "FirstBell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC4D101018A6BD21766E76C1 /* Debug */,
+				33F7283A0C6D240B41BDB5B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F24BEAEEEE95B5F730D1C7B3 /* Build configuration list for PBXNativeTarget "FirstBell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1002C95B9B5DD995A83F2E7D /* Debug */,
+				E699B4D85BCE9877A7DB7588 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		FB6FD71A7A485DC11D990D38 /* XCLocalSwiftPackageReference "BellKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = BellKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		30CC8897EF28D52BDBB9396D /* BellCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BellCore;
+		};
+		579399DDCC7419D70766C983 /* BellSummary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BellSummary;
+		};
+		7AF404B992F310C46667FDE9 /* BellMail */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BellMail;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = EF8589B4243ED49479AA64DC /* Project object */;
+}

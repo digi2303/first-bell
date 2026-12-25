@@ -151,11 +151,50 @@ public final class BellStore: Sendable {
 
     public func updatePreferences(_ change: @escaping @Sendable (inout MailPreferences) -> Void) async throws {
         try await writer.write { db in
-            var preferences = try Self.fetchPreferences(db)
+            let before = try Self.fetchPreferences(db)
+            var preferences = before
             change(&preferences)
+            guard preferences != before else { return }
             let text = String(decoding: try JSONEncoder().encode(preferences), as: UTF8.self)
             try db.execute(sql: "INSERT OR REPLACE INTO preference (name, value) VALUES ('mail', ?)", arguments: [text])
+            for var item in try MailItem.fetchAll(db) where Self.adjust(&item, from: before, to: preferences) {
+                try item.update(db)
+            }
         }
+    }
+
+    private static func adjust(_ item: inout MailItem, from before: MailPreferences, to after: MailPreferences) -> Bool {
+        guard ![.ownChoice, .ownRuleAlways, .ownRuleNever].contains(item.reason) else { return false }
+        if item.reason == .schoolAlert, !after.allows(item.kind) {
+            apply(.skipped, reason: .alertSwitchedOff, to: &item)
+            return true
+        }
+        if item.reason == .alertSwitchedOff, after.allows(item.kind) {
+            apply(.important, reason: .schoolAlert, to: &item)
+            return true
+        }
+        let isTeacher = after.teacherAddresses.contains(item.senderAddress)
+        if isTeacher != before.teacherAddresses.contains(item.senderAddress) {
+            if isTeacher, item.kind != .submissionReceipt, item.verdict != .security {
+                apply(.important, reason: .markedTeacher, to: &item)
+                return true
+            }
+            if !isTeacher, item.reason == .markedTeacher {
+                readAgain(&item)
+                return true
+            }
+        }
+        func isSchool(_ preferences: MailPreferences) -> Bool {
+            preferences.schoolDomains.contains { MailAddress.domain(of: item.senderAddress, isWithin: $0) }
+        }
+        guard isSchool(before) != isSchool(after), item.verdict != .security else { return false }
+        readAgain(&item)
+        return true
+    }
+
+    private static func readAgain(_ item: inout MailItem) {
+        item.stage = .pending
+        item.attempts = 0
     }
 
     public func mergeAccounts(_ found: [MailAccount]) async throws -> [MailAccount] {
@@ -289,7 +328,16 @@ public final class BellStore: Sendable {
     }
 
     public func deleteRule(_ id: Int64) async throws {
-        try await writer.write { db in _ = try MailRule.deleteOne(db, key: id) }
+        try await writer.write { db in
+            guard let rule = try MailRule.fetchOne(db, key: id) else { return }
+            try rule.delete(db)
+            for var item in try MailItem.fetchAll(db) where rule.matches(address: item.senderAddress, kind: item.kind) {
+                guard item.reason == .ownRuleAlways || item.reason == .ownRuleNever else { continue }
+                item.reason = .unclear
+                Self.readAgain(&item)
+                try item.update(db)
+            }
+        }
     }
 
     public func rules() async throws -> [MailRule] {

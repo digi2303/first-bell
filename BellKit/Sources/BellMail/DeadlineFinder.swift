@@ -74,7 +74,7 @@ public struct DeadlineFinder: Sendable {
     private static let sentenceEnd = pattern("[!?\\n]|\\.(?= |$|\\n)")
 
     private static let firmBefore = pattern("(\\bby|\\buntil|\\btill|\\bdue(?: date)?(?: is)?(?: on| by)?:?|\\bdeadline(?: is| for)?[^.]{0,25}|\\bno later than|\\bbefore|\\b(?:moved|extended|postponed|changed) to|\\bson (?:teslim|gun|tarih|basvuru)[^.]{0,20}|\\ben gec|\\bteslim(?: tarihi)?[^.]{0,12}):? ?(?:the |this |saat )?(?:\\d{1,2}(?:[:.]\\d{2})? ?(?:am|pm)? ?(?:on |tomorrow )?)?$")
-    private static let submitBefore = pattern("\\b(submit|hand in|turn in|send|return|upload|finish|complete|bring|due)\\b[^.]{0,60}\\b(on|by|to)? ?$")
+    private static let submitBefore = pattern("\\b(submit|(?:hand|turn)(?: (?:it|them|this|(?:your|the) \\w+))? in|send|return|upload|finish|complete|bring|due)\\b[^.]{0,60}\\b(on|by|to)? ?$")
     private static let firmAfter = pattern("^[^.!?\\n]{0,30}?\\b(kadar|once|teslim|son gun|son tarih|yukle\\w*|gonder\\w*|getir\\w*|is the deadline|at the latest)\\b")
     private static let movedFrom = pattern("\\bfrom ?(?:the )?$")
     private static let insteadBefore = pattern("(\\binstead of|\\brather than|\\boriginally(?: due)?(?: on)?) ?(?:the )?$")

@@ -1,0 +1,65 @@
+name: FirstBell
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/FirstBell.xcconfig
+  Release: Config/FirstBell.xcconfig
+packages:
+  BellKit:
+    path: BellKit
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    ARCHS: "arm64 x86_64"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: NO
+  configs:
+    Debug:
+      ONLY_ACTIVE_ARCH: YES
+    Release:
+      ONLY_ACTIVE_ARCH: NO
+targets:
+  FirstBell:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: BellKit
+        product: BellCore
+      - package: BellKit
+        product: BellMail
+      - package: BellKit
+        product: BellSummary
+    settings:
+      base:
+        OTHER_LDFLAGS: "-weak_framework FoundationModels"
+        PRODUCT_MODULE_NAME: FirstBell
+    info:
+      path: App/Info.plist
+      properties:
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleDisplayName: First Bell
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleLocalizations: [en, tr]
+        NSAppleEventsUsageDescription: First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail.
+schemes:
+  FirstBell:
+    build:
+      targets:
+        FirstBell: all
+    run:
+      config: Debug
+  FirstBell Release:
+    build:
+      targets:
+        FirstBell: all
+    run:
+      config: Release

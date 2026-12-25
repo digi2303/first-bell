@@ -18,6 +18,7 @@ public struct PlainEngine: SummaryEngine {
     }
 
     static func firstUsefulSentence(in body: String) -> String? {
+        var introduction = ""
         for block in blocks(of: body) {
             var block = block
             if greetingLine.isFound(in: FoldedText.fold(block)) { continue }
@@ -28,10 +29,15 @@ public struct PlainEngine: SummaryEngine {
                 let folded = FoldedText.fold(sentence)
                 if greetingLine.isFound(in: folded) || pleasantry.isFound(in: folded) || closing.isFound(in: folded) { continue }
                 guard sentence.count >= 8, letters.isFound(in: folded) else { continue }
-                return sentence.prefix(1).localizedUppercase + sentence.dropFirst()
+                let useful = introduction + (introduction.isEmpty ? sentence.prefix(1).localizedUppercase + sentence.dropFirst() : sentence)
+                if introduction.isEmpty, useful.hasSuffix(":") {
+                    introduction = useful + " "
+                    continue
+                }
+                return useful
             }
         }
-        return nil
+        return introduction.isEmpty ? nil : introduction.trimmingCharacters(in: CharacterSet(charactersIn: " :"))
     }
 
     private static func blocks(of body: String) -> [String] {

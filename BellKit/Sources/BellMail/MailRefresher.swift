@@ -18,7 +18,10 @@ public actor MailRefresher {
         public var firstRunCount = 50
         public var laterCount = 200
         public var accountTime: Duration = .seconds(25)
+        public var headerTime: Duration = .seconds(10)
+        public var processingTime: Duration = .seconds(240)
         public var launchTime: Duration = .seconds(20)
+        public var emptyTime: Duration = .seconds(6)
         public var retryPause: Duration = .milliseconds(700)
 
         public init() {}
@@ -104,6 +107,7 @@ public actor MailRefresher {
             if let found = try? await provider.inboxes() {
                 if !found.isEmpty { return found }
                 latest = found
+                if ContinuousClock.now - start >= limits.emptyTime { return found }
             }
             try? await Task.sleep(for: limits.retryPause)
         } while ContinuousClock.now - start < limits.launchTime
@@ -129,8 +133,10 @@ public actor MailRefresher {
             )
             let classifier = await classifier(ownAddresses: ownAddresses)
             var items: [MailItem] = []
+            let start = ContinuousClock.now
             for envelope in walk.envelopes {
-                let headers = (try? await provider.headers(account: account.id, libraryID: envelope.libraryID)).map(MailHeaders.init)
+                let hasTime = ContinuousClock.now - start < limits.headerTime
+                let headers = !hasTime ? nil : (try? await provider.headers(account: account.id, libraryID: envelope.libraryID)).map(MailHeaders.init)
                 items.append(makeItem(envelope, account: account.id, headers: headers, classifier: classifier))
             }
             try await store.saveNew(items, account: account.id)
@@ -165,7 +171,8 @@ public actor MailRefresher {
         await withTaskGroup(of: Void.self) { group in
             for (account, items) in Dictionary(grouping: pending, by: \.accountID) where included.contains(account) {
                 group.addTask {
-                    for item in items { await self.process(item, classifier: classifier, preferences: snapshot.preferences) }
+                    let start = ContinuousClock.now
+                    for item in items where ContinuousClock.now - start < self.limits.processingTime { await self.process(item, classifier: classifier, preferences: snapshot.preferences) }
                 }
             }
         }
