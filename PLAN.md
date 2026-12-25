@@ -36,20 +36,16 @@ Needs from digi: redacted samples of real Google Classroom and school mail.
 - Reminders and Calendar actions
 - Main window and history
 
-The Health page of the main window and the weekly recap come with Phase 3, because they need health data.
+### Phase 3: moved to version 2
 
-### Phase 3: health and iPhone
-
-- `BellHealth`: parser, hourly source choice, sleep, daily totals, averages
-- The Shortcut, `health.txt`, `brief.txt`, weekly recap
-- `shortcut/DEVICE_TEST.md`
-
-Needs from digi: a borrowed iPhone for 15 minutes.
+On 25 December 2026 digi moved health out of version 1. The iPhone Shortcut and its two files go with it, because they exist to bring health data to the Mac. See `ROADMAP.md`. Phase 4 comes next.
 
 ### Phase 4: setup and polish
 
-- Setup window, Help window, "Check my setup", Settings
-- Turkish, accessibility, app icon
+- Weekly recap with deadlines and mail, without health
+- Setup window, Help window, "Check my setup", Settings, all without health or iPhone steps
+- Turkish, accessibility
+- App icon (done early, on 25 December 2026)
 - Widget, only if Phase 0 approves it
 
 ### Phase 5: release
@@ -68,5 +64,4 @@ Needs from digi: a borrowed iPhone for 15 minutes.
 | Widget without a Team ID | Moves to version 2 if it asks again after a restart or update | Restart test at the end of Phase 0 |
 | Sparkle and Open Anyway with a self-signed app | Updates could lose permissions or ask again | Phase 5 |
 | Only one macOS version and one Apple silicon Mac at hand | macOS 14 and Intel behavior can be built and partly run, but not proven | Rosetta, a macOS 14 virtual machine or a borrowed Mac before release |
-| No iPhone at hand | The Shortcut stays unproven until the borrowed iPhone test | End of Phase 3 |
 | Classroom mail wording is not documented | Receipt rules need real samples | Start of Phase 1 |
