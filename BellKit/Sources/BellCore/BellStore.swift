@@ -38,7 +38,7 @@ public final class BellStore: Sendable {
         try Self.migrator.migrate(writer)
     }
 
-    private static var migrator: DatabaseMigrator {
+    static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("mail") { db in
             try db.create(table: "account") { table in
@@ -99,6 +99,15 @@ public final class BellStore: Sendable {
                 table.primaryKey("name", .text)
                 table.column("value", .text).notNull()
             }
+        }
+        migrator.registerMigration("eventDates") { db in
+            try db.alter(table: "mailItem") { table in
+                table.add(column: "eventText", .text)
+                table.add(column: "eventYear", .integer)
+                table.add(column: "eventMonth", .integer)
+                table.add(column: "eventDay", .integer)
+            }
+            try db.execute(sql: "UPDATE mailItem SET stage = 'pending', attempts = 0 WHERE verdict IN ('important', 'maybe')")
         }
         return migrator
     }
@@ -296,6 +305,11 @@ public final class BellStore: Sendable {
                     fresh.previousText = earlier.originalText
                 }
                 try earlier.delete(db)
+            }
+            if let own = try Deadline.filter(Column("mailItemID") == id).fetchOne(db),
+               own.moment == fresh.moment, fresh.moment != nil || own.originalText == fresh.originalText {
+                fresh.doneAt = fresh.doneAt ?? own.doneAt
+                fresh.previousText = fresh.previousText ?? own.previousText
             }
             try Deadline.filter(Column("mailItemID") == id).deleteAll(db)
             try fresh.insert(db)

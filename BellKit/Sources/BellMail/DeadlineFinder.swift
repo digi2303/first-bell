@@ -5,6 +5,7 @@ public struct DateMention: Equatable, Sendable {
     public enum Strength: Int, Comparable, Sendable {
         case replaced
         case wish
+        case aside
         case neutral
         case event
         case firm
@@ -15,6 +16,10 @@ public struct DateMention: Equatable, Sendable {
     public var text: String
     public var moment: DueMoment?
     public var strength: Strength
+    public var eventText: String
+    public var isRelative: Bool
+
+    var hasTime: Bool { moment?.hasTime == true || eventText.contains("\u{2026}") }
 }
 
 public struct DeadlineFinder: Sendable {
@@ -82,7 +87,11 @@ public struct DeadlineFinder: Sendable {
     private static let insteadAfter = pattern("^[^.!?\\n]{0,12}\\byerine\\b")
     private static let wish = pattern("\\b(if possible|if you can|ideally|mumkunse|olursa|yapabilirsen\\w*)\\b")
     private static let unrelatedAfter = pattern("^[^.!?\\n]{0,40}\\b(ogle arasinda|gelebilir|musait|odamda|office hours|at lunch|i am free|available)\\b")
-    private static let unrelatedBefore = pattern("\\b(i am free|available|office hours|see me|musait\\w*|away|izinli\\w*|closed|kapali)\\b[^.!?\\n]{0,40}$")
+    private static let unrelatedBefore = pattern("\\b(i am free|available|office hours|see me|musait\\w*|away|izinli\\w*|closed (?:until|till)|closed since)\\b[^.!?\\n]{0,40}$")
+    private static let closedOnDay = pattern("\\b(closed|kapali)\\b[^.!?\\n]{0,40}$")
+    private static let closedUntilDay = pattern("^[^.!?\\n]{0,12}\\bkadar (?:kapali|acik|yokum|izinli)")
+    private static let rangeEnd = pattern("^(?: ?[\u{2013}-] ?| to | until | till | and | ile |'?[a-z]{2,3} )(?:saat )?(?:\\d{1,2}[:.]\\d{2}(?: ?(?:am|pm)\\b)?|\\d{1,2} ?(?:am|pm)\\b)(?:'?(?:e|a|ye|ya) kadar| arasi(?:nda)?)?")
+    private static let partOfToday = pattern("tonight|this evening|bu aksam|bu gece")
     private static let alreadyPast = pattern("^(last|past|gecen)")
 
     public func mentions(in text: String, sentAt: Date) -> [DateMention] {
@@ -126,7 +135,9 @@ public struct DeadlineFinder: Sendable {
                 strength = .firm
             } else if Self.wish.isFound(in: String(before.suffix(30))) || Self.wish.isFound(in: String(untilNext.prefix(30))) {
                 strength = .wish
-            } else if Self.unrelatedAfter.isFound(in: untilNext) || Self.unrelatedBefore.isFound(in: before) {
+            } else if Self.unrelatedAfter.isFound(in: untilNext) || Self.unrelatedBefore.isFound(in: before) || Self.closedUntilDay.isFound(in: untilNext) {
+                strength = .aside
+            } else if Self.closedOnDay.isFound(in: before) {
                 strength = .neutral
             } else if Self.firmBefore.isFound(in: before) || Self.submitBefore.isFound(in: before) || Self.firmAfter.isFound(in: untilNext) {
                 strength = .firm
@@ -134,7 +145,10 @@ public struct DeadlineFinder: Sendable {
                 strength = aboutExam ? .event : .neutral
             }
             previousWasReplaced = strength == .replaced
-            mentions.append(DateMention(text: tidy(source.original(range)), moment: moment, strength: strength))
+            mentions.append(DateMention(
+                text: tidy(source.original(range)), moment: moment, strength: strength,
+                eventText: eventText(range, moment: moment, source: source, folded: folded, times: times, end: nextStart), isRelative: !date.isExplicit
+            ))
         }
         return mentions.filter { mention in
             guard let moment = mention.moment else { return true }
@@ -152,6 +166,29 @@ public struct DeadlineFinder: Sendable {
     public func bestWithoutModel(_ mentions: [DateMention]) -> DateMention? {
         let candidates = options(from: mentions).filter { $0.strength >= .event }
         return candidates.filter { $0.moment != nil }.min { latest($0) < latest($1) } ?? candidates.first
+    }
+
+    public func event(in mentions: [DateMention], besides deadline: DateMention?, sentAt: Date) -> DateMention? {
+        let sent = DueMoment(day: sentAt, calendar: calendar)
+        let candidates = mentions.filter { mention in
+            guard mention.strength == .neutral || mention.strength == .event, mention != deadline else { return false }
+            guard let moment = mention.moment else { return deadline == nil }
+            if deadline != nil && !mention.hasTime { return false }
+            return mention.hasTime || moment.startOfDay(in: calendar) != sent.startOfDay(in: calendar) || Self.partOfToday.isFound(in: FoldedText.fold(mention.text))
+        }
+        return candidates.first(where: \.hasTime) ?? candidates.first
+    }
+
+    private func eventText(_ range: NSRange, moment: DueMoment?, source: FoldedText, folded: NSString, times: [Time], end: Int) -> String {
+        let after = folded.substring(with: NSRange(location: NSMaxRange(range), length: max(0, end - NSMaxRange(range))))
+        if moment?.hasTime == true {
+            guard let rest = Self.rangeEnd.matches(in: after).first else { return tidy(source.original(range)) }
+            return tidy(source.original(NSRange(location: range.location, length: range.length + rest.range.length)))
+        }
+        guard let time = times.first(where: { $0.range.location >= NSMaxRange(range) && $0.range.location < end && $0.range.location - NSMaxRange(range) <= 60 }) else {
+            return tidy(source.original(range))
+        }
+        return tidy(source.original(range)) + " \u{2026} " + tidy(source.original(time.range))
     }
 
     private func latest(_ mention: DateMention) -> Date {

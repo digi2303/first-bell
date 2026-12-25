@@ -90,6 +90,10 @@ public struct MailItem: Codable, Identifiable, Hashable, Sendable, FetchableReco
     public var attempts: Int
     public var sentence: String?
     public var sentenceSource: SentenceSource?
+    public var eventText: String?
+    public var eventYear: Int?
+    public var eventMonth: Int?
+    public var eventDay: Int?
 
     public init(
         id: Int64? = nil, messageID: String, accountID: String, libraryID: Int, threadKey: String,
@@ -114,6 +118,18 @@ public struct MailItem: Codable, Identifiable, Hashable, Sendable, FetchableReco
         self.attempts = attempts
         self.sentence = sentence
         self.sentenceSource = sentenceSource
+    }
+
+    public var eventDate: DueMoment? {
+        guard let eventYear, let eventMonth, let eventDay else { return nil }
+        return DueMoment(year: eventYear, month: eventMonth, day: eventDay)
+    }
+
+    public mutating func setEvent(_ text: String?, relativeTo moment: DueMoment?) {
+        eventText = text
+        eventYear = moment?.year
+        eventMonth = moment?.month
+        eventDay = moment?.day
     }
 
     public mutating func didInsert(_ inserted: InsertionSuccess) {

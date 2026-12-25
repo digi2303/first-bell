@@ -25,6 +25,7 @@ Small experiments in `spikes/`, results in `spikes/RESULTS.md`.
 - Deadline finder in both languages
 - Foundation Models engine and plain engine
 - Skipped list, basic popover
+- Event dates, such as a trip or a party, shown in the words of the mail and kept apart from deadlines (added by digi on 25 December 2026)
 
 Needs from digi: redacted samples of real Google Classroom and school mail.
 

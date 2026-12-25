@@ -81,6 +81,13 @@ extension SummaryMode {
 }
 
 enum DueText {
+    static func event(_ item: MailItem, calendar: Calendar = .autoupdatingCurrent) -> String? {
+        guard let text = item.eventText else { return nil }
+        let quoted = "\u{201C}\(text)\u{201D}"
+        guard let day = item.eventDate?.startOfDay(in: calendar) else { return quoted }
+        return "\(quoted) (\(day.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).day().month(.wide))))"
+    }
+
     static func text(for deadline: Deadline, calendar: Calendar = .autoupdatingCurrent) -> String {
         guard let moment = deadline.moment else { return "\u{201C}\(deadline.originalText)\u{201D}" }
         let date = moment.hasTime ? moment.latest(in: calendar) : moment.startOfDay(in: calendar)

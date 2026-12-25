@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import BellCore
 
@@ -33,5 +34,26 @@ struct CoreTests {
         let merged = try await store.mergeAccounts([MailAccount(id: "1", name: "New", addresses: ["a@x.example"])])
         #expect(merged.first?.name == "New")
         #expect(merged.first?.isIncluded == false)
+    }
+
+    @Test func upgradesADatabaseWithMail() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = try DatabaseQueue(path: folder.appendingPathComponent("FirstBell.sqlite").path)
+        try BellStore.migrator.migrate(old, upTo: "mail")
+        try await old.write { db in
+            for (id, verdict) in [(1, "important"), (2, "skipped")] {
+                try db.execute(sql: """
+                    INSERT INTO mailItem (id, messageID, accountID, libraryID, threadKey, senderName, senderAddress, senderDomain, subject, receivedAt, kind, verdict, reason, stage, attempts)
+                    VALUES (?, ?, 'a', 1, 't', 'Ana', 'ana@x.example', 'x.example', 'Hello', '2026-12-21 09:00:00.000', 'person', ?, 'directPerson', 'ready', 0)
+                    """, arguments: [id, "\(id)@x", verdict])
+            }
+        }
+        try old.close()
+        let snapshot = try BellStore(folder: folder).snapshot()
+        #expect(snapshot.visible.map(\.item.stage) == [.pending])
+        #expect(snapshot.skipped.map(\.stage) == [.ready])
+        #expect(snapshot.visible.first?.item.eventText == nil)
     }
 }

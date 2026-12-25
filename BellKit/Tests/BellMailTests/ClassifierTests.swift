@@ -205,6 +205,38 @@ struct DeadlineTests {
         #expect(best("Version 2.10.1 costs 12.50 and room 10/12 may be open.") == nil)
     }
 
+    func event(_ text: String) -> DateMention? {
+        let mentions = finder.mentions(in: text, sentAt: monday)
+        return finder.event(in: mentions, besides: finder.bestWithoutModel(mentions), sentAt: monday)
+    }
+
+    @Test(arguments: [
+        ("Cumartesi akşamı doğum günümü kutluyoruz, saat 19.00'da bizde ol.", "Cumartesi \u{2026} saat 19.00", 26),
+        ("Yarın 10:00 ile 14:00 arasında bakım nedeniyle sular kesilecektir.", "Yarın 10:00 ile 14:00 arasında", 22),
+        ("The bus leaves at 8:15 on Tuesday. Please return the form by Friday.", "8:15 on Tuesday", 22),
+        ("We meet on Thursday from 3 pm to 5 pm in the gym.", "Thursday from 3 pm to 5 pm", 24),
+        ("The school is closed on Wednesday.", "Wednesday", 23),
+        ("Bu akşam maç var.", "Bu akşam", 21)
+    ])
+    func findsEvents(text: String, expected: String, day: Int) {
+        let found = event(text)
+        #expect(found?.eventText == expected)
+        #expect(found?.moment?.day == day)
+        #expect(found?.isRelative == true)
+    }
+
+    @Test(arguments: [
+        "The shop is closed until Wednesday.", "Dükkan çarşambaya kadar kapalı.", "I am free for a call on Thursday.",
+        "Thanks for your help today.", "Please hand it in by Friday.", "Mümkünse yarın bak."
+    ])
+    func leavesOutDatesThatAreNotEvents(text: String) {
+        #expect(event(text) == nil)
+    }
+
+    @Test func fullDatesNeedNoSecondDate() {
+        #expect(event("The concert is on 14 January at 18:00.")?.isRelative == false)
+    }
+
     @Test func countsFromTheDayTheMailWasSent() {
         #expect(best("Yarın teslim edin.", sentAt: moment(2026, 12, 31, 23, 30))?.moment == DueMoment(year: 2027, month: 1, day: 1))
     }

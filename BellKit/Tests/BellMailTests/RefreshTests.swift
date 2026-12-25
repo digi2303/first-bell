@@ -203,6 +203,26 @@ struct RefreshTests {
         #expect(try setup.store.snapshot().visible.first?.deadline?.moment == DueMoment(year: 2026, month: 12, day: 24))
     }
 
+    @Test func keepsEventsApartFromDeadlines() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1, sender: "Nora <nora@lakeside.example>", subject: "Trip", body: "The bus leaves at 8:15 on Tuesday. Return the form by Friday."), mail(2, hoursAgo: 2, subject: "Party", body: "Come over on Saturday.")]])
+        _ = await setup.refresher.refresh()
+        let shown = try setup.store.snapshot().visible
+        #expect(shown.map(\.deadline?.originalText) == ["Friday", nil])
+        #expect(shown.map(\.item.eventText) == ["8:15 on Tuesday", "Saturday"])
+        #expect(shown.last?.item.eventDate == DueMoment(year: 2026, month: 12, day: 26))
+        #expect(MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul).important.map(\.item.libraryID) == [1, 2])
+    }
+
+    @Test func readingAMailAgainKeepsItDone() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1, sender: "Tom <tom@hillside.example>", subject: "Essay", body: "The essay is due Friday.")]])
+        _ = await setup.refresher.refresh()
+        let deadline = try #require(try setup.store.snapshot().visible.first?.deadline?.id)
+        try await setup.store.setDone(deadline, at: monday)
+        try await setup.store.updatePreferences { $0.schoolDomains.append("hillside.example") }
+        await setup.refresher.processPending()
+        #expect(try setup.store.snapshot().visible.first?.deadline?.doneAt == monday)
+    }
+
     @Test func overlappingRefreshesRunOnce() async throws {
         let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]]) { $0.slowAccounts = ["a": .milliseconds(20)] }
         async let first = setup.refresher.refresh()

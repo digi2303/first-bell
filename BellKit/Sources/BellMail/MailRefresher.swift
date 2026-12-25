@@ -222,6 +222,8 @@ public actor MailRefresher {
             item.sentenceSource = summary.isFromModel ? .model : .plain
             let isManipulative = item.verdict == .maybe && InstructionGuard.isFound(in: text)
             let deadline = isManipulative ? nil : chosenDeadline(summary.deadline, options: options, fallback: finder.bestWithoutModel(mentions))
+            let event = isManipulative ? nil : finder.event(in: mentions, besides: deadline, sentAt: item.receivedAt)
+            item.setEvent(event?.eventText, relativeTo: event?.isRelative == true ? event?.moment : nil)
             try await store.finish(item, deadline: deadline.map { ($0.moment, $0.text) })
         } catch {
             try? await store.countFailedAttempt(item)

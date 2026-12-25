@@ -27,6 +27,7 @@ struct MailRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .help(mail.item.subject)
             if let deadline = mail.deadline { DeadlineLine(deadline: deadline) }
+            if let event = DueText.event(mail.item) { EventLine(text: event) }
             if isChoosingRule { RulePicker(item: mail.item, isShown: $isChoosingRule) }
         }
         .accessibilityElement(children: .contain)
@@ -112,6 +113,22 @@ private struct DeadlineLine: View {
             .buttonStyle(.link)
             .font(.callout)
         }
+    }
+}
+
+private struct EventLine: View {
+    let text: String
+
+    var body: some View {
+        Label {
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text("Date: \(text)"))
+        } icon: {
+            Image(systemName: "clock")
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
     }
 }
 

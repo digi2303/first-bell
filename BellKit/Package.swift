@@ -16,7 +16,7 @@ let package = Package(
         .target(name: "BellCore", dependencies: [.product(name: "GRDB", package: "GRDB.swift")]),
         .target(name: "BellSummary", dependencies: ["BellCore"]),
         .target(name: "BellMail", dependencies: ["BellCore", "BellSummary"], resources: [.process("Resources")]),
-        .testTarget(name: "BellCoreTests", dependencies: ["BellCore"]),
+        .testTarget(name: "BellCoreTests", dependencies: ["BellCore", .product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(name: "BellSummaryTests", dependencies: ["BellSummary"]),
         .testTarget(name: "BellMailTests", dependencies: ["BellMail"], resources: [.process("Fixtures")])
     ]

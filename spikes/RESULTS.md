@@ -147,4 +147,4 @@ Run with the real mail module inside the probe app. Only counts and times were r
 - 12 invented mails, 7 English and 5 Turkish, each summarized in English and in Turkish, took 11 to 14 s per run.
 - The first run found an injection that raised its own importance, a reversed fact, and a missing exam date. All three were fixed and did not come back in the second run.
 - Still wrong in the second run: one English sentence swapped who borrows from whom, and one Turkish sentence said "iki. ünite". Code cannot catch a swapped person.
-- Times of events that are not deadlines, such as a party or a water cut, are not shown.
+- Times of events that are not deadlines, such as a party or a water cut, were not shown. They were added afterwards.
