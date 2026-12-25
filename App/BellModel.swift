@@ -122,7 +122,14 @@ final class BellModel {
         if arguments.contains("--setup") { model.showsSetupInDemo = true }
         if arguments.contains("--settings") { model.showsSettingsInDemo = true }
         if arguments.contains("--help-window") { model.openHelp() }
-        model.start(schoolDomain: arguments.contains("--no-school") ? nil : DemoInbox.schoolDomain)
+        model.start { preferences in
+            if arguments.contains("--teacher") { preferences.role = .teacher }
+            if !arguments.contains("--no-school") { preferences.schoolDomains = [DemoInbox.schoolDomain] }
+            if arguments.contains("--domain-types") {
+                preferences.schoolDomains = [DemoInbox.schoolDomain, DemoInbox.studentDomain]
+                preferences.domainAudiences = [DemoInbox.schoolDomain: .teachers, DemoInbox.studentDomain: .students]
+            }
+        }
         return model
     }
 
@@ -130,7 +137,7 @@ final class BellModel {
 
     nonisolated static var macLanguage: String { Locale.preferredLanguages.first ?? "en" }
 
-    func start(schoolDomain: String? = nil) {
+    func start(preparing: (@Sendable (inout MailPreferences) -> Void)? = nil) {
         guard let store, tasks.isEmpty else { return }
         tasks.append(Task { [weak self] in
             do {
@@ -141,7 +148,7 @@ final class BellModel {
         })
         tasks.append(Task { [weak self, clock] in
             try? await store.updateBriefPreferences(at: clock.now()) { _ in }
-            if let schoolDomain { try? await store.updatePreferences { $0.schoolDomains = [schoolDomain] } }
+            if let preparing { try? await store.updatePreferences(preparing) }
             guard let self else { return }
             if isDemo {
                 guard !showsSetupInDemo else { return }
@@ -352,9 +359,10 @@ final class BellModel {
     }
 
     var suggestedSchoolDomains: [String] {
-        PatternLibrary.bundled.suggestedSchoolDomains(for: accounts)
-            .filter { !preferences.schoolDomains.contains($0) && !preferences.dismissedDomainSuggestions.contains($0) }
+        PatternLibrary.bundled.openDomainSuggestions(for: accounts, preferences: preferences)
     }
+
+    var suggestedRole: SchoolRole? { preferences.suggestedRole(for: accounts) }
 
     func popoverOpened() {
         now = clock.now()
@@ -563,7 +571,15 @@ final class BellModel {
     }
 
     func isTeacher(_ address: String) -> Bool {
-        preferences.teacherAddresses.contains(address)
+        preferences.isMarkedTeacher(address)
+    }
+
+    func setRole(_ role: SchoolRole) {
+        changePreferences { $0.role = role }
+    }
+
+    func setAudience(_ audience: DomainAudience, of domain: String) {
+        changePreferences { $0.domainAudiences[domain] = audience }
     }
 
     func setTeacher(_ isTeacher: Bool, address: String) {

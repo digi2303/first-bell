@@ -83,12 +83,10 @@ public struct MailClassifier: Sendable {
                 return Decision(.coursework, .important, .coursework)
             }
         }
-        if preferences.teacherAddresses.contains(mail.senderAddress) { return Decision(.person, .important, .markedTeacher) }
+        if preferences.isMarkedTeacher(mail.senderAddress) { return Decision(.person, .important, .markedTeacher) }
         if sender.isPerson {
             if sender.isSchool {
-                let signature = FoldedText.fold(String((mail.body ?? "").suffix(300)))
-                let looksLikeStaff = library.staffHints.isFound(in: FoldedText.fold(mail.senderName)) || library.staffHints.isFound(in: signature)
-                return Decision(.person, .important, looksLikeStaff ? .schoolStaff : .schoolPerson)
+                return Decision(.person, .important, looksLikeStaff(mail) ? .schoolStaff : .schoolPerson)
             }
             guard let headers = mail.headers else { return Decision(.unclear, .maybe, .unclear, needsBody: true) }
             if !headers.isDiscussionList, headers.recipients.contains(where: ownAddresses.contains) {
@@ -97,6 +95,16 @@ public struct MailClassifier: Sendable {
         }
         if sender.isBulk || isPromotion { return Decision(.newsletter, .skipped, .bulk) }
         return Decision(.unclear, .maybe, .unclear, needsBody: mail.body == nil)
+    }
+
+    private func looksLikeStaff(_ mail: ClassifierInput) -> Bool {
+        switch preferences.audience(of: MailAddress.domain(of: mail.senderAddress)) {
+        case .teachers: return true
+        case .students: return false
+        case .everyone:
+            let signature = FoldedText.fold(String((mail.body ?? "").suffix(300)))
+            return library.staffHints.isFound(in: FoldedText.fold(mail.senderName)) || library.staffHints.isFound(in: signature)
+        }
     }
 
     private func schoolNotice(_ sender: Sender, subject: String, opening: String, hasBody: Bool) -> Decision? {
@@ -139,9 +147,7 @@ public struct MailClassifier: Sendable {
         init(_ mail: ClassifierInput, library: PatternLibrary, preferences: MailPreferences) {
             let local = FoldedText.fold(mail.senderAddress.split(separator: "@").first.map(String.init) ?? "")
             isSchoolService = library.schoolServices.contains { MailAddress.domain(of: mail.senderAddress, isWithin: $0) }
-            isSchool = preferences.schoolDomains.contains { domain in
-                [mail.senderAddress, mail.groupAddress].compactMap { $0 }.contains { MailAddress.domain(of: $0, isWithin: domain) }
-            }
+            isSchool = [mail.senderAddress, mail.groupAddress].compactMap { $0 }.contains(where: preferences.isSchool)
             let looksAutomatic = library.automaticSenders.isFound(in: local) || local.contains("noreply") || local.contains("no-reply")
             isAutomatic = looksAutomatic || mail.headers?.isAutomatic == true
             let looksBulk = library.bulkSenders.isFound(in: local) || mail.headers?.isBulk == true

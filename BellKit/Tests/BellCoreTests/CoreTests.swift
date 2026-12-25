@@ -27,6 +27,35 @@ struct CoreTests {
         #expect(try BellStore(folder: folder).snapshot().preferences.schoolDomains == ["a.example"])
     }
 
+    @Test func settingsFromVersionOneStay() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try BellStore(folder: folder)
+        try await DatabaseQueue(path: folder.appendingPathComponent("FirstBell.sqlite").path).write { db in
+            let saved = #"{"schoolDomains":["a.example"],"teacherAddresses":["t@a.example"],"newAssignmentAlerts":false,"usesModel":false}"#
+            try db.execute(sql: "INSERT OR REPLACE INTO preference (name, value) VALUES ('mail', ?)", arguments: [saved])
+        }
+        let preferences = try await store.preferences()
+        #expect(preferences.role == .student && preferences.audience(of: "a.example") == .everyone)
+        #expect(preferences.schoolDomains == ["a.example"] && preferences.isMarkedTeacher("t@a.example"))
+        #expect(!preferences.newAssignmentAlerts && !preferences.usesModel)
+    }
+
+    @Test func theOwnAddressSuggestsAMode() {
+        let accounts = [MailAccount(id: "1", name: "A", addresses: ["a@lakeside.example"])]
+        var preferences = MailPreferences()
+        preferences.schoolDomains = ["lakeside.example", "my.lakeside.example"]
+        #expect(preferences.suggestedRole(for: accounts) == nil)
+        preferences.domainAudiences = ["lakeside.example": .teachers, "my.lakeside.example": .students]
+        #expect(preferences.suggestedRole(for: accounts) == .teacher)
+        preferences.role = .teacher
+        #expect(preferences.suggestedRole(for: accounts) == nil)
+        let both = accounts + [MailAccount(id: "2", name: "B", addresses: ["b@my.lakeside.example"])]
+        #expect(preferences.suggestedRole(for: both) == nil)
+        preferences.removeSchoolDomain("lakeside.example")
+        #expect(preferences.domainAudiences == ["my.lakeside.example": .students])
+    }
+
     @Test func keepsTheAccountChoice() async throws {
         let store = try BellStore()
         _ = try await store.mergeAccounts([MailAccount(id: "1", name: "Old", addresses: [])])

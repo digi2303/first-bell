@@ -100,10 +100,12 @@ struct TeacherButton: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
-        if model.isTeacher(address) {
-            Button("Not a teacher") { model.setTeacher(false, address: address) }
-        } else {
-            Button("This is a teacher") { model.setTeacher(true, address: address) }
+        if model.preferences.role == .student {
+            if model.isTeacher(address) {
+                Button("Not a teacher") { model.setTeacher(false, address: address) }
+            } else {
+                Button("This is a teacher") { model.setTeacher(true, address: address) }
+            }
         }
     }
 }

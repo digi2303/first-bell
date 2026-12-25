@@ -1,3 +1,4 @@
+import BellCore
 import SwiftUI
 
 struct HelpTopic: Identifiable {
@@ -5,7 +6,7 @@ struct HelpTopic: Identifiable {
     let title: LocalizedStringResource
     let paragraphs: [LocalizedStringResource]
 
-    static let all = [
+    static func all(for role: SchoolRole) -> [HelpTopic] { [
         HelpTopic(id: "start", title: "How First Bell works", paragraphs: [
             "First Bell reads the recent mail in the inboxes of Apple Mail. It shows what is important, with one sentence and the deadline.",
             "Click the bell in the menu bar for a quick look. Choose Open First Bell in its menu for all deadlines, earlier briefs and skipped mail."
@@ -17,7 +18,10 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: "important", title: "What counts as important", paragraphs: [
             "Mail from teachers, homework, exams and mail written directly to you counts as important. Receipts for submitted work, newsletters and promotions are skipped.",
-            "If something is wrong, open the menu next to a mail. You can say that it is not important, or that the sender is a teacher. First Bell remembers it.",
+            role == .student
+                ? "If something is wrong, open the menu next to a mail. You can say that it is not important, or that the sender is a teacher. First Bell remembers it."
+                : "If something is wrong, open the menu next to a mail and say that it is not important. First Bell remembers it.",
+            "Choose Student or Teacher Mode in Settings, General. In Settings, Mail you can say which school domain teachers use and which one students use.",
             "Nothing disappears. You find every skipped mail and the reason under Skipped."
         ]),
         HelpTopic(id: "deadlines", title: "Deadlines", paragraphs: [
@@ -45,7 +49,7 @@ struct HelpTopic: Identifiable {
             "Your mail stays on this Mac. First Bell saves short summaries, senders, subjects and dates, but not the full text of your mail.",
             "Settings, Privacy shows where the data is. You can delete everything there."
         ])
-    ]
+    ] }
 }
 
 struct HelpView: View {
@@ -60,7 +64,7 @@ struct HelpView: View {
                     Text("Guide")
                         .font(.title2.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
-                    ForEach(HelpTopic.all) { TopicView(topic: $0) }
+                    ForEach(HelpTopic.all(for: model.preferences.role)) { TopicView(topic: $0) }
                 }
                 Divider()
                 Button("Open setup again") { model.restartSetup() }

@@ -256,7 +256,19 @@ public enum MailAddress {
     }
 }
 
+public enum SchoolRole: String, Codable, CaseIterable, Sendable {
+    case student
+    case teacher
+}
+
+public enum DomainAudience: String, Codable, CaseIterable, Sendable {
+    case everyone
+    case teachers
+    case students
+}
+
 public struct MailPreferences: Codable, Equatable, Sendable {
+    public var role = SchoolRole.student
     public var newAssignmentAlerts = true
     public var dueSoonAlerts = true
     public var workReturnedAlerts = true
@@ -265,10 +277,39 @@ public struct MailPreferences: Codable, Equatable, Sendable {
     public var usesModel = true
     public var summaryLanguage: String?
     public var schoolDomains: [String] = []
+    public var domainAudiences: [String: DomainAudience] = [:]
     public var dismissedDomainSuggestions: [String] = []
     public var teacherAddresses: [String] = []
 
     public init() {}
+
+    public func isMarkedTeacher(_ address: String) -> Bool {
+        role == .student && teacherAddresses.contains(address)
+    }
+
+    public func isSchool(_ address: String) -> Bool {
+        schoolDomains.contains { MailAddress.domain(of: address, isWithin: $0) }
+    }
+
+    public func audience(of domain: String) -> DomainAudience {
+        schoolDomains.contains(domain) ? domainAudiences[domain] ?? .everyone : .everyone
+    }
+
+    public mutating func removeSchoolDomain(_ domain: String) {
+        schoolDomains.removeAll { $0 == domain }
+        domainAudiences[domain] = nil
+    }
+
+    public func suggestedRole(for accounts: [MailAccount]) -> SchoolRole? {
+        let audiences = Set(accounts.filter(\.isIncluded).flatMap(\.addresses).map { audience(of: MailAddress.domain(of: $0)) })
+        let suggestion: SchoolRole
+        switch (audiences.contains(.teachers), audiences.contains(.students)) {
+        case (true, false): suggestion = .teacher
+        case (false, true): suggestion = .student
+        default: return nil
+        }
+        return suggestion == role ? nil : suggestion
+    }
 
     public func allows(_ kind: MailKind) -> Bool {
         switch kind {

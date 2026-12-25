@@ -30,6 +30,7 @@
 		8BED699B331D95A6C7DCD79A /* BellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17F88767F582A63734AAB165 /* BellModel.swift */; };
 		8D3174C36348671A82196AFB /* BellWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9AD96C55E6722DF21F6DD5C /* BellWidget.swift */; };
 		8D3FCE3FB30FC2E24676C8AE /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BEA94EFD8DEDCB6DBA470D /* HelpView.swift */; };
+		A61D29104977B61BC8CDEB0D /* RoleViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F03E3AC42B2E846428D6994 /* RoleViews.swift */; };
 		A73EAEEE81FB281ED644D008 /* FirstBellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C64A751745709E49238A09 /* FirstBellApp.swift */; };
 		A8AF44CF321CF69574CFC823 /* GlanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 827AC4F7C356843026C99B11 /* GlanceView.swift */; };
 		ACDD7DF3956C21A842E65915 /* MailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */; };
@@ -93,6 +94,7 @@
 		5267CBB52A514AEC4F09C32F /* FirstBellUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FirstBellUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		52FD13AEE78CBB963CA89505 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		545261C2A8BE0327789E4FE5 /* FirstBellWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FirstBellWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7F03E3AC42B2E846428D6994 /* RoleViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoleViews.swift; sourceTree = "<group>"; };
 		827AC4F7C356843026C99B11 /* GlanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceView.swift; sourceTree = "<group>"; };
 		891BBF643BC27306087C3A48 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		9D6C2D98CFD88DD618516C24 /* Notices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notices.swift; sourceTree = "<group>"; };
@@ -228,6 +230,7 @@
 				416F9A3FF4679B29C3368CA4 /* Notifier.swift */,
 				1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */,
 				FD6F2D4C2477537AD6421FAE /* Previews.swift */,
+				7F03E3AC42B2E846428D6994 /* RoleViews.swift */,
 				D76C3D50E845157215017900 /* SettingsView.swift */,
 				D91D7650E147F22A57A6106A /* SetupModel.swift */,
 				E2997ACC91F9438873E16868 /* SetupView.swift */,
@@ -395,6 +398,7 @@
 				7571CD2C387EC2B3ABD120D9 /* Notifier.swift in Sources */,
 				78ED0E39121C0BAE7E9864E4 /* PopoverView.swift in Sources */,
 				CCFB91FD608C8A0BB6941DCE /* Previews.swift in Sources */,
+				A61D29104977B61BC8CDEB0D /* RoleViews.swift in Sources */,
 				F83D78462FCE0D42ABEFF6B6 /* SettingsView.swift in Sources */,
 				726C6970309AC3C2C064BDCF /* SetupModel.swift in Sources */,
 				C0F68FBD5EAB53D227E87961 /* SetupView.swift in Sources */,

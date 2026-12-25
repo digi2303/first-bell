@@ -43,6 +43,14 @@ private struct GeneralSettings: View {
 
     var body: some View {
         Form {
+            Section {
+                RolePicker()
+                RoleSuggestion()
+            } footer: {
+                Text("In Teacher Mode you cannot mark people as your teacher. People you marked before come back in Student Mode.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             Section { LanguagePicker() } footer: { Text("First Bell restarts when you change the language.") }
             Section {
                 Toggle("Open First Bell when you log in", isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) }))
@@ -194,7 +202,7 @@ private struct PreferenceToggle: View {
     }
 }
 
-private struct MailSettings: View {
+struct MailSettings: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
@@ -245,7 +253,7 @@ private struct SchoolDomainSection: View {
     var body: some View {
         Section {
             ForEach(model.preferences.schoolDomains, id: \.self) { domain in
-                RemovableLine(text: domain) { model.changePreferences { $0.schoolDomains.removeAll { $0 == domain } } }
+                SchoolDomainLine(domain: domain)
             }
             ForEach(model.suggestedSchoolDomains, id: \.self) { domain in
                 DomainSuggestion(domain: domain)
@@ -259,7 +267,7 @@ private struct SchoolDomainSection: View {
         } header: {
             Text("School domains")
         } footer: {
-            Text("Mail written by people at these domains counts as important. First Bell cannot always tell teachers and students apart.")
+            Text("Mail written by people at these domains counts as important. If teachers and students have different domains, choose who uses each one. Otherwise First Bell can only guess.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
@@ -295,10 +303,7 @@ private struct RemovableLine: View {
         HStack {
             Text(text)
             Spacer()
-            Button("Remove", systemImage: "minus.circle", action: remove)
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
-                .accessibilityLabel(Text("Remove \(text)"))
+            RemoveButton(text: text, remove: remove)
         }
     }
 }
@@ -321,7 +326,7 @@ private struct AlertSettings: View {
     }
 }
 
-private struct RuleSettings: View {
+struct RuleSettings: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
@@ -337,16 +342,18 @@ private struct RuleSettings: View {
             } header: {
                 Text("Your rules")
             }
-            Section {
-                if model.preferences.teacherAddresses.isEmpty {
-                    Text("Choose This is a teacher on a mail to add its sender.")
-                        .foregroundStyle(.secondary)
+            if model.preferences.role == .student {
+                Section {
+                    if model.preferences.teacherAddresses.isEmpty {
+                        Text("Choose This is a teacher on a mail to add its sender.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(model.preferences.teacherAddresses, id: \.self) { address in
+                        RemovableLine(text: address) { model.setTeacher(false, address: address) }
+                    }
+                } header: {
+                    Text("Teachers")
                 }
-                ForEach(model.preferences.teacherAddresses, id: \.self) { address in
-                    RemovableLine(text: address) { model.setTeacher(false, address: address) }
-                }
-            } header: {
-                Text("Teachers")
             }
         }
         .formStyle(.grouped)

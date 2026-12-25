@@ -16,6 +16,7 @@ public enum Diagnostics {
             ("Deadlines", "\(shown.filter { $0.deadline != nil }.count)"),
             ("Briefs kept", "\(snapshot.briefs.count)"),
             ("Rules", "\(snapshot.rules.count)"),
+            ("Mode", snapshot.preferences.role.rawValue),
             ("School domains", "\(snapshot.preferences.schoolDomains.count)")
         ]
         return (["First Bell diagnostics"] + (facts + own).map { "\($0.name): \($0.value)" }).joined(separator: "\n")

@@ -57,8 +57,22 @@ public struct PatternLibrary: Sendable {
     }()
 
     public func suggestedSchoolDomains(for accounts: [MailAccount]) -> [String] {
-        let domains = accounts.flatMap(\.addresses).map(MailAddress.domain(of:))
-        return Array(Set(domains.filter { !$0.isEmpty && !personalDomains.contains($0) && schoolDomains.isFound(in: $0) })).sorted()
+        let own = accounts.flatMap(\.addresses).map(MailAddress.domain(of:)).filter(looksLikeSchool)
+        let parents = own.map { $0.split(separator: ".").dropFirst().joined(separator: ".") }.filter { $0.contains(".") && looksLikeSchool($0) }
+        return Set(own + parents).sorted()
+    }
+
+    public func openDomainSuggestions(for accounts: [MailAccount], preferences: MailPreferences) -> [String] {
+        suggestedSchoolDomains(for: accounts).filter { domain in
+            let isCovered = preferences.schoolDomains.contains {
+                domain == $0 || (preferences.audience(of: $0) == .everyone && MailAddress.domain(of: domain, isWithin: $0))
+            }
+            return !isCovered && !preferences.dismissedDomainSuggestions.contains(domain)
+        }
+    }
+
+    private func looksLikeSchool(_ domain: String) -> Bool {
+        !domain.isEmpty && !personalDomains.contains(domain) && schoolDomains.isFound(in: domain)
     }
 
     public func mentionsExam(_ text: String) -> Bool {

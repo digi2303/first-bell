@@ -110,6 +110,23 @@ final class SetupTests: XCTestCase {
         }
     }
 
+    func testTeacherModeHidesTheTeacherList() {
+        let hint = "Choose This is a teacher on a mail to add its sender."
+        let app = launch("--settings")
+        let rules = app.buttons["Rules"].firstMatch
+        XCTAssertTrue(rules.waitForExistence(timeout: 10))
+        rules.click()
+        XCTAssertTrue(app.staticTexts[hint].waitForExistence(timeout: 5))
+        app.buttons["General"].firstMatch.click()
+        let mode = app.popUpButtons["role"].firstMatch
+        XCTAssertTrue(mode.waitForExistence(timeout: 5))
+        mode.click()
+        app.menuItems["Teacher"].firstMatch.click()
+        rules.click()
+        XCTAssertTrue(app.staticTexts["Your rules"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[hint].waitForNonExistence(timeout: 5))
+    }
+
     func testWindowsPassTheAccessibilityAudit() throws {
         continueAfterFailure = true
         for (window, ready) in [("--setup", "setup-next"), ("--help-window", "check-now"), ("--settings", "Privacy"), ("--history", "Help")] {
@@ -117,7 +134,7 @@ final class SetupTests: XCTestCase {
             XCTAssertTrue(app.buttons[ready].firstMatch.waitForExistence(timeout: 10), window)
             var findings: Set<String> = []
             let drawnByTheSystem: Set<XCUIElement.ElementType> = [.group, .other, .popUpButton]
-            let systemTitles = ["First Bell Help", "Privacy", "Today", "History", "Deadlines"]
+            let systemTitles = ["First Bell Help", "Privacy", "Rules", "Today", "History", "Deadlines"]
             try app.performAccessibilityAudit { issue in
                 guard let element = issue.element else { return true }
                 let text = element.value as? String ?? element.label

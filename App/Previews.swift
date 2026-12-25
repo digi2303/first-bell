@@ -29,6 +29,14 @@ import SwiftUI
     SettingsView().environment(BellModel.demo(arguments: ["--plain", "--no-school"]))
 }
 
+#Preview("Mail settings") {
+    MailSettings().environment(BellModel.demo(arguments: ["--plain", "--domain-types", "--teacher"])).frame(width: 700, height: 480)
+}
+
+#Preview("Rules for teachers") {
+    RuleSettings().environment(BellModel.demo(arguments: ["--plain", "--teacher"])).frame(width: 700, height: 300)
+}
+
 #Preview("Not important") {
     let item = MailItem(
         messageID: "1@demo.example", accountID: "school", libraryID: 1, threadKey: "1", senderName: "Ana Silva", senderAddress: "ana@students.lakeside.example",
@@ -70,6 +78,14 @@ import SwiftUI
 
 #Preview("Setup mail") {
     let model = BellModel.demo(arguments: ["--plain", "--setup", "--no-school"])
+    return SetupView().environment(model).task {
+        await model.refresh(asking: true)
+        model.goTo(.mail)
+    }
+}
+
+#Preview("Setup domains") {
+    let model = BellModel.demo(arguments: ["--plain", "--setup", "--domain-types", "--teacher"])
     return SetupView().environment(model).task {
         await model.refresh(asking: true)
         model.goTo(.mail)

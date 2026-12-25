@@ -3,6 +3,7 @@ import Foundation
 
 public enum DemoInbox {
     public static let schoolDomain = "lakeside.example"
+    public static let studentDomain = "students.lakeside.example"
 
     public static func state(now: Date, isTurkish: Bool) -> ScriptedMailProvider.State {
         var state = ScriptedMailProvider.State()

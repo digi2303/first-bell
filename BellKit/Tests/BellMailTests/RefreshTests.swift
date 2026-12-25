@@ -276,6 +276,24 @@ struct SettingsChangeTests {
         #expect(try setup.store.snapshot().visible.last?.item.verdict == .maybe)
     }
 
+    @Test func modesAndDomainTypesApplyToStoredMail() async throws {
+        let setup = try await Setup(["a": [
+            mail(1, hoursAgo: 1, sender: "Tom Hale <t.hale@lakeside.example>", subject: "Museum", body: "Bring your card."),
+            mail(2, hoursAgo: 2, sender: "Tutor <info@tutor.example>", subject: "Hello", body: "See you soon at the library.")
+        ]])
+        _ = await setup.refresher.refresh()
+        func reasons() throws -> [VerdictReason] { try setup.store.snapshot().visible.map(\.item.reason) }
+        try await setup.store.updatePreferences { $0.teacherAddresses = ["info@tutor.example"] }
+        #expect(try reasons() == [.schoolPerson, .markedTeacher])
+        try await setup.store.updatePreferences { $0.role = .teacher; $0.domainAudiences = ["lakeside.example": .teachers] }
+        await setup.refresher.processPending()
+        #expect(try reasons().first == .schoolStaff)
+        #expect(try reasons().last != .markedTeacher)
+        try await setup.store.updatePreferences { $0.role = .student; $0.domainAudiences = [:] }
+        await setup.refresher.processPending()
+        #expect(try reasons() == [.schoolPerson, .markedTeacher])
+    }
+
     @Test func deletingARuleRestoresTheUsualDecision() async throws {
         let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]])
         _ = await setup.refresher.refresh()

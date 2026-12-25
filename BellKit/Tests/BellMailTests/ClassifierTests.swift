@@ -127,7 +127,49 @@ struct ClassifierTests {
             MailAccount(id: "1", name: "A", addresses: ["a@gmail.com", "a@students.lakeside.k12.tr"]),
             MailAccount(id: "2", name: "B", addresses: ["b@uni.edu.tr", "b@company.example"])
         ]
-        #expect(PatternLibrary.bundled.suggestedSchoolDomains(for: accounts) == ["students.lakeside.k12.tr", "uni.edu.tr"])
+        #expect(PatternLibrary.bundled.suggestedSchoolDomains(for: accounts) == ["lakeside.k12.tr", "students.lakeside.k12.tr", "uni.edu.tr"])
+    }
+
+    @Test func suggestsNoDomainThatBelongsToManySchools() {
+        let accounts = [MailAccount(id: "1", name: "A", addresses: ["a@lakeside.k12.tr", "a@lakeside.ac.uk", "a@lakeside.edu", "a@school.example"])]
+        #expect(PatternLibrary.bundled.suggestedSchoolDomains(for: accounts) == ["lakeside.ac.uk", "lakeside.edu", "lakeside.k12.tr", "school.example"])
+    }
+
+    @Test func asksAboutADomainOnlyWhileItMatters() {
+        let accounts = [MailAccount(id: "1", name: "A", addresses: ["a@my.lakeside.k12.tr"])]
+        func open(_ change: (inout MailPreferences) -> Void) -> [String] {
+            var preferences = MailPreferences()
+            change(&preferences)
+            return PatternLibrary.bundled.openDomainSuggestions(for: accounts, preferences: preferences)
+        }
+        #expect(open { _ in } == ["lakeside.k12.tr", "my.lakeside.k12.tr"])
+        #expect(open { $0.schoolDomains = ["lakeside.k12.tr"] } == [])
+        #expect(open { $0.schoolDomains = ["lakeside.k12.tr"]; $0.domainAudiences = ["lakeside.k12.tr": .teachers] } == ["my.lakeside.k12.tr"])
+        #expect(open { $0.schoolDomains = ["my.lakeside.k12.tr"]; $0.dismissedDomainSuggestions = ["lakeside.k12.tr"] } == [])
+    }
+
+    @Test func domainsTellTeachersAndStudentsApart() {
+        func reason(_ address: String, name: String = "Deniz Kaya", _ change: (inout MailPreferences) -> Void) -> VerdictReason {
+            var input = MailFixture.named("person-en").input
+            input.senderAddress = address
+            input.senderName = name
+            return makeClassifier(change: change).classify(input).reason
+        }
+        let split: (inout MailPreferences) -> Void = {
+            $0.schoolDomains = ["lakeside.example", "my.lakeside.example"]
+            $0.domainAudiences = ["lakeside.example": .teachers, "my.lakeside.example": .students]
+        }
+        #expect(reason("d@lakeside.example", split) == .schoolStaff)
+        #expect(reason("d@my.lakeside.example", name: "Mr. Kaya", split) == .schoolPerson)
+        #expect(reason("d@other.lakeside.example", split) == .schoolPerson)
+        #expect(reason("d@lakeside.example") { _ in } == .schoolPerson)
+    }
+
+    @Test func teacherModeIgnoresMarkedTeachers() {
+        var input = MailFixture.named("order-en").input
+        input.senderAddress = "info@tutor.example"
+        let decision = makeClassifier { $0.teacherAddresses = ["info@tutor.example"]; $0.role = .teacher }.classify(input)
+        #expect(decision.reason != .markedTeacher)
     }
 
     @Test func readsFoldedHeaders() {

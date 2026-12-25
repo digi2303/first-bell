@@ -140,7 +140,10 @@ private struct WelcomePage: View {
                 WelcomePoint(systemImage: "lock", title: "Everything stays on this Mac", text: "Your mail is not sent anywhere. There is no account and no tracking.")
                 WelcomePoint(systemImage: "eye", title: "Your mail is never changed", text: "First Bell only reads. It never sends, deletes or marks anything as read.")
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
+                RolePicker()
+                    .pickerStyle(.segmented)
+                    .fixedSize()
                 LanguagePicker()
                     .fixedSize()
                 Text("First Bell restarts when you change the language.")
@@ -227,11 +230,13 @@ private struct MailProof: View {
             SectionTitle(title: "Accounts")
             ForEach(model.includedAccounts) { Text($0.name) }
         }
-        if !model.suggestedSchoolDomains.isEmpty {
+        if !model.suggestedSchoolDomains.isEmpty || !model.preferences.schoolDomains.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 SectionTitle(title: "School domains")
+                ForEach(model.preferences.schoolDomains, id: \.self) { SchoolDomainLine(domain: $0) }
                 ForEach(model.suggestedSchoolDomains, id: \.self) { DomainSuggestion(domain: $0) }
-                Text("If you say yes, mail from people at your school counts as important.")
+                RoleSuggestion()
+                Text("If you say yes, mail from people at your school counts as important. If teachers and students have different domains, choose who uses each one.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -305,8 +305,8 @@ public final class BellStore: Sendable {
             apply(.important, reason: .schoolAlert, to: &item)
             return true
         }
-        let isTeacher = after.teacherAddresses.contains(item.senderAddress)
-        if isTeacher != before.teacherAddresses.contains(item.senderAddress) {
+        let isTeacher = after.isMarkedTeacher(item.senderAddress)
+        if isTeacher != before.isMarkedTeacher(item.senderAddress) {
             if isTeacher, item.kind != .submissionReceipt, item.verdict != .security {
                 apply(.important, reason: .markedTeacher, to: &item)
                 return true
@@ -316,10 +316,10 @@ public final class BellStore: Sendable {
                 return true
             }
         }
-        func isSchool(_ preferences: MailPreferences) -> Bool {
-            preferences.schoolDomains.contains { MailAddress.domain(of: item.senderAddress, isWithin: $0) }
-        }
-        guard isSchool(before) != isSchool(after), item.verdict != .security else { return false }
+        let changedSchool = before.isSchool(item.senderAddress) != after.isSchool(item.senderAddress)
+        let changedAudience = [.schoolPerson, .schoolStaff].contains(item.reason)
+            && before.audience(of: item.senderDomain) != after.audience(of: item.senderDomain)
+        guard changedSchool || changedAudience, item.verdict != .security else { return false }
         readAgain(&item)
         return true
     }
