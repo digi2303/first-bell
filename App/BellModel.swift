@@ -48,6 +48,7 @@ final class BellModel {
     private(set) var deadlines: [MailWithDeadline] = []
     private(set) var unclearDeadlines: [MailWithDeadline] = []
     private(set) var doneDeadlines: [MailWithDeadline] = []
+    private(set) var missedDeadlines: [MailWithDeadline] = []
     private(set) var briefPreferences = BriefPreferences()
     private(set) var notificationPermission = Notifier.Permission.unknown
     private(set) var keeperProblem: KeeperProblem?
@@ -60,9 +61,11 @@ final class BellModel {
     let loginItem = LoginItem()
     var section = Section.today
     var openBriefID: Int64?
+    var deadlineDraft: DeadlineDraft?
 
     let isDemo: Bool
     private var showsSetupInDemo = false
+    private var hasOwnDeadlineInDemo = false
     private(set) var showsSettingsInDemo = false
     private let store: BellStore?
     private let refresher: MailRefresher?
@@ -119,6 +122,8 @@ final class BellModel {
         let model = BellModel(store: try? BellStore(), provider: ScriptedMailProvider(state), summaries: summaries, isDemo: true)
         if arguments.contains("--offer") { model.notificationPermission = .notAsked }
         if arguments.contains("--history") { model.show(.history) }
+        if arguments.contains("--deadlines") { model.show(.deadlines) }
+        if arguments.contains("--own-deadline") { model.hasOwnDeadlineInDemo = true }
         if arguments.contains("--setup") { model.showsSetupInDemo = true }
         if arguments.contains("--settings") { model.showsSettingsInDemo = true }
         if arguments.contains("--help-window") { model.openHelp() }
@@ -153,6 +158,7 @@ final class BellModel {
             if isDemo {
                 guard !showsSetupInDemo else { return }
                 try? await store.updateSetup { $0.isMailConnected = true; $0.isFinished = true }
+                if hasOwnDeadlineInDemo { await addDemoDeadlines(to: store) }
                 await refresh()
                 await publishDemoBriefs()
             } else {
@@ -179,6 +185,16 @@ final class BellModel {
         }
         self.runner = runner
         runner.start()
+    }
+
+    private func addDemoDeadlines(to store: BellStore) async {
+        let isTurkish = Self.appLanguage == "tr"
+        let now = clock.now()
+        func day(_ distance: Int) -> DueMoment {
+            DueMoment(day: clock.calendar.date(byAdding: .day, value: distance, to: now) ?? now, calendar: clock.calendar)
+        }
+        try? await store.addDeadline(isTurkish ? "Matematik \u{00E7}al\u{0131}\u{015F}ma k\u{00E2}\u{011F}\u{0131}d\u{0131}" : "Math worksheet", due: day(1).at(hour: 9, minute: 0), at: now)
+        try? await store.addDeadline(isTurkish ? "K\u{00FC}t\u{00FC}phane kitab\u{0131}n\u{0131} geri ver" : "Return the library book", due: day(-6), at: now)
     }
 
     private func publishDemoBriefs() async {
@@ -347,6 +363,7 @@ final class BellModel {
         let shown = snapshot.shown
         deadlines = shown.openDeadlines(now: now, calendar: clock.calendar)
         unclearDeadlines = board.important.filter { $0.deadline != nil && $0.deadline?.moment == nil && $0.deadline?.doneAt == nil }
+        missedDeadlines = shown.missedOwnDeadlines(now: now, calendar: clock.calendar)
         doneDeadlines = shown.filter { $0.deadline?.doneAt != nil }.sorted { ($0.deadline?.doneAt ?? now) > ($1.deadline?.doneAt ?? now) }
     }
 
@@ -545,6 +562,43 @@ final class BellModel {
         guard let id = deadline.id else { return }
         let date = isDone ? clock.now() : nil
         save { try await $0.setDone(id, at: date) }
+    }
+
+    func newDeadline() {
+        let tomorrow = clock.calendar.date(byAdding: .day, value: 1, to: clock.now()) ?? clock.now()
+        show(.deadlines)
+        deadlineDraft = DeadlineDraft(date: DueMoment(day: tomorrow, calendar: clock.calendar).at(hour: 9, minute: 0).latest(in: clock.calendar))
+    }
+
+    func editDeadline(_ mail: MailWithDeadline) {
+        guard let moment = mail.deadline?.moment else { return }
+        let date = (moment.hasTime ? moment : moment.at(hour: 9, minute: 0)).latest(in: clock.calendar)
+        show(.deadlines)
+        deadlineDraft = DeadlineDraft(itemID: mail.item.id, title: mail.item.subject, date: date, hasTime: moment.hasTime)
+    }
+
+    func save(_ draft: DeadlineDraft) {
+        let title = draft.trimmedTitle
+        guard !title.isEmpty else { return }
+        let moment = draft.moment(in: clock.calendar)
+        let date = clock.now()
+        save { store in
+            if let id = draft.itemID {
+                try await store.changeDeadline(id, title: title, due: moment, at: date)
+            } else {
+                try await store.addDeadline(title, due: moment, at: date)
+            }
+        }
+    }
+
+    func deleteDeadline(_ mail: MailWithDeadline) {
+        guard let id = mail.item.id else { return }
+        save { try await $0.deleteDeadline(id) }
+    }
+
+    func makeArchive() -> BriefArchive {
+        let items = snapshot.visible.map(\.item) + snapshot.skipped
+        return BriefArchive(briefs, subjects: Dictionary(items.map { ($0.messageID, $0.subject) }, uniquingKeysWith: { first, _ in first }))
     }
 
     func choose(_ verdict: Verdict, for item: MailItem) {

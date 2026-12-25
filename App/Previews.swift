@@ -127,3 +127,17 @@ import SwiftUI
 #Preview("About settings") {
     AboutSettings().environment(BellModel.demo(arguments: ["--plain"])).frame(width: 700, height: 340)
 }
+
+#Preview("Own deadlines") {
+    let model = BellModel.demo(arguments: ["--plain", "--own-deadline"])
+    model.section = .deadlines
+    return MainView().environment(model).frame(width: 760, height: 620)
+}
+
+#Preview("Deadline form") {
+    DeadlineForm(draft: DeadlineDraft(title: "", date: .now, hasTime: true), today: .now).environment(BellModel.demo(arguments: ["--plain"]))
+}
+
+#Preview("Popover with own deadline") {
+    PopoverView().environment(BellModel.demo(arguments: ["--plain", "--own-deadline"]))
+}

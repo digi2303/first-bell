@@ -44,6 +44,7 @@
 		F49567AAB9C9212F445925EB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 2922CB26A3911CC4BD97778D /* Localizable.xcstrings */; };
 		F83D78462FCE0D42ABEFF6B6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3D50E845157215017900 /* SettingsView.swift */; };
 		FD4FBD7AAB327F6503665BD4 /* BellCore in Frameworks */ = {isa = PBXBuildFile; productRef = 30CC8897EF28D52BDBB9396D /* BellCore */; };
+		FF1E51269CAE3D07FAED4B2C /* DeadlineViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52EA3B88B81DA2F0E0F7ED0 /* DeadlineViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,6 +99,7 @@
 		827AC4F7C356843026C99B11 /* GlanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlanceView.swift; sourceTree = "<group>"; };
 		891BBF643BC27306087C3A48 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		9D6C2D98CFD88DD618516C24 /* Notices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notices.swift; sourceTree = "<group>"; };
+		A52EA3B88B81DA2F0E0F7ED0 /* DeadlineViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeadlineViews.swift; sourceTree = "<group>"; };
 		AA476041ED062DA1610700B8 /* SetupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupTests.swift; sourceTree = "<group>"; };
 		AFA606BBB4A5D5542914804D /* Sparkle.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Sparkle.txt; sourceTree = "<group>"; };
 		B1DB4CA22E66C3A7AD89BFB0 /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
@@ -217,6 +219,7 @@
 				17F88767F582A63734AAB165 /* BellModel.swift */,
 				E67FFDC54739ACC38D99C4B8 /* BriefRunner.swift */,
 				316D2E0624004B8F29EEAC60 /* Checkup.swift */,
+				A52EA3B88B81DA2F0E0F7ED0 /* DeadlineViews.swift */,
 				17C64A751745709E49238A09 /* FirstBellApp.swift */,
 				41BEA94EFD8DEDCB6DBA470D /* HelpView.swift */,
 				37AAFF6D022A7E1787E06FB7 /* Info.plist */,
@@ -388,6 +391,7 @@
 				8BED699B331D95A6C7DCD79A /* BellModel.swift in Sources */,
 				03EF4936474BEEF74A7BB11A /* BriefRunner.swift in Sources */,
 				84245FD50C48BE47E3B2AACD /* Checkup.swift in Sources */,
+				FF1E51269CAE3D07FAED4B2C /* DeadlineViews.swift in Sources */,
 				A73EAEEE81FB281ED644D008 /* FirstBellApp.swift in Sources */,
 				8D3FCE3FB30FC2E24676C8AE /* HelpView.swift in Sources */,
 				55844B0EB96447D2767BA9C9 /* LoginItem.swift in Sources */,

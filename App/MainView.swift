@@ -25,6 +25,7 @@ struct MainView: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
+        @Bindable var model = model
         NavigationSplitView {
             List(BellModel.Section.allCases, id: \.self, selection: Binding(get: { model.section }, set: { if let section = $0 { model.section = section } })) { section in
                 Label(section.title, systemImage: section.systemImage)
@@ -34,6 +35,13 @@ struct MainView: View {
             detail
                 .navigationTitle(Text(model.section.title))
                 .toolbar {
+                    if model.section == .deadlines {
+                        ToolbarItem {
+                            Button("Add deadline", systemImage: "plus") { model.newDeadline() }
+                                .keyboardShortcut("n")
+                                .help("Add deadline")
+                        }
+                    }
                     ToolbarItem {
                         Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh(asking: model.phase == .notAsked) } }
                             .keyboardShortcut("r")
@@ -47,6 +55,7 @@ struct MainView: View {
                 }
         }
         .frame(minWidth: 620, minHeight: 400)
+        .sheet(item: $model.deadlineDraft) { DeadlineForm(draft: $0, today: Calendar.autoupdatingCurrent.startOfDay(for: model.now)) }
         .onAppear { model.popoverOpened() }
     }
 
@@ -77,14 +86,24 @@ private struct DeadlinesView: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
-        if model.deadlines.isEmpty, model.unclearDeadlines.isEmpty, model.doneDeadlines.isEmpty {
-            ContentUnavailableView("No deadlines", systemImage: "calendar", description: Text("Dates that First Bell finds in important mail appear here."))
+        if model.deadlines.isEmpty, model.unclearDeadlines.isEmpty, model.missedDeadlines.isEmpty, model.doneDeadlines.isEmpty, !model.couldNotSave {
+            ContentUnavailableView {
+                Label("No deadlines", systemImage: "calendar")
+            } description: {
+                Text("Dates that First Bell finds in important mail appear here. You can also add your own.")
+            } actions: {
+                Button("Add deadline\u{2026}") { model.newDeadline() }
+            }
         } else {
             Page {
                 VStack(alignment: .leading, spacing: 22) {
+                    if model.couldNotSave {
+                        NoticeLine(systemImage: "exclamationmark.triangle", text: "Your last change could not be saved.")
+                    }
                     if model.keeperProblem != nil { KeeperNotice() }
                     if !model.deadlines.isEmpty { MailSection(title: "Open deadlines", mails: model.deadlines) }
                     if !model.unclearDeadlines.isEmpty { MailSection(title: "Date not clear", mails: model.unclearDeadlines) }
+                    if !model.missedDeadlines.isEmpty { MailSection(title: "Past", mails: model.missedDeadlines) }
                     if !model.doneDeadlines.isEmpty { MailSection(title: "Finished", mails: model.doneDeadlines) }
                 }
             }
@@ -93,6 +112,58 @@ private struct DeadlinesView: View {
 }
 
 private struct HistoryView: View {
+    @Environment(BellModel.self) private var model
+    @State private var query = ""
+    @State private var isSearching = false
+    @State private var archive: BriefArchive?
+
+    private var isQueryEmpty: Bool { query.allSatisfy(\.isWhitespace) }
+
+    var body: some View {
+        Group {
+            if isQueryEmpty || model.briefs.isEmpty { BriefList() } else { SearchResults(query: query, matches: archive?.matches(for: query) ?? []) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .searchable(text: $query, isPresented: $isSearching, placement: .toolbar, prompt: Text("Sender, subject or summary"))
+        .background {
+            Button("Search") { isSearching = true }
+                .keyboardShortcut("f")
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+        .onChange(of: isQueryEmpty) { _, isEmpty in archive = isEmpty ? nil : model.makeArchive() }
+        .onChange(of: model.briefs) { if archive != nil { archive = model.makeArchive() } }
+        .onChange(of: model.openBriefID) { query = "" }
+    }
+}
+
+private struct SearchResults: View {
+    let query: String
+    let matches: [BriefMatch]
+
+    var body: some View {
+        if matches.isEmpty {
+            ContentUnavailableView.search(text: query)
+        } else {
+            Page {
+                LazyVStack(alignment: .leading, spacing: 16) {
+                    SectionTitle(title: "\(matches.count) found")
+                    ForEach(matches) { match in
+                        VStack(alignment: .leading, spacing: 4) {
+                            BriefLine(entry: match.entry, showsSubject: true)
+                            Text(verbatim: "\(String(localized: match.kind.title)), \(match.date.formatted(.dateTime.day().month(.wide).year()))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .contain)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct BriefList: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
@@ -183,14 +254,20 @@ struct BriefBody: View {
 
 private struct BriefLine: View {
     let entry: BriefEntry
+    var showsSubject = false
     @Environment(BellModel.self) private var model
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.sender).font(.callout.weight(.semibold))
+                if !entry.sender.isEmpty { Text(entry.sender).font(.callout.weight(.semibold)) }
+                if showsSubject, let subject = entry.subject {
+                    Text(subject)
+                        .font(.callout.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(entry.text)
-                    .font(.callout)
+                    .font(entry.sender.isEmpty ? .callout.weight(.semibold) : .callout)
                     .fixedSize(horizontal: false, vertical: true)
                 if let original = entry.dueText {
                     Label(DueText.text(entry.due, original: original, isRelative: false), systemImage: "calendar")

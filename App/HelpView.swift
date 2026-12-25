@@ -18,20 +18,20 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: "important", title: "What counts as important", paragraphs: [
             "Mail from teachers, homework, exams and mail written directly to you counts as important. Receipts for submitted work, newsletters and promotions are skipped.",
-            role == .student
-                ? "If something is wrong, open the menu next to a mail. You can say that it is not important, or that the sender is a teacher. First Bell remembers it."
-                : "If something is wrong, open the menu next to a mail and say that it is not important. First Bell remembers it.",
+            role.correctionHelp,
             "Choose Student or Teacher Mode in Settings, General. In Settings, Mail you can say which school domain teachers use and which one students use.",
             "Nothing disappears. You find every skipped mail and the reason under Skipped."
         ]),
         HelpTopic(id: "deadlines", title: "Deadlines", paragraphs: [
             "First Bell shows a date only when it finds one in the mail. If the date is not clear, it shows the original words. Please check important dates in the mail itself.",
+            role.ownDeadlineHelp,
             "You can add a deadline to Reminders or Calendar from the menu next to a mail. If the date changes later, First Bell can update the reminder. An entry in Calendar stays as it is."
         ]),
         HelpTopic(id: "briefs", title: "Briefs and notifications", paragraphs: [
             "There is a morning, an after school and an evening brief. On Sunday evening you also get a weekly recap in History. You can change the times in Settings.",
             "First Bell has to be open to prepare a brief. If your Mac was asleep, you get only the latest one.",
-            "A brief with nothing new does not send a notification."
+            "A brief with nothing new does not send a notification.",
+            "To find something again, open History and type a name or a word in the search field. First Bell searches senders, subjects and summaries, not the full mails."
         ]),
         HelpTopic(id: "widget", title: "Widget", paragraphs: [
             "Right-click your desktop, choose Edit Widgets and search for First Bell. The widget shows your next deadline and the number of important mails today.",
@@ -50,6 +50,22 @@ struct HelpTopic: Identifiable {
             "Settings, Privacy shows where the data is. You can delete everything there."
         ])
     ] }
+}
+
+private extension SchoolRole {
+    var correctionHelp: LocalizedStringResource {
+        switch self {
+        case .student: "If something is wrong, open the menu next to a mail. You can say that it is not important, or that the sender is a teacher. First Bell remembers it."
+        case .teacher: "If something is wrong, open the menu next to a mail and say that it is not important. First Bell remembers it."
+        }
+    }
+
+    var ownDeadlineHelp: LocalizedStringResource {
+        switch self {
+        case .student: "If a teacher mentions homework only in class, add it yourself. In the First Bell window, open Deadlines and click the plus button. It appears in your briefs and in the widget like the others."
+        case .teacher: "You can add your own deadlines, for example for grades. In the First Bell window, open Deadlines and click the plus button. They appear in your briefs and in the widget like the others."
+        }
+    }
 }
 
 struct HelpView: View {

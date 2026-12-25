@@ -129,15 +129,22 @@ final class SetupTests: XCTestCase {
 
     func testWindowsPassTheAccessibilityAudit() throws {
         continueAfterFailure = true
-        for (window, ready) in [("--setup", "setup-next"), ("--help-window", "check-now"), ("--settings", "Privacy"), ("--history", "Help")] {
-            let app = launch(window)
+        for (window, ready) in [("--setup", "setup-next"), ("--help-window", "check-now"), ("--settings", "Privacy"), ("--history", "Help"), ("--deadlines", "Add deadline")] {
+            let app = launch(window, "--own-deadline")
             XCTAssertTrue(app.buttons[ready].firstMatch.waitForExistence(timeout: 10), window)
+            if window == "--deadlines" {
+                for title in ["Math worksheet", "Laura Bennett", "Google Classroom", "Return the library book"] {
+                    XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 10), title)
+                }
+            }
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.98)).hover()
             var findings: Set<String> = []
             let drawnByTheSystem: Set<XCUIElement.ElementType> = [.group, .other, .popUpButton]
             let systemTitles = ["First Bell Help", "Privacy", "Rules", "Today", "History", "Deadlines"]
             try app.performAccessibilityAudit { issue in
                 guard let element = issue.element else { return true }
                 let text = element.value as? String ?? element.label
+                if element.elementType == .menuButton, element.title.hasPrefix("Actions for") { return true }
                 if !drawnByTheSystem.contains(element.elementType), !systemTitles.contains(text) {
                     findings.insert("\(issue.compactDescription): \(text)")
                 }
@@ -158,5 +165,59 @@ final class SetupTests: XCTestCase {
         picture.name = "recap"
         picture.lifetime = .keepAlways
         add(picture)
+    }
+
+    private func choose(_ item: String, for title: String, in app: XCUIApplication) {
+        let menu = app.menuButtons.matching(NSPredicate(format: "title == %@", "Actions for \(title)")).firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5))
+        menu.click()
+        app.menuItems[item].firstMatch.click()
+    }
+
+    func testAddingChangingAndDeletingAnOwnDeadline() {
+        let app = launch("--deadlines", "--empty")
+        let add = app.toolbars.buttons["Add deadline"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.click()
+        let title = app.textFields["deadline-title"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["deadline-save"].isEnabled)
+        title.click()
+        title.typeText("Art poster")
+        let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        picture.name = "deadline-form"
+        picture.lifetime = .keepAlways
+        self.add(picture)
+        app.buttons["deadline-save"].click()
+        XCTAssertTrue(app.staticTexts["Art poster"].waitForExistence(timeout: 5))
+        choose("Edit\u{2026}", for: "Art poster", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.click()
+        title.typeKey("a", modifierFlags: .command)
+        title.typeText("Geography essay")
+        app.buttons["deadline-save"].click()
+        XCTAssertTrue(app.staticTexts["Geography essay"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Art poster"].exists)
+        app.descendants(matching: .any)["Mark as done"].firstMatch.click()
+        XCTAssertTrue(app.staticTexts["Finished"].waitForExistence(timeout: 5))
+        choose("Delete\u{2026}", for: "Geography essay", in: app)
+        XCTAssertTrue(app.buttons["deadline-delete"].waitForExistence(timeout: 5))
+        app.buttons["deadline-delete"].click()
+        XCTAssertTrue(app.staticTexts["Geography essay"].waitForNonExistence(timeout: 5))
+    }
+
+    func testSearchFindsMailInOldBriefs() {
+        let app = launch("--history")
+        XCTAssertTrue(app.staticTexts["Weekly recap"].firstMatch.waitForExistence(timeout: 10))
+        app.typeKey("f", modifierFlags: .command)
+        app.typeText("bennett")
+        XCTAssertTrue(app.staticTexts["Laura Bennett"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Weekly recap"].waitForNonExistence(timeout: 5))
+        let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        picture.name = "search"
+        picture.lifetime = .keepAlways
+        add(picture)
+        app.typeText(" zzz")
+        XCTAssertTrue(app.staticTexts["Laura Bennett"].firstMatch.waitForNonExistence(timeout: 5))
     }
 }

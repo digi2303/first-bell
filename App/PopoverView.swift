@@ -117,7 +117,9 @@ struct MailSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle(title: title)
-            ForEach(mails) { MailRow(mail: $0) }
+            ForEach(mails) { mail in
+                if mail.item.isOwnDeadline { OwnDeadlineRow(mail: mail) } else { MailRow(mail: mail) }
+            }
         }
     }
 }
@@ -249,6 +251,8 @@ private struct PopoverFooter: View {
                 Button("Deadlines") { model.show(.deadlines) }
                 Button("History") { model.show(.history) }
                 Button("Skipped mail") { model.show(.skipped) }
+                Divider()
+                Button("Add deadline\u{2026}") { model.newDeadline() }
                 Divider()
                 if !model.setup.isFinished {
                     Button("Finish setup") { model.openSetup() }

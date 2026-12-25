@@ -25,7 +25,7 @@ struct MailRow: View {
             Text(mail.item.sentence ?? mail.item.subject)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-                .help(mail.item.subject)
+                .help(showsSubject ? "" : mail.item.subject)
             if let deadline = mail.deadline { DeadlineLine(deadline: deadline) }
             if let event = DueText.event(mail.item) { EventLine(text: event) }
             if isChoosingRule { RulePicker(item: mail.item, isShown: $isChoosingRule) }
@@ -73,7 +73,7 @@ private struct MailActions: View {
     }
 }
 
-private struct KeeperButtons: View {
+struct KeeperButtons: View {
     let mail: MailWithDeadline
     let deadline: Deadline
     @Environment(BellModel.self) private var model
@@ -110,7 +110,7 @@ struct TeacherButton: View {
     }
 }
 
-private struct DeadlineLine: View {
+struct DeadlineLine: View {
     let deadline: Deadline
     @Environment(BellModel.self) private var model
 
@@ -131,9 +131,10 @@ private struct DeadlineLine: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
                     Image(systemName: "calendar")
+                        .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
                 }
                 .font(.callout.weight(.medium))
-                .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+                .foregroundStyle(isDone ? .secondary : .primary)
                 if isOverdue {
                     Text("Overdue")
                         .font(.caption.weight(.medium))

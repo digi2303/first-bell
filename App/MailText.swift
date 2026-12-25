@@ -19,6 +19,7 @@ extension MailKind {
         case .security: "Security notices"
         case .newsletter: "Newsletters and promotions"
         case .unclear: "Other mail"
+        case .ownDeadline: "Added by you"
         }
     }
 }
