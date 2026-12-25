@@ -3,69 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First Bell: your school mail, in short</title>
-<meta name="description" content="A free Mac app that reads your school mail in Apple Mail and shows only what matters, with the deadlines.">
+<title>First Bell: the school mail you actually need to read</title>
+<meta name="description" content="A free Mac app that picks homework, deadlines and important messages out of your school mail.">
+<meta name="theme-color" content="#17164f">
 <link rel="icon" href="images/icon.png">
 <link rel="stylesheet" href="style.css">
 <link rel="alternate" hreflang="tr" href="tr/">
 </head>
 <body>
-<header class="hero band">
-<div class="inner">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
 <nav class="bar" aria-label="Main">
-<a class="brand" href="#top"><img src="images/icon.png" alt="" width="36" height="36">First Bell</a>
-<a href="#install">Install</a>
-<a href="#questions">Questions</a>
-<a href="#privacy">Privacy</a>
-<a href="tr/" lang="tr">Türkçe</a>
+<a class="brand" href="./"><img src="images/icon.png" alt="" width="32" height="32">First Bell</a>
+<ul class="sections">
+<li><a href="#how">How it works</a></li>
+<li><a href="#install">Install</a></li>
+<li><a href="#privacy">Privacy</a></li>
+<li><a href="#questions">Questions</a></li>
+</ul>
+<a class="language" href="tr/" lang="tr" hreflang="tr">Türkçe</a>
+<a class="button small-button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">Download</a>
 </nav>
-<div class="stage" id="top">
-<div class="pitch">
-<h1>The school mail that matters, in one minute</h1>
-<p>First Bell reads the mail in Apple Mail and tells you what is important, one sentence each, with the deadline. It sits in the menu bar of your Mac and is free.</p>
-<a class="button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">Download for Mac</a>
-<p class="small">For macOS 14 or later, on Apple silicon and Intel. In English and Turkish.</p>
-</div>
-<div class="picture"><img src="images/popover-en.png" width="760" height="1140" alt="The First Bell window with two deadlines and two important mails from invented people"></div>
-</div>
-</div>
 </header>
-<main>
-<section class="band"><div class="inner">
-<h2>Three briefs that follow your school day</h2>
-<p class="lead">Each one starts with what you need at that hour. You can change the times or turn any of them off.</p>
+<main id="main">
+<section class="hero"><div class="inner stage">
+<div class="pitch">
+<h1>The school mail you actually need to read</h1>
+<p>First Bell goes through your inbox in Apple Mail and picks out homework, deadlines and messages from real people. It lives in your menu bar, and it’s free.</p>
+<a class="button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">Download for Mac</a>
+<p class="small">Works on macOS 14 or later, in English and Turkish.<br>The first launch takes one extra step. <a href="#install">See how</a></p>
+</div>
+<div class="picture"><img src="images/popover-en.png" width="760" height="1212" alt="First Bell in the menu bar, showing two deadlines and two important mails from invented people"></div>
+</div></section>
+<section class="band" id="how"><div class="inner">
+<h2>A quick brief, three times a day</h2>
+<p class="lead">Each one starts with what you need right then. Change the times, or turn off the ones you don’t want.</p>
 <ol class="day">
-<li class="morning"><time>07:15</time><h3>Morning</h3><p>What is due today, and the mail that came since last evening.</p></li>
-<li class="noon"><time>16:30</time><h3>After school</h3><p>New assignments and the mail of the day.</p></li>
-<li class="evening"><time>20:30</time><h3>Evening</h3><p>What is due tomorrow, and what is still open.</p></li>
+<li class="morning"><time>07:15</time><h3>Morning</h3><p>What’s due today, and what came in overnight.</p></li>
+<li class="noon"><time>16:30</time><h3>After school</h3><p>New homework and the day’s mail.</p></li>
+<li class="evening"><time>20:30</time><h3>Evening</h3><p>What’s due tomorrow, and what you haven’t finished yet.</p></li>
 </ol>
-<p class="note">On Sunday evening you also get a recap of the week. If there is nothing new, First Bell stays quiet.</p>
+<p class="note">On Sunday evenings you also get a look back at the week. If there’s nothing new, First Bell stays quiet.</p>
 </div></section>
-<section class="band"><div class="inner pair">
-<div><h2>What you see</h2><ul><li>Homework, exams and deadlines, found in English and Turkish mail</li><li>Mail that a teacher or another person wrote to you</li><li>New assignments, returned work and comments from your classes</li><li>A button to add a deadline to Reminders or Calendar</li><li>A widget with your next deadline</li></ul></div>
-<div><h2>What stays out of the way</h2><ul><li>Receipts such as “assignment submitted”</li><li>Newsletters and promotions</li><li>Anything you mark as not important</li><li>Nothing disappears without a trace: the Skipped list shows every mail and the reason</li></ul></div>
+<section class="band tinted"><div class="inner">
+<h2>Everything that’s due, in one list</h2>
+<div class="showcase">
+<img src="images/window-en.png" width="1500" height="1326" loading="lazy" alt="The First Bell window with a list of deadlines, one of them overdue">
+<ul class="points">
+<li><h3>It finds the dates</h3><p>Deadlines written in English or Turkish mail show up on their own.</p></li>
+<li><h3>Add your own</h3><p>Handy for homework your teacher only mentioned in class.</p></li>
+<li><h3>Check things off</h3><p>Or send a deadline to Reminders or Calendar.</p></li>
+<li><h3>Look something up</h3><p>Search your old briefs by sender, subject or summary.</p></li>
+</ul>
+</div>
 </div></section>
-<section class="band" id="install"><div class="inner">
-<h2>Install it in four steps</h2>
-<p class="lead">You need your mail account in Apple Mail. If Mail already shows your school mail, you are ready.</p>
-<ol class="steps"><li><div><h3>Drag it to Applications</h3><p>Open the downloaded file and drag First Bell onto the Applications folder.</p></div></li><li><div><h3>Open First Bell once</h3><p>Your Mac says it cannot check the app. Close the warning.</p></div></li><li><div><h3>Allow it in System Settings</h3><p>Open Privacy &amp; Security, scroll down and click Open Anyway. The button stays for about an hour.</p></div></li><li><div><h3>Enter your Mac password</h3><p>You only do this once. First Bell then helps you with the rest.</p></div></li></ol>
-<p class="note">Why the warning? Apple checks apps from developers who pay a yearly fee. First Bell is a free project and does not, so Apple has not checked it. The source code is public instead. If this makes you uncomfortable, it is fine not to install it.</p>
-<p class="note">On macOS 14 you can also hold Control, click First Bell in Applications, choose Open, and click Open again.</p>
+<section class="band"><div class="inner">
+<h2>The rest stays out of your way</h2>
+<ul class="points three">
+<li><h3>Less noise</h3><p>Newsletters, promotions and “assignment submitted” mail are left out. You can always see what was skipped, and why.</p></li>
+<li><h3>You have the last word</h3><p>If First Bell gets a mail wrong, tell it. It asks before it turns that into a rule.</p></li>
+<li><h3>For students and teachers</h3><p>Choose Student or Teacher Mode. If your school has separate addresses for the two, you can say which is which.</p></li>
+</ul>
+</div></section>
+<section class="band tinted" id="install"><div class="inner">
+<h2>How to install it</h2>
+<p class="lead">You need your school account in Apple Mail. If you already read your school mail there, you’re all set.</p>
+<ol class="steps">
+<li><div><h3>Drag it to Applications</h3><p>Open the file you downloaded and drag First Bell onto the Applications folder.</p></div></li>
+<li><div><h3>Open it once</h3><p>Your Mac will say it can’t check the app. Close that message.</p></div></li>
+<li><div><h3>Allow it</h3><p>Go to System Settings &gt; Privacy &amp; Security, scroll down and click Open Anyway. The button only stays for about an hour.</p></div></li>
+<li><div><h3>Type your Mac password</h3><p>You only do this once. First Bell walks you through the rest.</p></div></li>
+</ol>
+<div class="why">
+<h3>Why does my Mac warn me?</h3>
+<p>Apple checks apps from developers who pay a yearly fee. First Bell is a free project and I don’t pay that fee, so Apple hasn’t checked it. The code is public instead, and anyone can read it. If you’d rather not install it, that’s completely fine.</p>
+<p>On macOS 14 there’s a shorter way: hold Control, click First Bell in Applications, choose Open, then click Open again.</p>
+</div>
 </div></section>
 <section class="band private" id="privacy"><div class="inner pair">
-<div><h2>Your mail stays on your Mac</h2><p class="lead">There is no account and no server. The summaries are written on your Mac too.</p><p class="lead"><a href="https://github.com/digi2303/first-bell/blob/main/PRIVACY.md">Read the full privacy page</a></p></div>
-<div><ul><li>It only reads. It never sends, moves, deletes or marks mail.</li><li>It saves short summaries and dates, not the full text of your mail.</li><li>No ads, no analytics.</li><li>It goes online only to look for a new version of itself.</li><li>One button deletes everything it saved.</li></ul></div>
+<div><h2>Your mail stays on your Mac</h2><p class="lead">There’s no account to make and no server behind it. Even the summaries are written on your Mac.</p><p class="lead"><a href="https://github.com/digi2303/first-bell/blob/main/PRIVACY.md">Read the privacy page</a></p></div>
+<ul>
+<li>It only reads. It never sends, moves, deletes or marks your mail.</li>
+<li>It saves short summaries and dates, not your whole mail.</li>
+<li>No ads and no tracking.</li>
+<li>It only goes online to check for updates.</li>
+<li>One button deletes everything it saved.</li>
+</ul>
 </div></section>
-<section class="band" id="questions"><div class="inner">
+<section class="band" id="questions"><div class="inner narrow">
 <h2>Questions</h2>
-<div class="faq"><details><summary>Does it work with my school account?</summary><p>If the account works in Apple Mail, yes. Some schools do not allow that. In that case, ask the IT staff of your school. First Bell does not work around it.</p></details><details><summary>Do I need Apple Intelligence?</summary><p>No. With it, First Bell writes a short sentence for each mail. Without it, you see the first useful sentence of the mail. Deadlines are found either way.</p></details><details><summary>Can a summary be wrong?</summary><p>Yes. A small model on your Mac writes them. Open the mail when it matters. Dates are only shown if they are written in the mail.</p></details><details><summary>Does it have to stay open?</summary><p>Yes, briefs are prepared while First Bell is open. It can open by itself when you log in.</p></details><details><summary>Which Macs has it been tested on?</summary><p>On a Mac with Apple silicon and macOS 27. It is built for macOS 14 and Intel too, but nobody has confirmed it there yet. If something does not work, please report it.</p></details><details><summary>Is there an iPhone app?</summary><p>No. First Bell is only for the Mac.</p></details><details><summary>How do I remove it?</summary><p>In Settings, Privacy, choose Delete everything. Then quit First Bell and move it to the Trash.</p></details></div>
+<div class="faq">
+<details><summary>Will it work with my school account?</summary><p>If the account works in Apple Mail, yes. Some schools don’t allow that. If yours doesn’t, ask your school’s IT staff. First Bell won’t try to get around it.</p></details>
+<details><summary>Do I need Apple Intelligence?</summary><p>No. If your Mac has it, First Bell writes a short sentence for each mail. If not, you see the first useful sentence from the mail itself. Deadlines are found either way.</p></details>
+<details><summary>Can it get things wrong?</summary><p>Yes. The summaries come from a small model on your Mac, so open the mail when it matters. One click on it does that.</p></details>
+<details><summary>Does it have to stay open?</summary><p>Yes, it can only prepare your briefs while it’s running. It can start by itself when you turn on your Mac.</p></details>
+<details><summary>Which Macs has it been tested on?</summary><p>Only a Mac with Apple silicon and macOS 27 so far. It’s built for Intel and macOS 14 too, but nobody has confirmed it works there. If something breaks, please tell me.</p></details>
+<details><summary>Is there an iPhone app?</summary><p>No, only the Mac app.</p></details>
+<details><summary>How do I remove it?</summary><p>In First Bell, go to Settings &gt; Privacy and choose Delete everything. Then quit it and move it to the Trash.</p></details>
+</div>
+<div class="end"><h2>Give it a try</h2><a class="button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">Download for Mac</a></div>
 </div></section>
 </main>
 <footer><div class="inner">
-<a href="https://github.com/digi2303/first-bell">Source code</a>
-<a href="https://github.com/digi2303/first-bell/releases">All versions</a>
-<a href="https://github.com/digi2303/first-bell/issues">Report a problem</a>
-<p>First Bell is not connected to any school, to Google or to Apple. The people in the picture are invented.</p>
+<ul>
+<li><a href="https://github.com/digi2303/first-bell">Source code</a></li>
+<li><a href="https://github.com/digi2303/first-bell/releases">All versions</a></li>
+<li><a href="https://github.com/digi2303/first-bell/issues">Report a problem</a></li>
+</ul>
+<p>Made by digi. First Bell has nothing to do with any school, Google or Apple. The people in the pictures are made up.</p>
 </div></footer>
 </body>
 </html>

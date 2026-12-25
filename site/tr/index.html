@@ -3,69 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>First Bell: okul maillerin, kısaca</title>
-<meta name="description" content="Apple Mail’deki okul maillerini okuyan ve yalnızca önemli olanları son teslim tarihleriyle gösteren ücretsiz Mac uygulaması.">
+<title>First Bell: Okul maillerinden gerçekten okuman gerekenler</title>
+<meta name="description" content="Okul maillerindeki ödevleri, teslim tarihlerini ve önemli mesajları ayıklayan ücretsiz bir Mac uygulaması.">
+<meta name="theme-color" content="#17164f">
 <link rel="icon" href="../images/icon.png">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" hreflang="en" href="../">
 </head>
 <body>
-<header class="hero band">
-<div class="inner">
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="top">
 <nav class="bar" aria-label="Ana menü">
-<a class="brand" href="#top"><img src="../images/icon.png" alt="" width="36" height="36">First Bell</a>
-<a href="#install">Kurulum</a>
-<a href="#questions">Sorular</a>
-<a href="#privacy">Gizlilik</a>
-<a href="../" lang="en">English</a>
+<a class="brand" href="./"><img src="../images/icon.png" alt="" width="32" height="32">First Bell</a>
+<ul class="sections">
+<li><a href="#how">Nasıl çalışır?</a></li>
+<li><a href="#install">Kurulum</a></li>
+<li><a href="#privacy">Gizlilik</a></li>
+<li><a href="#questions">Sorular</a></li>
+</ul>
+<a class="language" href="../" lang="en" hreflang="en">English</a>
+<a class="button small-button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">İndir</a>
 </nav>
-<div class="stage" id="top">
-<div class="pitch">
-<h1>Önemli okul mailleri, bir dakikada</h1>
-<p>First Bell, Apple Mail’deki maillerini okur ve önemli olanları son teslim tarihiyle birlikte birer cümleyle söyler. Mac’inin menü çubuğunda durur ve ücretsizdir.</p>
-<a class="button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">Mac için indir</a>
-<p class="small">macOS 14 ve sonrası için, Apple çipli ve Intel Mac’lerde. Türkçe ve İngilizce.</p>
-</div>
-<div class="picture"><img src="../images/popover-tr.png" width="760" height="1140" alt="İki son teslim ve iki önemli mail gösteren First Bell penceresi, kişiler uydurmadır"></div>
-</div>
-</div>
 </header>
-<main>
-<section class="band"><div class="inner">
-<h2>Okul gününe uyan üç özet</h2>
-<p class="lead">Her biri o saatte işine yarayan şeyle başlar. Saatleri değiştirebilir, istediğini kapatabilirsin.</p>
+<main id="main">
+<section class="hero"><div class="inner stage">
+<div class="pitch">
+<h1>Okul maillerinden gerçekten okuman gerekenler</h1>
+<p>First Bell, Apple Mail’deki gelen kutuna bakıp ödevleri, teslim tarihlerini ve sana yazılan mailleri ayıklar. Menü çubuğunda durur, üstelik ücretsizdir.</p>
+<a class="button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">Mac için indir</a>
+<p class="small">macOS 14 ve sonrasında, Türkçe ve İngilizce çalışır.<br>İlk açılışta küçük bir adım daha var. <a href="#install">Nasıl yapılır?</a></p>
+</div>
+<div class="picture"><img src="../images/popover-tr.png" width="760" height="1242" alt="Menü çubuğunda açılan First Bell: iki teslim tarihi ve uydurma kişilerden iki önemli mail"></div>
+</div></section>
+<section class="band" id="how"><div class="inner">
+<h2>Günde üç kısa özet</h2>
+<p class="lead">Her özet, o saatte en çok işine yarayacak şeyle başlar. Saatleri değiştirebilir, istemediğini kapatabilirsin.</p>
 <ol class="day">
-<li class="morning"><time>07:15</time><h3>Sabah</h3><p>Bugün teslim edilecekler ve dün akşamdan beri gelen mailler.</p></li>
-<li class="noon"><time>16:30</time><h3>Okul çıkışı</h3><p>Yeni ödevler ve günün mailleri.</p></li>
-<li class="evening"><time>20:30</time><h3>Akşam</h3><p>Yarın teslim edilecekler ve hâlâ açık olanlar.</p></li>
+<li class="morning"><time>07:15</time><h3>Sabah</h3><p>Bugün teslim edeceklerin ve dün akşamdan beri gelen mailler.</p></li>
+<li class="noon"><time>16:30</time><h3>Okul çıkışı</h3><p>Yeni ödevler ve gün içinde gelen mailler.</p></li>
+<li class="evening"><time>20:30</time><h3>Akşam</h3><p>Yarın teslim edeceklerin ve henüz bitirmediklerin.</p></li>
 </ol>
-<p class="note">Pazar akşamı haftanın özeti de gelir. Yeni bir şey yoksa First Bell seni rahatsız etmez.</p>
+<p class="note">Pazar akşamları haftanın özeti de gelir. Yeni bir şey yoksa First Bell seni rahatsız etmez.</p>
 </div></section>
-<section class="band"><div class="inner pair">
-<div><h2>Neleri görürsün</h2><ul><li>Türkçe ve İngilizce maillerdeki ödevler, sınavlar ve son teslim tarihleri</li><li>Bir öğretmenin veya başka birinin sana yazdığı mailler</li><li>Derslerindeki yeni ödevler, geri verilen çalışmalar ve yorumlar</li><li>Son teslimi Anımsatıcılar’a veya Takvim’e ekleyen bir düğme</li><li>Sıradaki son teslimi gösteren bir araç takımı</li></ul></div>
-<div><h2>Neler araya girmez</h2><ul><li>“Ödev teslim edildi” gibi bilgilendirmeler</li><li>Bültenler ve reklamlar</li><li>Önemli değil diye işaretlediklerin</li><li>Hiçbir şey iz bırakmadan kaybolmaz: Atlananlar listesi her maili nedeniyle gösterir</li></ul></div>
+<section class="band tinted"><div class="inner">
+<h2>Teslim edeceğin her şey tek listede</h2>
+<div class="showcase">
+<img src="../images/window-tr.png" width="1500" height="1326" loading="lazy" alt="First Bell penceresindeki teslim tarihleri listesi, birinin tarihi geçmiş">
+<ul class="points">
+<li><h3>Tarihleri kendisi bulur</h3><p>Türkçe ve İngilizce maillerde yazan teslim tarihleri listeye kendiliğinden eklenir.</p></li>
+<li><h3>Sen de ekleyebilirsin</h3><p>Öğretmenin yalnızca derste söylediği ödevler için birebir.</p></li>
+<li><h3>Bitirdiğini işaretle</h3><p>İstersen teslim tarihini Anımsatıcılar’a veya Takvim’e de ekle.</p></li>
+<li><h3>Eskileri ara</h3><p>Geçmiş özetlerinde gönderene, konuya veya özete göre arama yap.</p></li>
+</ul>
+</div>
 </div></section>
-<section class="band" id="install"><div class="inner">
-<h2>Dört adımda kurulum</h2>
-<p class="lead">Mail hesabının Apple Mail’de ekli olması gerekir. Mail okul maillerini zaten gösteriyorsa hazırsın.</p>
-<ol class="steps"><li><div><h3>Uygulamalar’a sürükle</h3><p>İndirdiğin dosyayı aç ve First Bell’i Uygulamalar klasörünün üzerine sürükle.</p></div></li><li><div><h3>First Bell’i bir kez aç</h3><p>Mac’in uygulamayı denetleyemediğini söyler. Uyarıyı kapat.</p></div></li><li><div><h3>Sistem Ayarları’nda izin ver</h3><p>Gizlilik ve Güvenlik bölümünü aç, aşağı kaydır ve Yine de Aç’a tıkla. Düğme yaklaşık bir saat görünür.</p></div></li><li><div><h3>Mac parolanı gir</h3><p>Bunu yalnızca bir kez yaparsın. Gerisinde First Bell yardımcı olur.</p></div></li></ol>
-<p class="note">Bu uyarı neden çıkıyor? Apple, yıllık ücret ödeyen geliştiricilerin uygulamalarını denetler. First Bell ücretsiz bir proje olduğu için bunu yapmıyor, yani Apple onu denetlemedi. Bunun yerine kaynak kodu herkese açık. İçine sinmiyorsa kurmaman da gayet normal.</p>
-<p class="note">macOS 14’te Control tuşunu basılı tutup Uygulamalar’da First Bell’e tıklayabilir, Aç’ı seçip yeniden Aç’a tıklayabilirsin.</p>
+<section class="band"><div class="inner">
+<h2>Gerisi seni meşgul etmez</h2>
+<ul class="points three">
+<li><h3>Daha az kalabalık</h3><p>Bültenler, reklamlar ve “ödevin teslim edildi” mailleri atlanır. Neyin neden atlandığını istediğin zaman görebilirsin.</p></li>
+<li><h3>Son söz senin</h3><p>First Bell bir mailde yanılırsa söylemen yeterli. Bunu kurala dönüştürmeden önce sana sorar.</p></li>
+<li><h3>Öğrenciler ve öğretmenler için</h3><p>Öğrenci veya Öğretmen Modu’nu seç. Okulunda ikisinin mail adresleri farklıysa hangisinin kime ait olduğunu belirtebilirsin.</p></li>
+</ul>
+</div></section>
+<section class="band tinted" id="install"><div class="inner">
+<h2>Nasıl kurulur?</h2>
+<p class="lead">Okul hesabının Apple Mail’de ekli olması gerekir. Okul maillerini zaten orada okuyorsan hazırsın.</p>
+<ol class="steps">
+<li><div><h3>Uygulamalar’a sürükle</h3><p>İndirdiğin dosyayı aç ve First Bell’i Uygulamalar klasörünün üzerine bırak.</p></div></li>
+<li><div><h3>Bir kez aç</h3><p>Mac’in, uygulamayı denetleyemediğini söyleyecek. O mesajı kapat.</p></div></li>
+<li><div><h3>İzin ver</h3><p>Sistem Ayarları &gt; Gizlilik ve Güvenlik’e gir, aşağı kaydır ve Yine de Aç’a tıkla. Bu düğme yalnızca bir saat kadar görünür.</p></div></li>
+<li><div><h3>Mac parolanı yaz</h3><p>Bunu bir kez yapman yeterli. Gerisinde First Bell sana yol gösterir.</p></div></li>
+</ol>
+<div class="why">
+<h3>Mac’im neden uyarı veriyor?</h3>
+<p>Apple, yıllık ücret ödeyen geliştiricilerin uygulamalarını denetler. First Bell ücretsiz bir proje ve ben bu ücreti ödemiyorum, yani Apple uygulamayı denetlemedi. Bunun yerine kodu herkese açık, isteyen okuyabilir. İçine sinmiyorsa kurmaman da gayet normal.</p>
+<p>macOS 14’te daha kısa bir yol var: Control tuşunu basılı tutarak Uygulamalar’da First Bell’e tıkla, Aç’ı seç, sonra yeniden Aç’a tıkla.</p>
+</div>
 </div></section>
 <section class="band private" id="privacy"><div class="inner pair">
-<div><h2>Maillerin Mac’inde kalır</h2><p class="lead">Hesap yok, sunucu yok. Özetler de Mac’inde yazılır.</p><p class="lead"><a href="https://github.com/digi2303/first-bell/blob/main/PRIVACY.md#gizlilik">Gizlilik sayfasının tamamını oku</a></p></div>
-<div><ul><li>Yalnızca okur. Mail göndermez, taşımaz, silmez ve işaretlemez.</li><li>Maillerinin tam metnini değil, kısa özetleri ve tarihleri saklar.</li><li>Reklam yok, analiz yok.</li><li>İnternete yalnızca yeni sürümü var mı diye bakmak için bağlanır.</li><li>Tek bir düğme kaydettiği her şeyi siler.</li></ul></div>
+<div><h2>Maillerin Mac’inde kalır</h2><p class="lead">Üyelik yok, arkada çalışan bir sunucu da yok. Özetler bile senin Mac’inde yazılır.</p><p class="lead"><a href="https://github.com/digi2303/first-bell/blob/main/PRIVACY.md#gizlilik">Gizlilik sayfasını oku</a></p></div>
+<ul>
+<li>Yalnızca okur. Mail göndermez, taşımaz, silmez, okundu olarak işaretlemez.</li>
+<li>Maillerinin tamamını değil, kısa özetleri ve tarihleri kaydeder.</li>
+<li>Reklam yok, takip yok.</li>
+<li>İnternete yalnızca güncelleme var mı diye bakmak için bağlanır.</li>
+<li>Kaydettiği her şeyi tek düğmeyle silebilirsin.</li>
+</ul>
 </div></section>
-<section class="band" id="questions"><div class="inner">
+<section class="band" id="questions"><div class="inner narrow">
 <h2>Sorular</h2>
-<div class="faq"><details><summary>Okul hesabımla çalışır mı?</summary><p>Hesap Apple Mail’de çalışıyorsa evet. Bazı okullar buna izin vermez. Öyleyse okulunun bilgi işlem ekibine sor. First Bell bu engeli aşmaya çalışmaz.</p></details><details><summary>Apple Intelligence gerekli mi?</summary><p>Hayır. Varsa First Bell her mail için kısa bir cümle yazar. Yoksa mailin ilk işe yarar cümlesini görürsün. Son teslim tarihleri iki durumda da bulunur.</p></details><details><summary>Özet yanlış olabilir mi?</summary><p>Evet. Özetleri Mac’indeki küçük bir model yazar. Önemliyse maili aç. Tarihler yalnızca mailde yazıyorsa gösterilir.</p></details><details><summary>Açık kalması gerekiyor mu?</summary><p>Evet, özetler First Bell açıkken hazırlanır. Oturum açtığında kendiliğinden açılabilir.</p></details><details><summary>Hangi Mac’lerde denendi?</summary><p>Apple çipli ve macOS 27 yüklü bir Mac’te. macOS 14 ve Intel için de hazırlandı ama orada henüz kimse denemedi. Çalışmayan bir şey olursa lütfen bildir.</p></details><details><summary>iPhone uygulaması var mı?</summary><p>Hayır. First Bell yalnızca Mac içindir.</p></details><details><summary>Nasıl kaldırırım?</summary><p>Ayarlar, Gizlilik bölümünde Her şeyi sil’i seç. Sonra First Bell’den çık ve onu Çöp Sepeti’ne taşı.</p></details></div>
+<div class="faq">
+<details><summary>Okul hesabımla çalışır mı?</summary><p>Hesabın Apple Mail’de çalışıyorsa evet. Bazı okullar buna izin vermiyor. Seninki de öyleyse okulunun bilgi işlem ekibine sor. First Bell bu engeli aşmaya çalışmaz.</p></details>
+<details><summary>Apple Intelligence gerekli mi?</summary><p>Hayır. Mac’inde varsa First Bell her mail için kısa bir cümle yazar. Yoksa mailin içinden işe yarar ilk cümleyi gösterir. Teslim tarihlerini iki durumda da bulur.</p></details>
+<details><summary>Yanılabilir mi?</summary><p>Evet. Özetleri Mac’indeki küçük bir model yazıyor, o yüzden önemli bir şeyse maili aç. Üzerine tıklaman yeterli.</p></details>
+<details><summary>Sürekli açık mı kalmalı?</summary><p>Evet, özetleri ancak açıkken hazırlayabilir. İstersen Mac’ini açtığında kendiliğinden başlar.</p></details>
+<details><summary>Hangi Mac’lerde denendi?</summary><p>Şimdilik yalnızca Apple çipli ve macOS 27 yüklü bir Mac’te. Intel ve macOS 14 için de hazırlandı ama orada çalıştığını henüz kimse doğrulamadı. Bir sorun çıkarsa lütfen haber ver.</p></details>
+<details><summary>iPhone uygulaması var mı?</summary><p>Hayır, yalnızca Mac uygulaması var.</p></details>
+<details><summary>Nasıl kaldırırım?</summary><p>First Bell’de Ayarlar &gt; Gizlilik’e girip Her şeyi sil’i seç. Sonra uygulamadan çık ve onu Çöp Sepeti’ne taşı.</p></details>
+</div>
+<div class="end"><h2>Bir dene</h2><a class="button" href="https://github.com/digi2303/first-bell/releases/latest/download/First-Bell.dmg">Mac için indir</a></div>
 </div></section>
 </main>
 <footer><div class="inner">
-<a href="https://github.com/digi2303/first-bell">Kaynak kodu</a>
-<a href="https://github.com/digi2303/first-bell/releases">Tüm sürümler</a>
-<a href="https://github.com/digi2303/first-bell/issues">Sorun bildir</a>
-<p>First Bell’in hiçbir okulla, Google veya Apple ile bağlantısı yoktur. Görseldeki kişiler uydurmadır.</p>
+<ul>
+<li><a href="https://github.com/digi2303/first-bell">Kaynak kodu</a></li>
+<li><a href="https://github.com/digi2303/first-bell/releases">Tüm sürümler</a></li>
+<li><a href="https://github.com/digi2303/first-bell/issues">Sorun bildir</a></li>
+</ul>
+<p>Geliştiren: digi. First Bell’in hiçbir okulla, Google’la veya Apple’la bağlantısı yoktur. Görsellerdeki kişiler uydurmadır.</p>
 </div></footer>
 </body>
 </html>
