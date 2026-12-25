@@ -1180,7 +1180,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First Bell gönderenleri, konuları, kısa özetleri, tarihleri, kurallarını ve özetlerini kaydeder. Maillerinin tam metnini kaydetmez ve bunların hiçbirini göndermez. Uygulama internete yalnızca güncelleme aramak için bağlanır."
+            "value" : "First Bell gönderenleri, konuları, kısa özetleri, tarihleri, kurallarını ve günlük özetlerini kaydeder. Maillerinin tam metnini kaydetmez ve bunların hiçbirini göndermez. Uygulama internete yalnızca güncelleme aramak için bağlanır."
           }
         }
       }
@@ -3199,7 +3199,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güncellediğinde ayarların, mail kuralların ve özetlerin kalır."
+            "value" : "Güncellediğinde ayarların, mail kuralların ve günlük özetlerin kalır."
           }
         }
       }
