@@ -74,6 +74,7 @@ struct PopoverContent: View {
             }
             if model.keeperProblem != nil { KeeperNotice() }
             if model.offersNotifications { NotificationOffer() }
+            if let version = model.updater.availableVersion { UpdateNotice(version: version) }
             if model.board.isEmpty {
                 if model.phase == .ready { CalmView() }
                 if model.phase == .starting { LoadingView() }
@@ -82,6 +83,19 @@ struct PopoverContent: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct UpdateNotice: View {
+    let version: String
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        HStack {
+            Label("First Bell \(version) is available", systemImage: "arrow.down.circle")
+            Spacer()
+            Button("Show") { model.updater.check() }
+        }
     }
 }
 

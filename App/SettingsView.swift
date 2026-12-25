@@ -65,6 +65,16 @@ private struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
             }
             Section {
+                Toggle("Check for updates automatically", isOn: Binding(get: { model.updater.checksAutomatically }, set: { model.updater.setChecksAutomatically($0) }))
+                    .disabled(model.isDemo)
+                LabeledContent("Version \(model.appVersion)") {
+                    Button("Check Now") { model.updater.check() }
+                        .disabled(!model.updater.canCheck)
+                }
+            } header: {
+                Text("Updates")
+            }
+            Section {
                 BriefToggle(title: "Mark as done", preference: \.offersDone)
                 BriefToggle(title: "Add to Reminders", preference: \.offersReminders)
                 BriefToggle(title: "Add to Calendar", preference: \.offersCalendar)

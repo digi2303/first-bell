@@ -36,6 +36,10 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FirstBellSource</key>
+	<string>$(FIRSTBELL_SOURCE)</string>
+	<key>FirstBellWebsite</key>
+	<string>$(FIRSTBELL_WEBSITE)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSUIElement</key>
@@ -46,5 +50,13 @@
 	<string>First Bell adds a deadline to Calendar when you click Add to Calendar.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>First Bell adds a deadline to Reminders when you click Add to Reminders.</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>$(FIRSTBELL_FEED)</string>
+	<key>SUPublicEDKey</key>
+	<string>$(FIRSTBELL_UPDATE_KEY)</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

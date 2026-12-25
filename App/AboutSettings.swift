@@ -7,7 +7,7 @@ struct PrivacySettings: View {
     var body: some View {
         Form {
             Section {
-                Text("First Bell saves senders, subjects, short summaries, dates, your rules and your briefs. It does not save the full text of your mail, and it does not send anything.")
+                Text("First Bell saves senders, subjects, short summaries, dates, your rules and your briefs. It does not save the full text of your mail, and it does not send any of it. The app only connects to the internet to look for updates.")
                     .fixedSize(horizontal: false, vertical: true)
                 LabeledContent("Saved on this Mac") {
                     Button("Show in Finder") { model.showDataFolder() }.disabled(model.isDemo)
@@ -43,7 +43,6 @@ struct PrivacySettings: View {
 }
 
 struct AboutSettings: View {
-    @State private var showsLicense = false
     @Environment(BellModel.self) private var model
 
     var body: some View {
@@ -57,34 +56,41 @@ struct AboutSettings: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "First Bell").font(.title2.weight(.semibold))
                         Text("Version \(model.appVersion)").foregroundStyle(.secondary)
-                        Text("Made by \("digi")").foregroundStyle(.secondary)
+                        Text("Made by \("Ege Kahveci")").foregroundStyle(.secondary)
                     }
                 }
                 Text("First Bell is not connected to any school or to Apple.")
                     .foregroundStyle(.secondary)
+                if let website = WebAddress.website { Link("Website", destination: website) }
+                if let source = WebAddress.source { Link("Source code", destination: source) }
             }
             Section {
-                DisclosureGroup(isExpanded: $showsLicense) {
-                    Text(verbatim: Self.databaseLicense)
-                        .font(.callout)
-                        .textSelection(.enabled)
-                } label: {
-                    Text(verbatim: "GRDB.swift").togglesOnClick($showsLicense)
-                }
+                LicenseRow(name: "GRDB.swift", file: "GRDB")
+                LicenseRow(name: "Sparkle", file: "Sparkle")
             } header: {
                 Text("Open source software used")
             }
         }
         .formStyle(.grouped)
     }
+}
 
-    private static let databaseLicense = """
-    Copyright (C) 2015-2025 Gwendal Roué
+private struct LicenseRow: View {
+    let name: String
+    let file: String
+    @State private var isOpen = false
 
-    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+    private var text: String {
+        Bundle.main.url(forResource: file, withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    }
 
-    The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-    """
+    var body: some View {
+        DisclosureGroup(isExpanded: $isOpen) {
+            Text(verbatim: text)
+                .font(.callout)
+                .textSelection(.enabled)
+        } label: {
+            Text(verbatim: name).togglesOnClick($isOpen)
+        }
+    }
 }

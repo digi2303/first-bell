@@ -33,6 +33,10 @@ struct FirstBellApp: App {
         }
         .defaultSize(width: 620, height: 640)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates\u{2026}") { model.updater.check() }
+                    .disabled(!model.updater.canCheck)
+            }
             CommandGroup(replacing: .help) {
                 Button("First Bell Help") { model.openHelp() }
                     .keyboardShortcut("?")

@@ -10,6 +10,9 @@ configFiles:
 packages:
   BellKit:
     path: BellKit
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.1
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -31,6 +34,7 @@ targets:
     sources: [App]
     dependencies:
       - target: FirstBellWidget
+      - package: Sparkle
       - package: BellKit
         product: BellGlance
       - package: BellKit
@@ -53,6 +57,12 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleLocalizations: [en, tr]
+        FirstBellWebsite: "$(FIRSTBELL_WEBSITE)"
+        FirstBellSource: "$(FIRSTBELL_SOURCE)"
+        SUFeedURL: "$(FIRSTBELL_FEED)"
+        SUPublicEDKey: "$(FIRSTBELL_UPDATE_KEY)"
+        SUEnableAutomaticChecks: true
+        SUVerifyUpdateBeforeExtraction: true
         CFBundleURLTypes:
           - CFBundleURLName: com.digi.firstbell
             CFBundleURLSchemes: [firstbell]

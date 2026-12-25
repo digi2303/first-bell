@@ -37,6 +37,10 @@ struct HelpTopic: Identifiable {
             "If your Mac supports Apple Intelligence, it writes the sentences on this Mac. Otherwise First Bell shows the first useful sentence of the mail.",
             "A written summary can be wrong. Open the mail when it matters."
         ]),
+        HelpTopic(id: "updates", title: "Updates", paragraphs: [
+            "First Bell looks for a new version once a day and asks before it installs anything. You can turn this off in Settings, General.",
+            "Your settings, mail rules and briefs stay when you update."
+        ]),
         HelpTopic(id: "privacy", title: "Privacy", paragraphs: [
             "Your mail stays on this Mac. First Bell saves short summaries, senders, subjects and dates, but not the full text of your mail.",
             "Settings, Privacy shows where the data is. You can delete everything there."

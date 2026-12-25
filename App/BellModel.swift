@@ -76,6 +76,7 @@ final class BellModel {
     let keeper: any TaskKeeper
     private var openWindow: ((String) -> Void)?
     private var waitingWindow: String?
+    let updater = Updater()
     private var hasOfferedSetup = false
     private let glanceFile = GlanceFile(folder: dataFolder.appending(path: GlanceFile.folderName))
     private var lastGlance: Glance?
@@ -101,6 +102,7 @@ final class BellModel {
         let model = BellModel(
             store: try? BellStore(folder: dataFolder), provider: AppleMailProvider(), summaries: SummaryService(), notifier: Notifier(), keeper: AppleTaskKeeper()
         )
+        model.updater.start()
         model.start()
         return model
     }
