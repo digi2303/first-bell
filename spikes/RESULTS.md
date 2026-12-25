@@ -10,7 +10,7 @@ Measured on 25 December 2026 on one Mac: Apple M4, 16 GB, macOS 27.3, Xcode 27.3
 | 4 | Generated and signed Shortcut | Works on the Mac. Not tested on an iPhone |
 | 5 | Permission after an update | Survives with the self-signed certificate |
 | 6 | Universal app for macOS 14 | Builds, runs on Apple silicon and under Rosetta. Not run on macOS 14 |
-| 7 | Widget without a Team ID | Open. Writing works without a prompt, the restart test is still missing |
+| 7 | Widget without a Team ID | Almost. Data, restart and update work without a prompt, the widget has not been seen on a desktop yet |
 
 ## 1. Apple Mail
 
@@ -135,7 +135,14 @@ Tested with a throwaway certificate, `First Bell Probe Test`, in its own keychai
 - The app could write into the container of its own widget, on four launches and two builds, with no window. As a control, the container of another app was refused.
 - Apple's documentation says apps that are not sandboxed get asked each time they open another app's container. The widget's own app seems to be treated differently on macOS 27.3. This is not documented, so older versions may ask.
 - A second way is built in: the widget has read-only access to one folder of the app in Application Support. It does not touch a protected container at all.
-- Still open: the widget has not been placed on the desktop, and the restart and the update after it are not tested. Until then it has not passed.
+- After a restart of the Mac the test app wrote to both places again, with no window.
+- First Bell uses the second way. The app writes `Widget/glance.json`, the widget can only read that folder.
+- A small program signed with the exact permissions of the widget could read that file. It could not list the main folder, read the database or write anything.
+- After installing a second build over the first, the app wrote the file again, the read still worked and no permission window appeared.
+- The file holds dates, times of important mails, the time of the last check and the language. Mail subjects are added only if the setting is on. A test checks this.
+- Clicking opens the deadlines, tested through the link `firstbell://deadlines` with the app open and closed.
+- Pictures of all states were made from the same view code in English and Turkish, light and dark. Xcode without a window cannot show widget previews.
+- Still open: the real widget on a real desktop. It needs a person, because the widget gallery cannot be controlled by a tool. Restart and update should be looked at once more with the widget in place.
 
 ## 8. Phase 1 checks (25 December 2026)
 

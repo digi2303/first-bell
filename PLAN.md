@@ -46,7 +46,7 @@ On 25 December 2026 digi moved health out of version 1. The iPhone Shortcut and 
 - Setup window, Help window, "Check my setup", Settings, all without health or iPhone steps
 - Turkish, accessibility
 - App icon (done early, on 25 December 2026)
-- Widget, only if Phase 0 approves it. Not built: the restart test from Phase 0 is still open
+- Widget, only if Phase 0 approves it. Built and installed, waiting for a look on a real desktop
 
 Built on 25 December 2026, waiting for the design review. Checks are in `spikes/RESULTS.md`, section 10.
 
@@ -63,7 +63,7 @@ Built on 25 December 2026, waiting for the design review. Checks are in `spikes/
 | Mail is slow right after it starts | Bodies can time out during the first brief | Phase 1: details first, bodies later, retries |
 | Read status on the mail server | Checked only in Mail on the Mac so far | Phase 1: compare with webmail |
 | Turkish quality of the on-device model | Half of the audience | Phase 1: larger test set, sentences checked in code |
-| Widget without a Team ID | Moves to version 2 if it asks again after a restart or update | Restart test at the end of Phase 0 |
+| Widget without a Team ID | Moves to version 2 if it asks again after a restart or update | Built with a read-only folder. Look at it on the desktop, then after a restart and an update |
 | Sparkle and Open Anyway with a self-signed app | Updates could lose permissions or ask again | Phase 5 |
 | Only one macOS version and one Apple silicon Mac at hand | macOS 14 and Intel behavior can be built and partly run, but not proven | Rosetta, a macOS 14 virtual machine or a borrowed Mac before release |
 | Classroom mail wording is not documented | Receipt rules need real samples | Start of Phase 1 |
