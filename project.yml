@@ -53,13 +53,28 @@ targets:
         NSAppleEventsUsageDescription: First Bell reads your recent mail in Apple Mail to show what is important. It never sends, changes or deletes mail.
         NSRemindersFullAccessUsageDescription: First Bell adds a deadline to Reminders when you click Add to Reminders.
         NSCalendarsWriteOnlyAccessUsageDescription: First Bell adds a deadline to Calendar when you click Add to Calendar.
+  FirstBellUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [AppTests]
+    dependencies:
+      - target: FirstBell
+    settings:
+      base:
+        PRODUCT_NAME: FirstBellUITests
+        PRODUCT_BUNDLE_IDENTIFIER: com.digi.firstbell.uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   FirstBell:
     build:
       targets:
         FirstBell: all
+        FirstBellUITests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets: [FirstBellUITests]
   FirstBell Release:
     build:
       targets:

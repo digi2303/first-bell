@@ -1,0 +1,145 @@
+import XCTest
+
+@MainActor
+final class SetupTests: XCTestCase {
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
+
+    private func launch(_ arguments: String..., language: String = "en") -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["--demo", "--plain", "-AppleLanguages", "(\(language))", "-ApplePersistenceIgnoreState", "YES"] + arguments
+        app.launch()
+        return app
+    }
+
+    private func value(of step: String, in app: XCUIApplication) -> String? {
+        app.buttons["step-\(step)"].value as? String
+    }
+
+    private func waitForDone(_ step: String, in app: XCUIApplication) {
+        let done = expectation(for: NSPredicate(format: "value == 'Done'"), evaluatedWith: app.buttons["step-\(step)"])
+        wait(for: [done], timeout: 10)
+    }
+
+    func testConnectingMailBuildsTheFirstBrief() {
+        let app = launch("--setup")
+        XCTAssertTrue(app.staticTexts["Welcome to First Bell"].waitForExistence(timeout: 10))
+        app.buttons["setup-next"].click()
+        XCTAssertTrue(app.buttons["Connect Mail"].waitForExistence(timeout: 5))
+        XCTAssertEqual(value(of: "mail", in: app), "Not done yet")
+        app.buttons["Connect Mail"].click()
+        waitForDone("mail", in: app)
+        app.buttons["setup-next"].click()
+        waitForDone("firstBrief", in: app)
+        XCTAssertTrue(app.staticTexts["Laura Bennett"].exists)
+        app.buttons["setup-next"].click()
+        XCTAssertTrue(app.buttons["setup-finish"].waitForExistence(timeout: 5))
+        app.buttons["setup-finish"].click()
+        XCTAssertTrue(app.staticTexts["Lab report"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["setup-finish"].exists)
+    }
+
+    func testSkippingEverythingLeavesStepsOpen() {
+        let app = launch("--setup")
+        XCTAssertTrue(app.staticTexts["Welcome to First Bell"].waitForExistence(timeout: 10))
+        for _ in 0..<3 { app.buttons["setup-next"].click() }
+        XCTAssertTrue(app.buttons["setup-finish"].waitForExistence(timeout: 5))
+        for step in ["mail", "firstBrief", "extras"] { XCTAssertEqual(value(of: step, in: app), "Not done yet") }
+        app.buttons["step-firstBrief"].click()
+        XCTAssertTrue(app.staticTexts["First Bell needs your mail to prepare a brief."].waitForExistence(timeout: 5))
+    }
+
+    func testRefusedPermissionOffersSystemSettings() {
+        let app = launch("--setup", "--denied")
+        XCTAssertTrue(app.staticTexts["Welcome to First Bell"].waitForExistence(timeout: 10))
+        app.buttons["setup-next"].click()
+        app.buttons["Connect Mail"].click()
+        XCTAssertTrue(app.buttons["Open System Settings"].waitForExistence(timeout: 10))
+        XCTAssertEqual(value(of: "mail", in: app), "Not done yet")
+        XCTAssertTrue(app.buttons["setup-next"].isEnabled)
+    }
+
+    func testCheckMySetupShowsEveryPart() {
+        let app = launch("--help-window")
+        XCTAssertTrue(app.buttons["check-now"].waitForExistence(timeout: 10))
+        app.buttons["check-now"].click()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "value CONTAINS 'First Bell can read Mail.' OR label CONTAINS 'First Bell can read Mail.'")).firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Check again"].waitForExistence(timeout: 5))
+    }
+
+    func testCheckWorksWhileMailIsBeingRead() {
+        let app = launch("--help-window", "--slow")
+        XCTAssertTrue(app.buttons["check-now"].waitForExistence(timeout: 10))
+        app.buttons["check-now"].click()
+        XCTAssertTrue(app.buttons["Check again"].waitForExistence(timeout: 25))
+    }
+
+    func testDeletingEverythingStartsSetupAgain() {
+        let app = launch("--settings")
+        XCTAssertTrue(app.buttons["Privacy"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Privacy"].firstMatch.click()
+        app.buttons["Delete\u{2026}"].firstMatch.click()
+        let confirm = app.sheets.buttons["Delete everything"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.click()
+        XCTAssertTrue(app.staticTexts["Welcome to First Bell"].waitForExistence(timeout: 10))
+        XCTAssertEqual(value(of: "mail", in: app), "Not done yet")
+        XCTAssertEqual(value(of: "firstBrief", in: app), "Not done yet")
+    }
+
+    func testAllSettingsTabsAreReachable() {
+        for (language, tabs) in [
+            ("en", ["General", "Mail", "School alerts", "Rules", "Briefs", "Privacy", "About"]),
+            ("tr", ["Genel", "Mail", "Okul bildirimleri", "Kurallar", "G\u{00FC}nl\u{00FC}k \u{00F6}zetler", "Gizlilik", "Hakk\u{0131}nda"])
+        ] {
+            let app = launch("--settings", language: language)
+            XCTAssertTrue(app.buttons[tabs[0]].firstMatch.waitForExistence(timeout: 10))
+            for tab in tabs {
+                let button = app.buttons[tab].firstMatch
+                XCTAssertTrue(button.exists, "\(tab) is missing")
+                XCTAssertTrue(app.windows.firstMatch.frame.contains(button.frame), "\(tab) is cut off")
+                button.click()
+                XCTAssertTrue(app.windows[tab].waitForExistence(timeout: 5), "\(tab) does not open")
+                let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+                picture.name = "settings-\(language)-\(tab)"
+                picture.lifetime = .keepAlways
+                add(picture)
+            }
+            app.terminate()
+        }
+    }
+
+    func testWindowsPassTheAccessibilityAudit() throws {
+        continueAfterFailure = true
+        for (window, ready) in [("--setup", "setup-next"), ("--help-window", "check-now"), ("--settings", "Privacy"), ("--history", "Help")] {
+            let app = launch(window)
+            XCTAssertTrue(app.buttons[ready].firstMatch.waitForExistence(timeout: 10), window)
+            var findings: Set<String> = []
+            let drawnByTheSystem: Set<XCUIElement.ElementType> = [.group, .other, .popUpButton]
+            let systemTitles = ["First Bell Help", "Privacy", "History", "Deadlines"]
+            try app.performAccessibilityAudit { issue in
+                guard let element = issue.element else { return true }
+                let text = element.value as? String ?? element.label
+                if !drawnByTheSystem.contains(element.elementType), !systemTitles.contains(text) {
+                    findings.insert("\(issue.compactDescription): \(text)")
+                }
+                return true
+            }
+            XCTAssertEqual(findings.sorted(), [], window)
+            app.terminate()
+        }
+    }
+
+    func testWeeklyRecapOpensInHistory() {
+        let app = launch("--history", language: "tr")
+        let recap = app.staticTexts["Haftal\u{0131}k \u{00F6}zet"].firstMatch
+        XCTAssertTrue(recap.waitForExistence(timeout: 10))
+        recap.click()
+        XCTAssertTrue(app.staticTexts["Haftan\u{0131}n \u{00F6}nemli mailleri"].waitForExistence(timeout: 5))
+        let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        picture.name = "recap"
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+}
