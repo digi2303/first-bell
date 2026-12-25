@@ -9,6 +9,7 @@ A free Mac app for students and teachers. It reads your recent mail in Apple Mai
 - Sits in the menu bar and prepares a morning, an after school and an evening brief, plus a weekly recap on Sunday.
 - Finds deadlines in English and Turkish mail. You can add them to Reminders or Calendar with a click.
 - Skips receipts such as "assignment submitted", newsletters and promotions. The Skipped list shows every mail it left out and why.
+- Has a Student and a Teacher Mode, and knows which school domain belongs to teachers if you tell it.
 - Has a small and a medium widget with your next deadline.
 - Never sends, moves, deletes or marks mail. It only reads.
 

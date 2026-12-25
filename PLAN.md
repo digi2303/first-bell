@@ -58,6 +58,13 @@ Built on 25 December 2026, waiting for the design review. Checks are in `spikes/
 
 Built on 25 December 2026. Nothing is published. Checks are in `spikes/RESULTS.md`, section 11. The clean account is still to do.
 
+### After 1.0: modes
+
+- Student and Teacher Mode. Teachers cannot mark someone as their teacher
+- Each school domain can be for everyone, for teachers or for students. No school is named in the app
+- The parent of a school address is suggested too, so a student at `my.lakeside.example` is asked about `lakeside.example`
+- The own address suggests a mode. The person decides
+
 ## Open risks
 
 | Risk | Why it matters | How it gets settled |
