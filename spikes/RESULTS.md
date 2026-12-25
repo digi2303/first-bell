@@ -157,3 +157,13 @@ Run with the real mail module inside the probe app. Only counts and times were r
 - Mail sent through a Google group showed the group as sender. The headers that Mail returns for such mail have no From line, but they do name the original sender. After the fix, 11 mails came from 11 people instead of 6 addresses.
 - The app used no measurable CPU time in 8 idle seconds.
 - Not tested yet: a real notification and a click on it, adding to Reminders and Calendar, launch at login, and waking from sleep.
+
+## 10. Phase 4 checks (25 December 2026)
+
+- 103 package tests and 9 tests in the real windows passed. The window tests use invented mail and cover connecting Mail, skipping every step, a refused permission, the setup check, deleting everything, all settings tabs in both languages, and the weekly recap.
+- Apple's accessibility audit found nothing in the texts and buttons of First Bell. The test ignores four system titles and plain containers and menus, because macOS draws them.
+- The first run showed that two mail checks at the same time could wait for each other forever. This is fixed and has its own test.
+- All texts have a Turkish version. Setup, Help, History and all settings tabs were looked at in Turkish and nothing was cut off.
+- The Release build was installed over the used version. All 14 mails, 2 deadlines and 4 accounts were kept, and the next mail check had no failed account.
+- Not tested: using the app with VoiceOver by ear, with the keyboard only or with larger text, changing the language in the installed app, and "Delete everything" on real data.
+- Still open from Phase 2: a real notification and a click on it, Reminders, Calendar, launch at login, and waking from sleep.

@@ -46,7 +46,9 @@ On 25 December 2026 digi moved health out of version 1. The iPhone Shortcut and 
 - Setup window, Help window, "Check my setup", Settings, all without health or iPhone steps
 - Turkish, accessibility
 - App icon (done early, on 25 December 2026)
-- Widget, only if Phase 0 approves it
+- Widget, only if Phase 0 approves it. Not built: the restart test from Phase 0 is still open
+
+Built on 25 December 2026, waiting for the design review. Checks are in `spikes/RESULTS.md`, section 10.
 
 ### Phase 5: release
 
