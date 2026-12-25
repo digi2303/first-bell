@@ -14,6 +14,17 @@ struct SenderTests {
         #expect(sender == ResolvedSender(name: "Elif Demir", address: "elif@lakeside.example", groupAddress: group))
     }
 
+    @Test func findsThePersonWhenTheNameIsEncoded() {
+        let sender = resolve("=?UTF-8?Q?=27M=C3=BCge=27_via_All?=", "Mailing-list: list all@lakeside.example; contact all+owners@lakeside.example\nX-Original-Sender: muge@lakeside.example")
+        #expect(sender.address == "muge@lakeside.example" && sender.groupAddress == group)
+    }
+
+    @Test func aKnownPersonKeepsTheGroup() {
+        let headers = MailHeaders("Mailing-list: list all@lakeside.example; contact all+owners@lakeside.example\nX-Original-Sender: elif@staff.lakeside.example")
+        let sender = SenderResolver.resolve(name: "Elif", address: "elif@staff.lakeside.example", headers: headers)
+        #expect(sender == ResolvedSender(name: "Elif", address: "elif@staff.lakeside.example", groupAddress: group))
+    }
+
     @Test func doesNotBelieveAForeignAddress() {
         let sender = resolve("Elif Demir' via Lakeside All", "List-ID: <all.lakeside.example>\nX-Original-Sender: someone@else.example")
         #expect(sender == ResolvedSender(name: "Elif Demir", address: group, groupAddress: nil))

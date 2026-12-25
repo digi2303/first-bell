@@ -57,6 +57,11 @@ public struct BriefPreferences: Codable, Equatable, Sendable {
 public struct BriefOccurrence: Equatable, Sendable {
     public var kind: BriefKind
     public var date: Date
+
+    public init(kind: BriefKind, date: Date) {
+        self.kind = kind
+        self.date = date
+    }
 }
 
 public struct BriefSchedule: Sendable {

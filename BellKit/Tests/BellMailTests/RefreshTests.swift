@@ -223,10 +223,12 @@ struct RefreshTests {
         #expect(try setup.store.snapshot().visible.first?.deadline?.doneAt == monday)
     }
 
-    @Test func aQuietRefreshLeavesMailClosed() async throws {
-        let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]], change: { $0.access = .mailClosed })
-        #expect(await setup.refresher.refresh(opensMail: false) == .mailClosed)
-        #expect(try setup.store.snapshot().visible.isEmpty)
+    @Test func groupMailBelongsToThePerson() async throws {
+        let headers = "Mailing-list: list all@lakeside.example; contact all+owners@lakeside.example\nList-ID: <all.lakeside.example>\nX-Original-Sender: elif@staff.lakeside.example"
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1, sender: "\"'Elif Demir' via All\" <all@lakeside.example>", headers: headers)]])
+        _ = await setup.refresher.refresh()
+        let item = try #require(try setup.store.snapshot().visible.first?.item)
+        #expect(item.senderName == "Elif Demir" && item.senderAddress == "elif@staff.lakeside.example" && item.senderDomain == "staff.lakeside.example")
     }
 
     @Test func overlappingRefreshesRunOnce() async throws {

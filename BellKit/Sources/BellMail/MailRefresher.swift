@@ -50,19 +50,19 @@ public actor MailRefresher {
         self.systemLanguage = systemLanguage
     }
 
-    public func refresh(asking: Bool = false, opensMail: Bool = true) async -> RefreshOutcome {
+    public func refresh(asking: Bool = false) async -> RefreshOutcome {
         if let running { return await running.value }
-        let task = Task { await run(asking: asking, opensMail: opensMail) }
+        let task = Task { await run(asking: asking) }
         running = task
         let outcome = await task.value
         running = nil
         return outcome
     }
 
-    private func run(asking: Bool, opensMail: Bool) async -> RefreshOutcome {
+    private func run(asking: Bool) async -> RefreshOutcome {
         let preferences = (try? await store.preferences()) ?? MailPreferences()
         var access = await provider.access(asking: asking)
-        if access == .mailClosed, opensMail && preferences.opensMailInBackground || asking {
+        if access == .mailClosed, preferences.opensMailInBackground || asking {
             guard await provider.openMail() else { return .mailMissing }
             access = await provider.access(asking: asking)
             let start = ContinuousClock.now
@@ -185,12 +185,11 @@ public actor MailRefresher {
             let body = MailTextCleaner.clean(try await provider.body(account: item.accountID, libraryID: item.libraryID))
             var item = item
             item.threadKey = headers.threadRoot ?? item.messageID
-            let parsed = MailAddress.parse(headers["from"] ?? "")
-            let sender = SenderResolver.resolve(name: parsed.name, address: item.senderAddress, headers: headers)
-            if let group = sender.groupAddress, group == parsed.address { item.setSender(address: sender.address) }
+            let sender = SenderResolver.resolve(name: item.senderName, address: item.senderAddress, headers: headers)
+            item.setSender(address: sender.address)
             let decision = classifier.classify(ClassifierInput(
                 senderName: item.senderName, senderAddress: item.senderAddress,
-                groupAddress: parsed.address == item.senderAddress ? nil : parsed.address, subject: item.subject, headers: headers, body: body
+                groupAddress: sender.groupAddress, subject: item.subject, headers: headers, body: body
             ))
             item.kind = decision.kind
             let isOwnDecision = [.ownChoice, .ownRuleAlways, .ownRuleNever].contains(item.reason)
