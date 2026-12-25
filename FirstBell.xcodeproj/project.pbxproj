@@ -24,6 +24,7 @@
 		ACDD7DF3956C21A842E65915 /* MailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */; };
 		AE102A4715D5FDEB8CF40F05 /* BellMail in Frameworks */ = {isa = PBXBuildFile; productRef = 7AF404B992F310C46667FDE9 /* BellMail */; };
 		CCFB91FD608C8A0BB6941DCE /* Previews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6F2D4C2477537AD6421FAE /* Previews.swift */; };
+		CE31A2973EC8CC6648122D12 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 891BBF643BC27306087C3A48 /* AppIcon.icon */; };
 		F83D78462FCE0D42ABEFF6B6 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3D50E845157215017900 /* SettingsView.swift */; };
 		FD4FBD7AAB327F6503665BD4 /* BellSummary in Frameworks */ = {isa = PBXBuildFile; productRef = 579399DDCC7419D70766C983 /* BellSummary */; };
 /* End PBXBuildFile section */
@@ -38,6 +39,7 @@
 		3F4E8B2DD28A2DBEAB7DC624 /* FirstBell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FirstBell.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		416F9A3FF4679B29C3368CA4 /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		4A73D64A89E87372F27CB725 /* TaskKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskKeeper.swift; sourceTree = "<group>"; };
+		891BBF643BC27306087C3A48 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		9D6C2D98CFD88DD618516C24 /* Notices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notices.swift; sourceTree = "<group>"; };
 		C100108B0F5B03E060B58EF6 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		C9883EF30398AA213D28DC22 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -102,6 +104,7 @@
 		FED4F6AF6B98B94FE79159F1 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				891BBF643BC27306087C3A48 /* AppIcon.icon */,
 				17F88767F582A63734AAB165 /* BellModel.swift */,
 				E67FFDC54739ACC38D99C4B8 /* BriefRunner.swift */,
 				17C64A751745709E49238A09 /* FirstBellApp.swift */,
@@ -190,6 +193,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CE31A2973EC8CC6648122D12 /* AppIcon.icon in Resources */,
 				53EA6B4ECD87193E41525763 /* InfoPlist.xcstrings in Resources */,
 				18E1940F1280DD04F3C0B3C6 /* Localizable.xcstrings in Resources */,
 			);

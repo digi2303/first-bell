@@ -14,4 +14,5 @@ for library in "$target"/Contents/MacOS/*.dylib(N) "$target"/Contents/Frameworks
 done
 codesign --force --sign "$identity" --keychain "$keychain" --timestamp=none "$target"
 codesign --verify --deep --strict "$target"
+touch "$target"
 codesign -d -r- "$target" 2>/dev/null
