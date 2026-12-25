@@ -19,6 +19,6 @@ codesign --verify --deep --strict "$target"
 touch "$target"
 codesign -d -r- "$target" 2>/dev/null
 for copy in ~/Library/Developer/Xcode/DerivedData/FirstBell-*/Build/Products/*/"First Bell.app"/Contents/PlugIns/FirstBellWidget.appex(N); do
-  pluginkit -r "$copy"
+  pluginkit -r "$copy" 2>/dev/null || true
 done
 pluginkit -a "$target/Contents/PlugIns/FirstBellWidget.appex"
