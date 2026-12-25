@@ -9,10 +9,16 @@ built=$(ls -td ~/Library/Developer/Xcode/DerivedData/FirstBell-*/Build/Products/
 ditto --noextattr --norsrc "$built" "$target"
 security unlock-keychain -p "$(cat "$here/output/password.private")" "$keychain"
 identity=$(/usr/bin/openssl x509 -in "$here/output/probe.pem" -noout -fingerprint -sha1 | sed 's/.*=//; s/://g')
-for library in "$target"/Contents/MacOS/*.dylib(N) "$target"/Contents/Frameworks/*(N); do
+for library in "$target"/Contents/MacOS/*.dylib(N) "$target"/Contents/PlugIns/*/Contents/MacOS/*.dylib(N) "$target"/Contents/Frameworks/*(N); do
   codesign --force --sign "$identity" --keychain "$keychain" --timestamp=none "$library"
 done
+codesign --force --sign "$identity" --keychain "$keychain" --timestamp=none \
+  --entitlements "$here/../../Widget/Widget.entitlements" "$target/Contents/PlugIns/FirstBellWidget.appex"
 codesign --force --sign "$identity" --keychain "$keychain" --timestamp=none "$target"
 codesign --verify --deep --strict "$target"
 touch "$target"
 codesign -d -r- "$target" 2>/dev/null
+for copy in ~/Library/Developer/Xcode/DerivedData/FirstBell-*/Build/Products/*/"First Bell.app"/Contents/PlugIns/FirstBellWidget.appex(N); do
+  pluginkit -r "$copy"
+done
+pluginkit -a "$target/Contents/PlugIns/FirstBellWidget.appex"
