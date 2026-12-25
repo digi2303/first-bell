@@ -3,25 +3,29 @@
     <channel>
         <title>First Bell</title>
         <item>
-            <title>1.0</title>
-            <pubDate>Fri, 25 Dec 2026 20:07:38 +0300</pubDate>
+            <title>1.1</title>
+            <pubDate>Fri, 25 Dec 2026 22:20:13 +0300</pubDate>
             <link>https://digi2303.github.io/first-bell/</link>
-            <sparkle:version>1</sparkle:version>
-            <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[The first version of First Bell.
+            <description sparkle:format="markdown"><![CDATA[- Student Mode and Teacher Mode. First Bell suggests the right one from your school address.
+- If your school has separate addresses for teachers and students, you can say which is which in Settings > Mail.
+- Add your own deadlines with the plus button. They show up in your briefs and in the widget.
+- Search your old briefs by sender, subject or summary.
+- A cleaner menu bar window: check off a deadline with the circle, or click a mail to open it.
+- Settings and Help are now in the sidebar, and there are fewer settings tabs.
+- Friendlier texts in English and Turkish.
 
-- Your important school mail in the menu bar, one sentence each, with the deadline
-- A morning, an after school and an evening brief, and a recap on Sunday
-- A widget with your next deadline
-
-İlk First Bell sürümü.
-
-- Önemli okul maillerin menü çubuğunda, birer cümleyle ve son teslim tarihiyle
-- Sabah, okul çıkışı ve akşam özeti, pazar günü haftanın özeti
-- Sıradaki son teslimi gösteren araç takımı
+- Öğrenci Modu ve Öğretmen Modu. First Bell, okul adresine bakıp uygun olanı önerir.
+- Okulunda öğretmenlerle öğrencilerin adresleri farklıysa hangisinin kime ait olduğunu Ayarlar > Mail’de belirtebilirsin.
+- Artı düğmesiyle kendi teslim tarihlerini ekle. Özetlerinde ve araç takımında görünürler.
+- Eski özetlerinde gönderene, konuya veya özete göre arama yap.
+- Daha sade bir menü çubuğu penceresi: Daireye tıklayıp teslimi tamamla, maile tıklayıp aç.
+- Ayarlar ve Yardım artık kenar çubuğunda, ayarlardaki sekmeler de azaldı.
+- Türkçe ve İngilizce metinler daha doğal.
 ]]></description>
-            <enclosure url="https://github.com/digi2303/first-bell/releases/download/v1.0/First-Bell-1.0.dmg" length="6399541" type="application/octet-stream" sparkle:edSignature="Vo9vBZdGUpQrbZ1uthwWEGAi9YOqQ5At7NkxIHz+Y4Cp3IhCSdIVhxsEvtYKOROZYaEPxaFvqdN1I0zCU1C7CQ=="/>
+            <enclosure url="https://github.com/digi2303/first-bell/releases/download/v1.1/First-Bell-1.1.dmg" length="6612771" type="application/octet-stream" sparkle:edSignature="j/+Sv6b6T/8kV33+0oYxS0gEsXLw/PwhfnVHQhWGjmBXAFtohY16GaDAHfQIKmp1G3UpZ5BiH00hdgxuispOAA=="/>
         </item>
     </channel>
 </rss>
