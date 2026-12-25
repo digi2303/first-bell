@@ -59,13 +59,11 @@ Needs from digi: a borrowed iPhone for 15 minutes.
 
 | Risk | Why it matters | How it gets settled |
 |---|---|---|
-| Mail scripting is too slow on large inboxes | The first brief must arrive within the 3 minute setup | Phase 0, 1 |
-| Reading a body marks mail as read | Breaks a hard rule | Phase 0, 1 |
-| Mail permission is lost after each update | Every update would break the app for people | Phase 0, 5 |
-| Unsandboxed access to another app's iCloud folder prompts or fails | The health path depends on it | Phase 0, 2 |
-| Turkish quality of the on-device model | Half of the audience | Phase 0, 3 |
-| Generated Shortcut cannot be signed or imported | Falls back to building it by hand | Phase 0, 4 |
-| Widget cannot share data without a Team ID | Moves to version 2 | Phase 0, 7 |
+| Mail is slow right after it starts | Bodies can time out during the first brief | Phase 1: details first, bodies later, retries |
+| Read status on the mail server | Checked only in Mail on the Mac so far | Phase 1: compare with webmail |
+| Turkish quality of the on-device model | Half of the audience | Phase 1: larger test set, sentences checked in code |
+| Widget without a Team ID | Moves to version 2 if it asks again after a restart or update | Restart test at the end of Phase 0 |
+| Sparkle and Open Anyway with a self-signed app | Updates could lose permissions or ask again | Phase 5 |
 | Only one macOS version and one Apple silicon Mac at hand | macOS 14 and Intel behavior can be built and partly run, but not proven | Rosetta, a macOS 14 virtual machine or a borrowed Mac before release |
 | No iPhone at hand | The Shortcut stays unproven until the borrowed iPhone test | End of Phase 3 |
 | Classroom mail wording is not documented | Receipt rules need real samples | Start of Phase 1 |
