@@ -190,11 +190,9 @@ public final class BellStore: Sendable {
         }
     }
 
-    public func seenMessages(account id: String) async throws -> (identifiers: Set<String>, newest: Date?) {
+    public func seenMessages(account id: String) async throws -> Set<String> {
         try await writer.read { db in
-            let identifiers = try String.fetchSet(db, sql: "SELECT messageID FROM seenMessage WHERE accountID = ?", arguments: [id])
-            let newest = try Date.fetchOne(db, sql: "SELECT MAX(receivedAt) FROM seenMessage WHERE accountID = ?", arguments: [id])
-            return (identifiers, newest)
+            try String.fetchSet(db, sql: "SELECT messageID FROM seenMessage WHERE accountID = ?", arguments: [id])
         }
     }
 
