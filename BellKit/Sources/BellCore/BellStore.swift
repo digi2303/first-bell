@@ -21,6 +21,8 @@ public struct MailSnapshot: Equatable, Sendable {
     public var preferences = MailPreferences()
     public var briefPreferences = BriefPreferences()
     public var briefs: [Brief] = []
+    public var setup = SetupProgress()
+    public var readCount = 0
 
     public init() {}
 }
@@ -172,7 +174,9 @@ public final class BellStore: Sendable {
         snapshot.rules = try MailRule.order(Column("createdAt").desc).fetchAll(db)
         snapshot.preferences = try fetchPreferences(db)
         snapshot.briefPreferences = try fetchBriefPreferences(db)
-        snapshot.briefs = try Brief.order(Column("scheduledAt").desc).fetchAll(db)
+        snapshot.briefs = try Brief.order(Column("scheduledAt").desc, Column("id").desc).fetchAll(db)
+        snapshot.setup = try fetchStored("setup", standard: SetupProgress(), db)
+        snapshot.readCount = try Int.fetchOne(db, sql: "SELECT COUNT(DISTINCT messageID) FROM seenMessage") ?? 0
         return snapshot
     }
 
@@ -204,6 +208,40 @@ public final class BellStore: Sendable {
             change(&preferences)
             if preferences.activeSince == nil || preferences.times != before.times { preferences.activeSince = now }
             if preferences != before { try Self.save(preferences, as: "briefs", db) }
+        }
+    }
+
+    public func updateSetup(_ change: @escaping @Sendable (inout SetupProgress) -> Void) async throws {
+        try await writer.write { db in
+            let before = try Self.fetchStored("setup", standard: SetupProgress(), db)
+            var progress = before
+            change(&progress)
+            if progress != before { try Self.save(progress, as: "setup", db) }
+        }
+    }
+
+    public func isSound() async -> Bool {
+        do {
+            return try await writer.write { db in
+                try Self.save(true, as: "check", db)
+                try db.execute(sql: "DELETE FROM preference WHERE name = 'check'")
+                return try String.fetchOne(db, sql: "PRAGMA quick_check") == "ok"
+            }
+        } catch {
+            return false
+        }
+    }
+
+    public func deleteEverything() async throws {
+        try await writer.write { db in
+            for table in ["deadline", "mailItem", "seenMessage", "brief", "mailRule", "account", "preference"] {
+                try db.execute(sql: "DELETE FROM \(table)")
+            }
+            if try db.tableExists("sqlite_sequence") { try db.execute(sql: "DELETE FROM sqlite_sequence") }
+        }
+        try await writer.vacuum()
+        try await writer.writeWithoutTransaction { db in
+            if try String.fetchOne(db, sql: "PRAGMA journal_mode") == "wal" { _ = try db.checkpoint(.truncate) }
         }
     }
 

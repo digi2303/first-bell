@@ -8,6 +8,7 @@ public struct BriefDesk: Sendable {
     private static let openItemDays = 14
     private static let alertHours = 7..<22
     private static let waitForBrief: TimeInterval = 3600
+    private static let recapMailLimit = 10
 
     public init(store: BellStore, clock: BellClock) {
         self.store = store
@@ -18,7 +19,46 @@ public struct BriefDesk: Sendable {
         let snapshot = try store.snapshot()
         guard snapshot.accounts.contains(where: { $0.lastReadAt != nil }) else { return nil }
         return BriefSchedule(snapshot.briefPreferences, calendar: clock.calendar)
-            .due(at: clock.now(), lastBrief: snapshot.briefs.map(\.scheduledAt).max())
+            .due(at: clock.now(), lastBrief: snapshot.briefs.filter { $0.kind != .weeklyRecap }.map(\.scheduledAt).max())
+    }
+
+    public func dueRecap() throws -> Date? {
+        let snapshot = try store.snapshot()
+        guard snapshot.accounts.contains(where: { $0.lastReadAt != nil }) else { return nil }
+        return BriefSchedule(snapshot.briefPreferences, calendar: clock.calendar)
+            .dueRecap(at: clock.now(), lastRecap: snapshot.briefs.filter { $0.kind == .weeklyRecap }.map(\.scheduledAt).max())
+    }
+
+    public func publishFirstBrief() async throws {
+        guard try store.snapshot().briefs.isEmpty else { return }
+        let now = clock.now()
+        let kind: BriefKind = switch clock.calendar.component(.hour, from: now) {
+        case ..<12: .morning
+        case ..<18: .afterSchool
+        default: .evening
+        }
+        _ = try await publish(BriefOccurrence(kind: kind, date: now))
+    }
+
+    public func publishRecap(_ date: Date, isMailMissing: Bool = false, failedAccounts: [String] = []) async throws {
+        let snapshot = try store.snapshot()
+        let start = clock.calendar.date(byAdding: .day, value: -7, to: date) ?? date
+        let shown = snapshot.shown
+        let finished = shown.filter { ($0.deadline?.doneAt).map { $0 > start } ?? false }
+        let open = shown.openDeadlines(since: start, calendar: clock.calendar)
+        let used = Set((finished + open).map(\.id))
+        let mattered = shown
+            .filter { $0.item.verdict == .important && $0.item.receivedAt > start && !used.contains($0.id) }
+            .sorted { ($0.item.reason.recapRank, $1.item.receivedAt) < ($1.item.reason.recapRank, $0.item.receivedAt) }
+        var sections: [BriefSection] = []
+        if !finished.isEmpty { sections.append(BriefSection(topic: .finished, entries: finished.map(entry))) }
+        if !open.isEmpty { sections.append(BriefSection(topic: .openItems, entries: open.map(entry))) }
+        if !mattered.isEmpty {
+            let hidden = mattered.count - Self.recapMailLimit
+            sections.append(BriefSection(topic: .weekMail, entries: mattered.prefix(Self.recapMailLimit).map(entry), moreCount: hidden > 0 ? hidden : nil))
+        }
+        let content = BriefContent(sections: sections, isMailMissing: isMailMissing, failedAccounts: failedAccounts)
+        _ = try await store.saveBrief(Brief(kind: .weeklyRecap, scheduledAt: date, createdAt: clock.now(), content: content), covering: [])
     }
 
     public func publish(_ occurrence: BriefOccurrence, isMailMissing: Bool = false, failedAccounts: [String] = []) async throws -> BriefNotice? {
@@ -53,6 +93,8 @@ public struct BriefDesk: Sendable {
             due = open.filter { daysAway($0) == 1 }
             add(.dueTomorrow, due)
             add(.openItems, open.filter { (daysAway($0) ?? .max) <= Self.openItemDays })
+        case .weeklyRecap:
+            break
         }
         add(.newMail, important)
         add(.security, fresh.filter { $0.item.verdict == .security })
@@ -109,11 +151,25 @@ public extension [MailWithDeadline] {
     static var overdueDays: Int { 2 }
 
     func openDeadlines(now: Date, calendar: Calendar) -> [MailWithDeadline] {
-        let oldest = calendar.date(byAdding: .day, value: -Self.overdueDays, to: now) ?? now
-        return filter { mail in
+        openDeadlines(since: calendar.date(byAdding: .day, value: -Self.overdueDays, to: now) ?? now, calendar: calendar)
+    }
+
+    func openDeadlines(since oldest: Date, calendar: Calendar) -> [MailWithDeadline] {
+        filter { mail in
             guard mail.item.verdict == .important, let deadline = mail.deadline, deadline.doneAt == nil, let moment = deadline.moment else { return false }
             return moment.latest(in: calendar) >= oldest
         }
-        .sorted { ($0.deadline?.moment?.latest(in: calendar) ?? now) < ($1.deadline?.moment?.latest(in: calendar) ?? now) }
+        .sorted { ($0.deadline?.moment?.latest(in: calendar) ?? oldest) < ($1.deadline?.moment?.latest(in: calendar) ?? oldest) }
+    }
+}
+
+private extension VerdictReason {
+    var recapRank: Int {
+        switch self {
+        case .ownChoice, .ownRuleAlways, .markedTeacher: 0
+        case .schoolStaff, .coursework: 1
+        case .schoolAlert, .schoolPerson: 2
+        default: 3
+        }
     }
 }

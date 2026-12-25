@@ -5,6 +5,9 @@ public enum BriefKind: String, Codable, CaseIterable, Sendable, DatabaseValueCon
     case morning
     case afterSchool
     case evening
+    case weeklyRecap
+
+    public static let daily: [BriefKind] = [.morning, .afterSchool, .evening]
 }
 
 public struct BriefTime: Codable, Equatable, Sendable {
@@ -23,6 +26,7 @@ public struct BriefPreferences: Codable, Equatable, Sendable {
     public var morning = BriefTime(hour: 7, minute: 15)
     public var afterSchool = BriefTime(hour: 16, minute: 30)
     public var evening = BriefTime(hour: 20, minute: 30)
+    public var weeklyRecap = BriefTime(hour: 20, minute: 30)
     public var deadlineAlerts = true
     public var showsContentInNotifications = false
     public var offersDone = true
@@ -40,6 +44,7 @@ public struct BriefPreferences: Codable, Equatable, Sendable {
             case .morning: morning
             case .afterSchool: afterSchool
             case .evening: evening
+            case .weeklyRecap: weeklyRecap
             }
         }
         set {
@@ -47,6 +52,7 @@ public struct BriefPreferences: Codable, Equatable, Sendable {
             case .morning: morning = newValue
             case .afterSchool: afterSchool = newValue
             case .evening: evening = newValue
+            case .weeklyRecap: weeklyRecap = newValue
             }
         }
     }
@@ -68,13 +74,15 @@ public struct BriefSchedule: Sendable {
     private let preferences: BriefPreferences
     private let calendar: Calendar
 
+    private static let recapStaysFor: TimeInterval = 48 * 3600
+
     public init(_ preferences: BriefPreferences, calendar: Calendar) {
         self.preferences = preferences
         self.calendar = calendar
     }
 
     private func occurrences(on day: Date) -> [BriefOccurrence] {
-        BriefKind.allCases.compactMap { kind in
+        BriefKind.daily.compactMap { kind in
             let time = preferences[kind]
             guard time.isOn, let date = calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: calendar.startOfDay(for: day)) else { return nil }
             return BriefOccurrence(kind: kind, date: date)
@@ -90,6 +98,24 @@ public struct BriefSchedule: Sendable {
     public func next(after now: Date) -> BriefOccurrence? {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
         return (occurrences(on: now) + occurrences(on: tomorrow)).first { $0.date > now }
+    }
+
+    public func dueRecap(at now: Date, lastRecap: Date?) -> Date? {
+        let floor = max(lastRecap ?? .distantPast, preferences.activeSince ?? .distantPast)
+        guard let latest = recap(from: now.addingTimeInterval(1), direction: .backward), latest > floor,
+              now.timeIntervalSince(latest) <= Self.recapStaysFor else { return nil }
+        return latest
+    }
+
+    public func nextMoment(after now: Date) -> Date? {
+        [next(after: now)?.date, recap(from: now, direction: .forward)].compactMap { $0 }.min()
+    }
+
+    private func recap(from date: Date, direction: Calendar.SearchDirection) -> Date? {
+        let time = preferences.weeklyRecap
+        guard time.isOn else { return nil }
+        let sunday = DateComponents(hour: time.hour, minute: time.minute, second: 0, weekday: 1)
+        return calendar.nextDate(after: date, matching: sunday, matchingPolicy: .nextTime, direction: direction)
     }
 }
 
@@ -110,10 +136,13 @@ public struct BriefSection: Codable, Equatable, Identifiable, Sendable {
         case newMail
         case openItems
         case security
+        case finished
+        case weekMail
     }
 
     public var topic: Topic
     public var entries: [BriefEntry]
+    public var moreCount: Int?
     public var id: Topic { topic }
 }
 

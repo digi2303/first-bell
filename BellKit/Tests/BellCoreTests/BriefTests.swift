@@ -57,6 +57,31 @@ struct ScheduleTests {
     }
 }
 
+struct RecapScheduleTests {
+    private let schedule = BriefSchedule(BriefPreferences(), calendar: istanbul)
+
+    @Test func comesOnSundayEvening() {
+        #expect(schedule.dueRecap(at: time(20, 20, 29), lastRecap: time(13, 20, 30)) == nil)
+        #expect(schedule.dueRecap(at: time(20, 20, 30), lastRecap: time(13, 20, 30)) == time(20, 20, 30))
+        #expect(schedule.dueRecap(at: time(20, 21), lastRecap: time(20, 20, 30)) == nil)
+    }
+
+    @Test func waitsForASleepingMacButNotForDays() {
+        #expect(schedule.dueRecap(at: time(21, 8), lastRecap: nil) == time(20, 20, 30))
+        #expect(schedule.dueRecap(at: time(23, 8), lastRecap: nil) == nil)
+    }
+
+    @Test func canBeOffOrHaveItsOwnTime() {
+        var preferences = BriefPreferences()
+        preferences.weeklyRecap = BriefTime(hour: 18, minute: 0)
+        #expect(BriefSchedule(preferences, calendar: istanbul).nextMoment(after: time(20, 17)) == time(20, 18))
+        preferences.weeklyRecap.isOn = false
+        let off = BriefSchedule(preferences, calendar: istanbul)
+        #expect(off.dueRecap(at: time(20, 21), lastRecap: nil) == nil)
+        #expect(off.nextMoment(after: time(20, 17)) == time(20, 20, 30))
+    }
+}
+
 struct BriefDeskTests {
     private let store: BellStore
 
@@ -176,5 +201,46 @@ struct BriefDeskTests {
         #expect(try store.snapshot().briefs.first?.content.isMailMissing == true)
         #expect(try desk(time(20, 21)).dueBrief() == nil)
         #expect(try desk(time(21, 8)).dueBrief()?.kind == .morning)
+    }
+
+    @Test func recapLooksBackAtTheWeek() async throws {
+        try await add(1, at: time(15, 9), due: DueMoment(year: 2026, month: 12, day: 17))
+        try await add(2, at: time(16, 9), due: DueMoment(year: 2026, month: 12, day: 16))
+        try await add(3, at: time(17, 9), due: DueMoment(year: 2026, month: 12, day: 28))
+        try await add(4, at: time(18, 9))
+        try await add(5, at: time(5, 9))
+        try await add(6, at: time(19, 9), verdict: .maybe)
+        let finished = try #require(try store.snapshot().visible.first { $0.item.libraryID == 1 }?.deadline?.id)
+        try await store.setDone(finished, at: time(17, 8))
+        try await desk(time(20, 20, 30)).publishRecap(time(20, 20, 30))
+        let recap = try #require(try store.snapshot().briefs.first)
+        #expect(recap.kind == .weeklyRecap)
+        #expect(recap.content.sections.map(\.topic) == [.finished, .openItems, .weekMail])
+        #expect(recap.content.sections.map { $0.entries.map(\.text) } == [["Mail 1"], ["Mail 2", "Mail 3"], ["Mail 4"]])
+    }
+
+    @Test func recapSaysHowMuchItLeavesOut() async throws {
+        for id in 1...13 { try await add(id, at: time(18, id)) }
+        try await desk(time(20, 20, 30)).publishRecap(time(20, 20, 30))
+        let section = try #require(try store.snapshot().briefs.first?.content.sections.first)
+        #expect(section.entries.count == 10 && section.moreCount == 3)
+    }
+
+    @Test func recapDoesNotReplaceTheEveningBrief() async throws {
+        try await add(1, at: time(20, 18))
+        let desk = desk(time(20, 20, 30))
+        #expect(try desk.dueRecap() == time(20, 20, 30))
+        try await desk.publishRecap(time(20, 20, 30))
+        #expect(try desk.dueRecap() == nil)
+        #expect(try desk.dueBrief()?.kind == .evening)
+        #expect(try await publish(.evening, at: time(20, 20, 30))?.newMailCount == 1)
+    }
+
+    @Test func theFirstBriefIsBuiltOnce() async throws {
+        try await add(1, at: time(20, 8))
+        try await desk(time(20, 10)).publishFirstBrief()
+        try await desk(time(20, 11)).publishFirstBrief()
+        #expect(try store.snapshot().briefs.map(\.kind) == [.morning])
+        #expect(try topics == [.newMail])
     }
 }
