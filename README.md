@@ -14,6 +14,7 @@ It's free, and your mail never leaves your Mac.
 
 - Gives you a short brief in the morning, after school and in the evening, and a look back at the week on Sunday.
 - Finds deadlines in English and Turkish mail. You can send them to Reminders or Calendar.
+- Lets you check off mails and deadlines you've dealt with, so the list stays short.
 - Lets you add your own deadlines, for homework that was only mentioned in class.
 - Leaves out newsletters, promotions and "assignment submitted" mail. You can always see what it skipped and why.
 - Lets you search your old briefs.

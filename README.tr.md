@@ -14,6 +14,7 @@ Okuldan çok mail geliyor ve çoğu önemli değil. First Bell, önemli olanlar�
 
 - Sabah, okul çıkışı ve akşam kısa bir özet hazırlar. Pazar günü haftanın özetini de verir.
 - Türkçe ve İngilizce maillerdeki teslim tarihlerini bulur. İstersen bunları Anımsatıcılar’a veya Takvim’e ekler.
+- Bitirdiğin mailleri ve teslim tarihlerini işaretlersin, liste kısa kalır.
 - Öğretmenin yalnızca derste söylediği ödevler için kendi teslim tarihlerini eklemene izin verir.
 - Bültenleri, reklamları ve “ödevin teslim edildi” maillerini atlar. Neyin neden atlandığını istediğin zaman görebilirsin.
 - Eski özetlerinde arama yapar.

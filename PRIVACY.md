@@ -6,7 +6,7 @@ First Bell has no accounts, no server, no ads and no tracking. I never receive a
 
 ## What it reads
 
-First Bell asks Apple Mail for the mail in your inboxes. The first time it looks at the last 48 hours, after that only at new mail. You choose which accounts it may use. It never opens attachments or loads images from the internet, and it never sends, moves, deletes or marks mail.
+First Bell asks Apple Mail for the mail in your inboxes. The first time it looks at the last 48 hours, after that only at new mail. You choose which accounts it may use. If Mail is closed when you refresh or a brief is due, First Bell opens it in the background and closes it again when it's done. It never opens attachments or loads images from the internet, and it never sends, moves, deletes or marks mail.
 
 ## What it saves
 
@@ -44,7 +44,7 @@ First Bell’de üyelik, sunucu, reklam veya takip yoktur. Senin veya maillerin 
 
 ## Neyi okur?
 
-First Bell, gelen kutularındaki mailleri Apple Mail’den alır. İlk seferde son 48 saate, sonra yalnızca yeni maillere bakar. Hangi hesapları kullanabileceğini sen seçersin. Ekleri açmaz, internetten görsel yüklemez. Mail göndermez, taşımaz, silmez veya işaretlemez.
+First Bell, gelen kutularındaki mailleri Apple Mail’den alır. İlk seferde son 48 saate, sonra yalnızca yeni maillere bakar. Hangi hesapları kullanabileceğini sen seçersin. Sen yenilediğinde veya özet saati geldiğinde Mail kapalıysa First Bell onu arka planda açar, işi bitince yeniden kapatır. Ekleri açmaz, internetten görsel yüklemez. Mail göndermez, taşımaz, silmez veya işaretlemez.
 
 ## Neyi kaydeder?
 
