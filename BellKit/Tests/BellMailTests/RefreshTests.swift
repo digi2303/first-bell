@@ -31,6 +31,7 @@ private struct Setup {
         limits.retryPause = .milliseconds(5)
         limits.fetchTime = .milliseconds(200)
         limits.shortestFetch = .zero
+        limits.shortestBriefFetch = .milliseconds(150)
         refresher = MailRefresher(provider: provider, store: store, summaries: summaries, clock: .fixed(monday, calendar: istanbul), limits: limits, systemLanguage: { "en" })
     }
 }
@@ -181,6 +182,15 @@ struct RefreshTests {
         }
         #expect(await setup.refresher.refresh(asking: true) == .finished(failedAccounts: []))
         #expect(try !setup.store.snapshot().visible.isEmpty)
+    }
+
+    @Test func waitsLongerForBriefsThanForAClick() async throws {
+        let click = try await Setup(["a": [mail(1, hoursAgo: 5)]]) { $0.access = .mailClosed }
+        let clickTime = await ContinuousClock().measure { _ = await click.refresher.refresh(asking: true) }
+        let brief = try await Setup(["a": [mail(1, hoursAgo: 5)]]) { $0.access = .mailClosed }
+        let briefTime = await ContinuousClock().measure { _ = await brief.refresher.refresh(forBrief: true) }
+        #expect(briefTime >= .milliseconds(150))
+        #expect(clickTime < briefTime)
     }
 
     @Test func leavesPendingMailAloneWhileMailIsClosed() async throws {

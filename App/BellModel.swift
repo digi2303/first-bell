@@ -100,7 +100,10 @@ final class BellModel {
         self.isDemo = isDemo
         now = clock.now()
         var limits = MailRefresher.Limits()
-        if isDemo { limits.shortestFetch = .seconds(1) }
+        if isDemo {
+            limits.shortestFetch = .seconds(1)
+            limits.shortestBriefFetch = .seconds(1)
+        }
         refresher = store.map { [limits] in
             MailRefresher(provider: provider, store: $0, summaries: summaries, clock: clock, limits: limits, systemLanguage: { Self.macLanguage })
         }

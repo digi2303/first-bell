@@ -23,7 +23,8 @@ public actor MailRefresher {
         public var launchTime: Duration = .seconds(20)
         public var emptyTime: Duration = .seconds(6)
         public var fetchTime: Duration = .seconds(25)
-        public var shortestFetch: Duration = .seconds(10)
+        public var shortestFetch: Duration = .seconds(6)
+        public var shortestBriefFetch: Duration = .seconds(10)
         public var retryPause: Duration = .milliseconds(700)
 
         public init() {}
@@ -92,7 +93,7 @@ public actor MailRefresher {
         case .mailMissing: return .mailMissing
         }
 
-        if hasOpenedMail { await waitForNewMail() }
+        if hasOpenedMail { await waitForNewMail(atLeast: forBrief ? limits.shortestBriefFetch : limits.shortestFetch) }
         guard let inboxes = await inboxesWithRetry() else { return .notResponding }
         guard !inboxes.isEmpty else { return .noAccounts }
         guard let accounts = try? await store.mergeAccounts(inboxes.map(\.account)) else { return .notResponding }
@@ -114,17 +115,18 @@ public actor MailRefresher {
         return .finished(failedAccounts: failed.sorted())
     }
 
-    private func waitForNewMail() async {
+    private func waitForNewMail(atLeast shortest: Duration) async {
         let start = ContinuousClock.now
         var lastCount: Int?
         var quietChecks = 0
         while ContinuousClock.now - start < limits.fetchTime {
-            try? await Task.sleep(for: limits.retryPause)
+            let remaining = shortest - (ContinuousClock.now - start)
+            try? await Task.sleep(for: remaining > .zero ? min(remaining, limits.retryPause) : limits.retryPause)
             guard let inboxes = try? await provider.inboxes() else { continue }
             let count = inboxes.map(\.messageCount).reduce(0, +)
             quietChecks = count == lastCount ? quietChecks + 1 : 0
             lastCount = count
-            if quietChecks >= 3, ContinuousClock.now - start >= limits.shortestFetch { return }
+            if quietChecks >= 3, ContinuousClock.now - start >= shortest { return }
         }
     }
 
