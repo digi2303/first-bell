@@ -3,29 +3,27 @@
     <channel>
         <title>First Bell</title>
         <item>
-            <title>1.1</title>
-            <pubDate>Fri, 25 Dec 2026 22:20:13 +0300</pubDate>
+            <title>1.2</title>
+            <pubDate>Sat, 26 Dec 2026 11:50:33 +0300</pubDate>
             <link>https://digi2303.github.io/first-bell/</link>
-            <sparkle:version>2</sparkle:version>
-            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>1.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[- Student Mode and Teacher Mode. First Bell suggests the right one from your school address.
-- If your school has separate addresses for teachers and students, you can say which is which in Settings > Mail.
-- Add your own deadlines with the plus button. They show up in your briefs and in the widget.
-- Search your old briefs by sender, subject or summary.
-- A cleaner menu bar window: check off a deadline with the circle, or click a mail to open it.
-- Settings and Help are now in the sidebar, and there are fewer settings tabs.
-- Friendlier texts in English and Turkish.
+            <description sparkle:format="markdown"><![CDATA[- Mark a mail as done with the circle next to it, or mark them all at once. Completed mails and deadlines disappear after a week, or after a time you choose in Settings.
+- Opening First Bell no longer opens Mail. When you refresh or a brief is due, First Bell opens Mail in the background if it's closed, reads your new mail and closes it again.
+- A new bell in the menu bar. It swings when new important mail arrives.
+- A calmer menu bar window. Quit is now in the sidebar of the main window.
+- Right-click a mail or a deadline to see everything you can do with it.
+- Help is easier to read.
 
-- Öğrenci Modu ve Öğretmen Modu. First Bell, okul adresine bakıp uygun olanı önerir.
-- Okulunda öğretmenlerle öğrencilerin adresleri farklıysa hangisinin kime ait olduğunu Ayarlar > Mail’de belirtebilirsin.
-- Artı düğmesiyle kendi teslim tarihlerini ekle. Özetlerinde ve araç takımında görünürler.
-- Eski özetlerinde gönderene, konuya veya özete göre arama yap.
-- Daha sade bir menü çubuğu penceresi: Daireye tıklayıp teslimi tamamla, maile tıklayıp aç.
-- Ayarlar ve Yardım artık kenar çubuğunda, ayarlardaki sekmeler de azaldı.
-- Türkçe ve İngilizce metinler daha doğal.
+- Yanındaki daireye tıklayarak bir maili tamamla veya hepsini birden tamamla. Tamamlanan mailler ve teslim tarihleri bir hafta sonra ya da Ayarlar’da seçtiğin süre dolunca listeden kalkar.
+- First Bell’i açmak artık Mail’i açmaz. Yenilediğinde veya özet saati geldiğinde Mail kapalıysa First Bell onu arka planda açar, yeni maillerini okur ve yeniden kapatır.
+- Menü çubuğunda yeni bir zil var. Yeni ve önemli bir mail geldiğinde sallanır.
+- Menü çubuğu penceresi daha sade. First Bell’den çıkma düğmesi artık ana pencerenin kenar çubuğunda.
+- Bir maile veya teslim tarihine sağ tıklayarak yapabileceğin her şeyi gör.
+- Yardım daha kolay okunuyor.
 ]]></description>
-            <enclosure url="https://github.com/digi2303/first-bell/releases/download/v1.1/First-Bell-1.1.dmg" length="6612771" type="application/octet-stream" sparkle:edSignature="j/+Sv6b6T/8kV33+0oYxS0gEsXLw/PwhfnVHQhWGjmBXAFtohY16GaDAHfQIKmp1G3UpZ5BiH00hdgxuispOAA=="/>
+            <enclosure url="https://github.com/digi2303/first-bell/releases/download/v1.2/First-Bell-1.2.dmg" length="6738159" type="application/octet-stream" sparkle:edSignature="Xff62sAo7Ut0veAt6vyF05sNj7ps+wflUTQnqdJUKVBkWbsfr0gaC9qOhh10gHxBxGm4kE6y88HRUluhK0PYDg=="/>
         </item>
     </channel>
 </rss>
