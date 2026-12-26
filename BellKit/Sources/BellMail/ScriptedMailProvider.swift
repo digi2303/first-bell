@@ -25,6 +25,8 @@ public final class ScriptedMailProvider: MailProvider {
         public var bodyReads = 0
         public var envelopeReads = 0
         public var opened = false
+        public var closed = false
+        public var arrivals: [ScriptedMail] = []
 
         public init() {}
     }
@@ -49,6 +51,14 @@ public final class ScriptedMailProvider: MailProvider {
         return true
     }
 
+    public func closeMailIfUntouched() async {
+        state.withLock {
+            guard $0.opened else { return }
+            $0.closed = true
+            $0.access = .mailClosed
+        }
+    }
+
     public func access(asking: Bool) async -> MailAccess {
         state.withLock {
             if asking && $0.access == .notAsked { $0.access = .allowed }
@@ -57,7 +67,10 @@ public final class ScriptedMailProvider: MailProvider {
     }
 
     public func inboxes() async throws -> [MailInbox] {
-        current.accounts.map { MailInbox(account: $0, messageCount: current.mail[$0.id]?.count ?? 0) }
+        state.withLock {
+            if let first = $0.accounts.first?.id, !$0.arrivals.isEmpty { $0.mail[first, default: []].insert($0.arrivals.removeFirst(), at: 0) }
+        }
+        return current.accounts.map { MailInbox(account: $0, messageCount: current.mail[$0.id]?.count ?? 0) }
     }
 
     public func envelopes(account: String, positions: ClosedRange<Int>) async throws -> [MailEnvelope] {

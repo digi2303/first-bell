@@ -22,6 +22,8 @@ public actor MailRefresher {
         public var processingTime: Duration = .seconds(240)
         public var launchTime: Duration = .seconds(20)
         public var emptyTime: Duration = .seconds(6)
+        public var fetchTime: Duration = .seconds(25)
+        public var shortestFetch: Duration = .seconds(10)
         public var retryPause: Duration = .milliseconds(700)
 
         public init() {}
@@ -35,6 +37,7 @@ public actor MailRefresher {
     private let library: PatternLibrary
     private let systemLanguage: @Sendable () -> String
     private var running: Task<RefreshOutcome, Never>?
+    private var closing: Task<Void, Never>?
 
     public init(
         provider: any MailProvider, store: BellStore, summaries: SummaryService, clock: BellClock = BellClock(),
@@ -52,18 +55,28 @@ public actor MailRefresher {
 
     public func refresh(asking: Bool = false, forBrief: Bool = false) async -> RefreshOutcome {
         if let running { return await running.value }
-        let task = Task { await run(asking: asking, forBrief: forBrief) }
+        let task = Task {
+            await finishClosingMail()
+            return await run(asking: asking, forBrief: forBrief)
+        }
         running = task
         let outcome = await task.value
         running = nil
+        closing = Task { await provider.closeMailIfUntouched() }
         return outcome
+    }
+
+    public func finishClosingMail() async {
+        await closing?.value
     }
 
     private func run(asking: Bool, forBrief: Bool) async -> RefreshOutcome {
         let preferences = (try? await store.preferences()) ?? MailPreferences()
         var access = await provider.access(asking: asking)
+        var hasOpenedMail = false
         if access == .mailClosed, asking || (forBrief && preferences.opensMailInBackground) {
             guard await provider.openMail() else { return .mailMissing }
+            hasOpenedMail = true
             access = await provider.access(asking: asking)
             let start = ContinuousClock.now
             while access == .mailClosed, ContinuousClock.now - start < limits.launchTime {
@@ -79,6 +92,7 @@ public actor MailRefresher {
         case .mailMissing: return .mailMissing
         }
 
+        if hasOpenedMail { await waitForNewMail() }
         guard let inboxes = await inboxesWithRetry() else { return .notResponding }
         guard !inboxes.isEmpty else { return .noAccounts }
         guard let accounts = try? await store.mergeAccounts(inboxes.map(\.account)) else { return .notResponding }
@@ -98,6 +112,20 @@ public actor MailRefresher {
         }
         await processPending()
         return .finished(failedAccounts: failed.sorted())
+    }
+
+    private func waitForNewMail() async {
+        let start = ContinuousClock.now
+        var lastCount: Int?
+        var quietChecks = 0
+        while ContinuousClock.now - start < limits.fetchTime {
+            try? await Task.sleep(for: limits.retryPause)
+            guard let inboxes = try? await provider.inboxes() else { continue }
+            let count = inboxes.map(\.messageCount).reduce(0, +)
+            quietChecks = count == lastCount ? quietChecks + 1 : 0
+            lastCount = count
+            if quietChecks >= 3, ContinuousClock.now - start >= limits.shortestFetch { return }
+        }
     }
 
     private func inboxesWithRetry() async -> [MailInbox]? {

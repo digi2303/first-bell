@@ -90,7 +90,7 @@ private struct SidebarFooterLabel: View {
     let systemImage: String
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Image(systemName: systemImage)
                 .frame(width: 20)
                 .accessibilityHidden(true)

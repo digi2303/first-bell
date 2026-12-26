@@ -78,8 +78,9 @@ struct PhaseNotice: View {
                 TryAgainButton()
             }
         case .mailClosed:
-            VStack(alignment: .leading, spacing: 8) {
-                NoticeLine(systemImage: "envelope", text: "Mail is closed, so newer mail isn\u{2019}t here yet.")
+            HStack {
+                NoticeLine(systemImage: "envelope", text: "Mail is closed")
+                Spacer(minLength: 8)
                 Button("Get new mail") { Task { await model.refresh(asking: true) } }
                     .controlSize(.small)
                     .disabled(model.isRefreshing)

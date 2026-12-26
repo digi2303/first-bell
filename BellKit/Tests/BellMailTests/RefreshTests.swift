@@ -29,6 +29,8 @@ private struct Setup {
         limits.processingTime = .milliseconds(600)
         limits.launchTime = .milliseconds(50)
         limits.retryPause = .milliseconds(5)
+        limits.fetchTime = .milliseconds(200)
+        limits.shortestFetch = .zero
         refresher = MailRefresher(provider: provider, store: store, summaries: summaries, clock: .fixed(monday, calendar: istanbul), limits: limits, systemLanguage: { "en" })
     }
 }
@@ -150,6 +152,35 @@ struct RefreshTests {
         #expect(setup.provider.current.opened == false)
         #expect(await setup.refresher.refresh(asking: true) == .finished(failedAccounts: []))
         #expect(setup.provider.current.opened)
+    }
+
+    @Test func closesMailOnlyIfItWasOpenedForReading() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]])
+        _ = await setup.refresher.refresh(asking: true)
+        await setup.refresher.finishClosingMail()
+        #expect(setup.provider.current.closed == false)
+        setup.provider.change { $0.access = .mailClosed }
+        #expect(await setup.refresher.refresh(asking: true) == .finished(failedAccounts: []))
+        await setup.refresher.finishClosingMail()
+        #expect(setup.provider.current.closed)
+    }
+
+    @Test func waitsUntilMailHasFinishedDownloading() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 5)]]) {
+            $0.access = .mailClosed
+            $0.arrivals = [mail(2, hoursAgo: 3), mail(3, hoursAgo: 2), mail(4, hoursAgo: 1)]
+        }
+        _ = await setup.refresher.refresh(asking: true)
+        #expect(try setup.store.snapshot().visible.map(\.item.libraryID) == [4, 3, 2, 1])
+    }
+
+    @Test func readsAnywayWhenMailKeepsArriving() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 5)]]) {
+            $0.access = .mailClosed
+            $0.arrivals = (2...400).map { mail($0, hoursAgo: 4) }
+        }
+        #expect(await setup.refresher.refresh(asking: true) == .finished(failedAccounts: []))
+        #expect(try !setup.store.snapshot().visible.isEmpty)
     }
 
     @Test func leavesPendingMailAloneWhileMailIsClosed() async throws {

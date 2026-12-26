@@ -1217,12 +1217,12 @@
         }
       }
     },
-    "First Bell has to be open to prepare a brief. If your Mac was asleep, you just get the latest one. If Mail is closed when a brief is due, First Bell opens it in the background. You can turn this off in Settings > Mail." : {
+    "First Bell has to be open to prepare a brief. If your Mac was asleep, you just get the latest one. First Bell can only read new mail while Mail is running. If Mail is closed when a brief is due or when you refresh, First Bell opens it hidden and closes it again afterwards. You can turn this off for briefs in Settings > Mail." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Özetin hazırlanması için First Bell’in açık olması gerekir. Mac’in uykudaysa yalnızca en son özet gelir. Özet saati geldiğinde Mail kapalıysa First Bell onu arka planda açar. Bunu Ayarlar > Mail’de kapatabilirsin."
+            "value" : "Özetin hazırlanması için First Bell’in açık olması gerekir. Mac’in uykudaysa yalnızca en son özet gelir. First Bell yeni mailleri yalnızca Mail çalışırken okuyabilir. Özet saati geldiğinde veya sen yenilediğinde Mail kapalıysa onu gizlice açar, işi bitince yeniden kapatır. Özetler için bunu Ayarlar > Mail’de kapatabilirsin."
           }
         }
       }
@@ -1740,16 +1740,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mail kapalı"
-          }
-        }
-      }
-    },
-    "Mail is closed, so newer mail isn’t here yet." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mail kapalı olduğu için yeni mailler henüz burada değil."
           }
         }
       }

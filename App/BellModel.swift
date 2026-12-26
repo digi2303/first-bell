@@ -99,7 +99,11 @@ final class BellModel {
         self.clock = clock
         self.isDemo = isDemo
         now = clock.now()
-        refresher = store.map { MailRefresher(provider: provider, store: $0, summaries: summaries, clock: clock, systemLanguage: { Self.macLanguage }) }
+        var limits = MailRefresher.Limits()
+        if isDemo { limits.shortestFetch = .seconds(1) }
+        refresher = store.map { [limits] in
+            MailRefresher(provider: provider, store: $0, summaries: summaries, clock: clock, limits: limits, systemLanguage: { Self.macLanguage })
+        }
         if store == nil { phase = .storageFailed }
     }
 
@@ -462,7 +466,10 @@ final class BellModel {
         let identifier = messageID.trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
         guard let encoded = "<\(identifier)>".addingPercentEncoding(withAllowedCharacters: .alphanumerics),
               let url = URL(string: "message://\(encoded)") else { return }
-        NSWorkspace.shared.open(url)
+        Task {
+            await refresher?.finishClosingMail()
+            NSWorkspace.shared.open(url)
+        }
     }
 
     func openMailApp() {

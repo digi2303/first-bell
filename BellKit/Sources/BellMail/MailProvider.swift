@@ -43,6 +43,7 @@ public enum MailProviderError: Error, Equatable {
 
 public protocol MailProvider: Sendable {
     func openMail() async -> Bool
+    func closeMailIfUntouched() async
     func access(asking: Bool) async -> MailAccess
     func inboxes() async throws -> [MailInbox]
     func envelopes(account: String, positions: ClosedRange<Int>) async throws -> [MailEnvelope]

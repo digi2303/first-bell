@@ -15,6 +15,13 @@ public final class AppleMailProvider: MailProvider {
         }
     }
 
+    private struct Visit {
+        let mail: NSRunningApplication
+        let observer: any NSObjectProtocol
+        var wasUsed = false
+    }
+
+    private let visit = OSAllocatedUnfairLock<Visit?>(uncheckedState: nil)
     private let places = OSAllocatedUnfairLock<[String: Place]>(initialState: [:])
     private let queue = DispatchQueue(label: "com.digi.firstbell.mail", qos: .utility, attributes: .concurrent)
 
@@ -27,7 +34,37 @@ public final class AppleMailProvider: MailProvider {
         configuration.activates = false
         configuration.hides = true
         configuration.addsToRecentItems = false
-        return (try? await NSWorkspace.shared.openApplication(at: url, configuration: configuration)) != nil
+        guard let mail = try? await NSWorkspace.shared.openApplication(at: url, configuration: configuration) else { return false }
+        let observer = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: nil
+        ) { [visit] notification in
+            let active = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard active?.bundleIdentifier == MailEvents.mailIdentifier else { return }
+            visit.withLock { $0?.wasUsed = true }
+        }
+        visit.withLockUnchecked { $0 = Visit(mail: mail, observer: observer) }
+        return true
+    }
+
+    public func closeMailIfUntouched() async {
+        guard let current = visit.withLockUnchecked({ $0 }) else { return }
+        defer {
+            NSWorkspace.shared.notificationCenter.removeObserver(current.observer)
+            visit.withLockUnchecked { $0 = nil }
+        }
+        for _ in 0..<3 {
+            guard isUntouched(current.mail) else { return }
+            current.mail.terminate()
+            for _ in 0..<40 {
+                if current.mail.isTerminated { return }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
+    }
+
+    private func isUntouched(_ mail: NSRunningApplication) -> Bool {
+        let wasUsed = visit.withLockUnchecked { $0?.wasUsed ?? true }
+        return !wasUsed && !mail.isTerminated && mail.isHidden && !mail.isActive
     }
 
     public func access(asking: Bool) async -> MailAccess {
