@@ -73,23 +73,16 @@ struct HelpView: View {
     @Environment(BellModel.self) private var model
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                CheckupSection()
-                Divider()
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("How things work")
-                        .font(.title2.weight(.semibold))
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(HelpTopic.all(for: model.preferences.role)) { TopicView(topic: $0) }
-                }
-                Divider()
+        Form {
+            CheckupSection()
+            Section("How things work") {
+                ForEach(HelpTopic.all(for: model.preferences.role)) { TopicView(topic: $0) }
+            }
+            Section {
                 Button("Go through setup again") { model.restartSetup() }
             }
-            .padding(24)
-            .frame(maxWidth: 640, alignment: .leading)
-            .frame(maxWidth: .infinity)
         }
+        .formStyle(.grouped)
         .frame(minWidth: 480, minHeight: 400)
     }
 }
@@ -99,32 +92,29 @@ private struct CheckupSection: View {
     @State private var hasCopied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Is everything working?")
-                .font(.title2.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
-            Text("First Bell can check itself and show you how to fix what isn\u{2019}t working.")
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                Button(model.checkup.isEmpty ? LocalizedStringResource("Check now") : LocalizedStringResource("Check again")) { Task { await model.checkEverything() } }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(model.isCheckingSetup)
-                    .accessibilityIdentifier("check-now")
-                Button("Copy report") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(model.diagnostics(), forType: .string)
-                    hasCopied = true
-                }
-                if model.isCheckingSetup { ProgressView().controlSize(.small) }
-            }
-            if hasCopied {
-                Text("Copied. It only contains counts and settings, nothing from your mail.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+        Section("Is everything working?") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("First Bell can check itself and show you how to fix what isn\u{2019}t working.")
                     .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) {
+                    Button(model.checkup.isEmpty ? LocalizedStringResource("Check now") : LocalizedStringResource("Check again")) { Task { await model.checkEverything() } }
+                        .disabled(model.isCheckingSetup)
+                        .accessibilityIdentifier("check-now")
+                    Button("Copy report") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(model.diagnostics(), forType: .string)
+                        hasCopied = true
+                    }
+                    if model.isCheckingSetup { ProgressView().controlSize(.small) }
+                }
+                if hasCopied {
+                    Text("Copied. It only contains counts and settings, nothing from your mail.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            if !model.checkup.isEmpty { CheckupList() }
+            ForEach(model.checkup) { CheckupRow(line: $0) }
         }
     }
 }
@@ -142,10 +132,16 @@ private struct TopicView: View {
                 }
             }
             .textSelection(.enabled)
-            .padding(.top, 8)
+            .foregroundStyle(.secondary)
+            .padding(.vertical, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
-            Text(topic.title).font(.headline).togglesOnClick($isOpen)
+            Button { isOpen.toggle() } label: {
+                Text(topic.title)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
         }
     }
 }

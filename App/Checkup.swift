@@ -137,17 +137,7 @@ extension CheckupLine.Topic {
     }
 }
 
-struct CheckupList: View {
-    @Environment(BellModel.self) private var model
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(model.checkup) { CheckupRow(line: $0) }
-        }
-    }
-}
-
-private struct CheckupRow: View {
+struct CheckupRow: View {
     let line: CheckupLine
     @Environment(BellModel.self) private var model
 
@@ -157,7 +147,7 @@ private struct CheckupRow: View {
                 .foregroundStyle(color)
                 .accessibilityLabel(Text(stateTitle))
             VStack(alignment: .leading, spacing: 2) {
-                Text(line.topic.title).font(.callout.weight(.semibold))
+                Text(line.topic.title)
                 Text(line.detail)
                     .font(.callout)
                     .foregroundStyle(.secondary)
