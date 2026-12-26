@@ -374,7 +374,8 @@ final class BellModel {
         deadlines = shown.openDeadlines(now: now, calendar: clock.calendar)
         unclearDeadlines = board.important.filter { $0.deadline != nil && $0.deadline?.moment == nil && $0.deadline?.doneAt == nil }
         missedDeadlines = shown.missedOwnDeadlines(now: now, calendar: clock.calendar)
-        doneDeadlines = shown.compactMap(\.withDoneDeadline).sorted { ($0.deadline?.doneAt ?? now) > ($1.deadline?.doneAt ?? now) }
+        doneDeadlines = shown.compactMap(\.withDoneDeadline)
+            .recentlyDone(days: snapshot.briefPreferences.doneDays, now: now, calendar: clock.calendar)
     }
 
     var lastUpdated: Date? {

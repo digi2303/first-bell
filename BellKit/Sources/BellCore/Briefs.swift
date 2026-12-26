@@ -34,6 +34,7 @@ public struct BriefPreferences: Codable, Equatable, Sendable {
     public var offersReminders = true
     public var offersCalendar = true
     public var historyDays = 90
+    public var doneDays = 7
     public var hidesNotificationOffer = false
     public var activeSince: Date?
 

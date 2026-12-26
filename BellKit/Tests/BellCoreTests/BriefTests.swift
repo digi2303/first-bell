@@ -223,6 +223,26 @@ struct BriefDeskTests {
         #expect(MailBoard(try store.snapshot(), now: time(21, 9), calendar: istanbul).done.isEmpty)
     }
 
+    @Test func completedMailDisappearsAfterTheChosenTime() async throws {
+        try await add(1, at: time(10, 7))
+        try await add(2, at: time(11, 7), due: DueMoment(year: 2026, month: 12, day: 12))
+        try await store.addDeadline("Essay", due: DueMoment(year: 2026, month: 12, day: 13), at: time(11, 8))
+        let all = try store.snapshot().visible
+        let first = try #require(all.first { $0.item.libraryID == 1 }?.id)
+        try await store.setDone([first], at: time(11, 9))
+        try await store.setDone(all.map(\.id).filter { $0 != first }, at: time(12, 9))
+        func completed(_ now: Date) throws -> Int { MailBoard(try store.snapshot(), now: now, calendar: istanbul).done.count }
+        #expect(MailBoard(try store.snapshot(), now: time(18, 8), calendar: istanbul).done.last?.id == first)
+        #expect(try completed(time(18, 8)) == 3)
+        #expect(try completed(time(18, 10)) == 2)
+        #expect(try completed(time(19, 10)) == 0)
+        try await store.updateBriefPreferences(at: time(19, 10)) { $0.doneDays = 14 }
+        #expect(try completed(time(19, 10)) == 3)
+        try await store.updateBriefPreferences(at: time(19, 10)) { $0.doneDays = 3 }
+        #expect(try completed(time(15, 10)) == 0)
+        #expect(MailBoard(try store.snapshot(), now: time(19, 10), calendar: istanbul).isEmpty)
+    }
+
     @Test func recapLooksBackAtTheWeek() async throws {
         try await add(1, at: time(15, 9), due: DueMoment(year: 2026, month: 12, day: 17))
         try await add(2, at: time(16, 9), due: DueMoment(year: 2026, month: 12, day: 16))

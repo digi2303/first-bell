@@ -155,6 +155,12 @@ public extension MailSnapshot {
 public extension [MailWithDeadline] {
     static var overdueDays: Int { 2 }
 
+    func recentlyDone(days: Int, now: Date, calendar: Calendar) -> [MailWithDeadline] {
+        let oldest = calendar.date(byAdding: .day, value: -days, to: now) ?? now
+        return filter { ($0.item.doneAt ?? .distantPast) > oldest }
+            .sorted { ($0.item.doneAt ?? now, $0.item.receivedAt) > ($1.item.doneAt ?? now, $1.item.receivedAt) }
+    }
+
     func missedOwnDeadlines(now: Date, calendar: Calendar) -> [MailWithDeadline] {
         let current = Set(openDeadlines(now: now, calendar: calendar).map(\.id))
         return openDeadlines(since: .distantPast, calendar: calendar).filter { $0.item.isOwnDeadline && !current.contains($0.id) }

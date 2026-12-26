@@ -19,13 +19,10 @@ public struct MailBoard: Equatable, Sendable {
 
         let shown = snapshot.shown
         dueSoon = shown.openDeadlines(now: now, calendar: calendar).filter { ($0.deadline?.moment?.startOfDay(in: calendar) ?? dueLimit) < dueLimit }
+        done = shown.recentlyDone(days: snapshot.briefPreferences.doneDays, now: now, calendar: calendar)
         let dueSoonIDs = Set(dueSoon.map(\.id))
-        for mail in shown where !dueSoonIDs.contains(mail.id) && !mail.item.isOwnDeadline {
+        for mail in shown where !dueSoonIDs.contains(mail.id) && !mail.item.isOwnDeadline && !mail.isDone {
             guard mail.item.receivedAt >= oldest else { continue }
-            guard !mail.isDone else {
-                if mail.item.verdict != .skipped { done.append(mail) }
-                continue
-            }
             switch mail.item.verdict {
             case .important: important.append(mail)
             case .maybe: maybe.append(mail)

@@ -167,9 +167,17 @@ struct MailSection: View {
                         .help("Mails with a deadline stay on the list.")
                 }
             }
-            ForEach(mails) { mail in
-                if mail.item.isOwnDeadline { OwnDeadlineRow(mail: mail) } else { MailRow(mail: mail) }
-            }
+            MailRows(mails: mails)
+        }
+    }
+}
+
+private struct MailRows: View {
+    let mails: [MailWithDeadline]
+
+    var body: some View {
+        ForEach(mails) { mail in
+            if mail.item.isOwnDeadline { OwnDeadlineRow(mail: mail) } else { MailRow(mail: mail) }
         }
     }
 }
@@ -193,7 +201,7 @@ private struct FoldedSection: View {
     var body: some View {
         DisclosureGroup(isExpanded: $isOpen) {
             VStack(alignment: .leading, spacing: 14) {
-                ForEach(mails) { MailRow(mail: $0) }
+                MailRows(mails: mails)
             }
             .padding(.top, 10)
         } label: {

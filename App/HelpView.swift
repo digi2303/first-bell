@@ -10,7 +10,7 @@ struct HelpTopic: Identifiable {
         HelpTopic(id: "start", title: "The basics", paragraphs: [
             "First Bell looks through the recent mail in Apple Mail and shows you the important ones: one sentence each, plus the deadline if there is one.",
             "Click the bell in the menu bar for a quick look. Click a mail to open it in Mail. For all your deadlines, past briefs and skipped mail, click \u{201C}Open First Bell\u{201D}.",
-            "Seen it? Click the circle and the mail leaves the list. It stays in Mail as it is, and you can bring it back under Completed."
+            "Seen it? Click the circle and the mail leaves the list. It stays in Mail as it is, and you can bring it back under Completed. It disappears from there after a week, or whenever you choose in Settings > General."
         ]),
         HelpTopic(id: "mail", title: "Connecting your mail", paragraphs: [
             "Your account needs to be in the Mail app on this Mac. In Mail, choose Mail > Add Account and sign in there. First Bell never asks for your password.",

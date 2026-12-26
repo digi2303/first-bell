@@ -71,6 +71,18 @@ private struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
             }
             Section {
+                Picker("Show completed for", selection: Binding(
+                    get: { model.briefPreferences.doneDays },
+                    set: { days in model.changeBriefPreferences { $0.doneDays = days } }
+                )) {
+                    ForEach([3, 7, 14, 30], id: \.self) { Text("\($0) days").tag($0) }
+                }
+            } footer: {
+                Text("After that, mails and deadlines you marked as done disappear from First Bell\u{2019}s lists. Nothing changes in Mail.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
                 BriefToggle(title: "Mark as done", preference: \.offersDone)
                 BriefToggle(title: "Add to Reminders", preference: \.offersReminders)
                 BriefToggle(title: "Add to Calendar", preference: \.offersCalendar)

@@ -243,6 +243,16 @@
         }
       }
     },
+    "After that, mails and deadlines you marked as done disappear from First Bell’s lists. Nothing changes in Mail." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu süre dolunca, tamamlandı olarak işaretlediğin mailler ve teslim tarihleri First Bell’in listelerinden kalkar. Mail uygulamasında hiçbir şey değişmez."
+          }
+        }
+      }
+    },
     "After-school brief" : {
       "localizations" : {
         "tr" : {
@@ -2554,12 +2564,12 @@
         }
       }
     },
-    "Seen it? Click the circle and the mail leaves the list. It stays in Mail as it is, and you can bring it back under Completed." : {
+    "Seen it? Click the circle and the mail leaves the list. It stays in Mail as it is, and you can bring it back under Completed. It disappears from there after a week, or whenever you choose in Settings > General." : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maili gördüysen daireye tıkla, listeden kalksın. Mail uygulamasında hiçbir şey değişmez. Geri almak istersen Tamamlananlar’ın altında bulursun."
+            "value" : "Maili gördüysen daireye tıkla, listeden kalksın. Mail uygulamasında hiçbir şey değişmez. Geri almak istersen Tamamlananlar’ın altında bulursun. Oradan da bir hafta sonra kalkar; bu süreyi Ayarlar > Genel’den değiştirebilirsin."
           }
         }
       }
@@ -2616,6 +2626,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Göster"
+          }
+        }
+      }
+    },
+    "Show completed for" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlananları gösterme süresi"
           }
         }
       }
