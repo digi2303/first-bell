@@ -30,7 +30,7 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: "briefs", title: "Briefs and notifications", paragraphs: [
             "You get a brief in the morning, one after school and one in the evening. On Sunday evening, a recap of the week waits in History. You can change the times in Settings > Briefs.",
-            "First Bell has to be open to prepare a brief. If your Mac was asleep, you just get the latest one. First Bell can only read new mail while Mail is running. If Mail is closed when a brief is due or when you refresh, First Bell opens it hidden and closes it again afterwards. You can turn this off for briefs in Settings > Mail.",
+            "First Bell has to be open to prepare a brief. If your Mac was asleep, you just get the latest one. First Bell can only read new mail while Mail is running. If Mail is closed when a brief is due or when you refresh, First Bell opens it in the background and closes it again afterwards. You can turn this off for briefs in Settings > Mail.",
             "If there\u{2019}s nothing new, you won\u{2019}t get a notification.",
             "When First Bell finds new important mail, the bell in the menu bar swings for a moment. It checks every half hour, or every hour on battery.",
             "Looking for something older? Open History and search for a name or a word. First Bell searches senders, subjects and summaries, not the full mails."
