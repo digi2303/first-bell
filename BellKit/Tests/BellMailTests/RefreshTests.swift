@@ -62,6 +62,32 @@ struct RefreshTests {
         #expect(after.envelopeReads - before.envelopeReads == 3)
     }
 
+    @Test func onlyNewImportantMailRingsTheBell() async throws {
+        let teacher = "Laura Bennett <l.bennett@lakeside.example>"
+        let newsletter = mail(3, hoursAgo: 0.4, sender: "News <news@n.example>", subject: "Weekly", headers: "List-Unsubscribe: <https://n.example/u>", body: "Ten tips for you today.")
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 2, sender: teacher, subject: "Lab report", body: "Please bring your lab report.")]])
+        func arrivalsAfterRefresh() async throws -> [Int] {
+            let earlier = try setup.store.snapshot()
+            _ = await setup.refresher.refresh()
+            return try setup.store.snapshot().importantArrivals(since: earlier).map(\.item.libraryID)
+        }
+        #expect(try await arrivalsAfterRefresh().isEmpty)
+        #expect(try setup.store.snapshot().visible.first?.item.verdict == .important)
+        #expect(try await arrivalsAfterRefresh().isEmpty)
+
+        setup.provider.change { $0.mail["a"]?.insert(newsletter, at: 0) }
+        #expect(try await arrivalsAfterRefresh().isEmpty)
+
+        setup.provider.change { $0.mail["a"]?.insert(mail(4, hoursAgo: 0.2, sender: teacher, subject: "Field trip", body: "Please bring your form."), at: 0) }
+        #expect(try await arrivalsAfterRefresh() == [4])
+        #expect(try await arrivalsAfterRefresh().isEmpty)
+
+        let earlier = try setup.store.snapshot()
+        let skipped = try #require(earlier.skipped.first { $0.libraryID == 3 }?.id)
+        try await setup.store.choose(.important, for: skipped)
+        #expect(try setup.store.snapshot().importantArrivals(since: earlier).isEmpty)
+    }
+
     @Test func handlesAnInboxWithTheOldestFirst() async throws {
         let setup = try await Setup(["a": (1...30).map { mail($0, hoursAgo: Double(31 - $0) * 3) }])
         _ = await setup.refresher.refresh()

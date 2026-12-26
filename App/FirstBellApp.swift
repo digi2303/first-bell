@@ -83,14 +83,30 @@ private struct MenuBarLabel: View {
     let links: LinkOpener
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
+    @State private var swingFrame: Int?
+
+    private var image: NSImage {
+        guard let swingFrame else { return model.hasNewBrief ? MenuBarIcon.badged : MenuBarIcon.plain }
+        return (model.hasNewBrief ? MenuBarIcon.badgedSwing : MenuBarIcon.plainSwing)[swingFrame]
+    }
 
     var body: some View {
-        Image(nsImage: model.hasNewBrief ? MenuBarIcon.badged : MenuBarIcon.plain)
+        Image(nsImage: image)
             .accessibilityLabel(model.hasNewBrief ? Text("First Bell, new brief") : Text("First Bell"))
             .task {
                 model.connectWindows { openWindow(id: $0) }
                 links.onOpen = { model.open($0) }
                 if model.showsSettingsInDemo { openSettings() }
             }
+            .task(id: model.bellSwings) { await swing() }
+    }
+
+    private func swing() async {
+        guard model.bellSwings > 0, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        for frame in MenuBarIcon.plainSwing.indices {
+            swingFrame = frame
+            do { try await Task.sleep(for: MenuBarIcon.frameTime) } catch { return }
+        }
+        swingFrame = nil
     }
 }

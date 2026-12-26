@@ -3,14 +3,30 @@ import AppKit
 enum MenuBarIcon {
     @MainActor static let plain = draw(hasBadge: false)
     @MainActor static let badged = draw(hasBadge: true)
+    @MainActor static let plainSwing = swing.map { draw(hasBadge: false, pose: $0) }
+    @MainActor static let badgedSwing = swing.map { draw(hasBadge: true, pose: $0) }
+
+    static let frameTime = Duration.milliseconds(33)
+
+    private struct Pose {
+        var bell = 0.0
+        var clapper = 0.0
+    }
+
+    private static let swing: [Pose] = (0..<44).map { frame in
+        let time = Double(frame) * 0.033
+        let strength = 14 * exp(-2.6 * time)
+        let phase = 2 * Double.pi * 2.6 * time
+        return Pose(bell: strength * sin(phase), clapper: 1.3 * strength * sin(phase - 0.9) * min(time / 0.15, 1))
+    }
 
     private static let size = NSSize(width: 19, height: 19)
 
-    private static func draw(hasBadge: Bool) -> NSImage {
+    private static func draw(hasBadge: Bool, pose: Pose = Pose()) -> NSImage {
         let image = NSImage(size: size, flipped: true) { _ in
             NSColor.black.setFill()
-            bell.fill()
-            clapper.fill()
+            turned(bell, by: pose.bell).fill()
+            turned(clapper, by: pose.clapper).fill()
             if hasBadge {
                 NSGraphicsContext.current?.compositingOperation = .clear
                 dot(radius: 4.2).fill()
@@ -21,6 +37,14 @@ enum MenuBarIcon {
         }
         image.isTemplate = true
         return image
+    }
+
+    private static func turned(_ path: NSBezierPath, by degrees: Double) -> NSBezierPath {
+        var turn = AffineTransform(translationByX: 9.5, byY: 5)
+        turn.rotate(byDegrees: degrees)
+        turn.translate(x: -9.5, y: -5)
+        path.transform(using: turn)
+        return path
     }
 
     private static func dot(radius: CGFloat) -> NSBezierPath {

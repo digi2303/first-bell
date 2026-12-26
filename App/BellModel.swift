@@ -42,6 +42,7 @@ final class BellModel {
     private(set) var preferences = MailPreferences()
     private(set) var failedAccounts: [String] = []
     private(set) var isRefreshing = false
+    private(set) var bellSwings = 0
     private(set) var couldNotSave = false
     private(set) var now: Date
     private(set) var briefs: [Brief] = []
@@ -67,6 +68,7 @@ final class BellModel {
     private var showsSetupInDemo = false
     private var hasOwnDeadlineInDemo = false
     private var closeMailInDemo: (() -> Void)?
+    private var deliverMailInDemo: (() -> Void)?
     private var opensMailInDemo = false
     private(set) var showsSettingsInDemo = false
     private let store: BellStore?
@@ -119,11 +121,13 @@ final class BellModel {
         if arguments.contains("--no-accounts") { state.accounts = [] }
         if arguments.contains("--empty") { state.mail = [:] }
         if arguments.contains("--one-fails") { state.failingAccounts = ["home"] }
+        let lateMail = arguments.contains("--new-mail") ? state.mail["school"]?.removeFirst() : nil
         if arguments.contains("--slow") { state.slowAccounts = ["school": .milliseconds(300), "home": .milliseconds(300)] }
         let summaries = arguments.contains("--plain") ? SummaryService.plainOnly : SummaryService()
         let provider = ScriptedMailProvider(state)
         let model = BellModel(store: try? BellStore(), provider: provider, summaries: summaries, isDemo: true)
         if arguments.contains("--mail-closed") { model.closeMailInDemo = { provider.change { $0.access = .mailClosed } } }
+        if let lateMail { model.deliverMailInDemo = { provider.change { $0.mail["school"]?.insert(lateMail, at: 0) } } }
         if arguments.contains("--offer") { model.notificationPermission = .notAsked }
         if arguments.contains("--today") { model.show(.today) }
         if arguments.contains("--history") { model.show(.history) }
@@ -169,6 +173,11 @@ final class BellModel {
                 await publishDemoBriefs()
                 if let closeMailInDemo {
                     closeMailInDemo()
+                    await refresh()
+                }
+                if let deliverMailInDemo {
+                    try? await Task.sleep(for: .seconds(2))
+                    deliverMailInDemo()
                     await refresh()
                 }
             } else {
@@ -426,7 +435,9 @@ final class BellModel {
         }
         isRefreshing = true
         defer { isRefreshing = false }
+        let earlier = try? store.snapshot()
         let outcome = await refresher.refresh(asking: asking, forBrief: forBrief)
+        if let earlier, let current = try? store.snapshot(), !current.importantArrivals(since: earlier).isEmpty { bellSwings += 1 }
         runner?.lastRefresh = clock.now()
         failedAccounts = []
         switch outcome {

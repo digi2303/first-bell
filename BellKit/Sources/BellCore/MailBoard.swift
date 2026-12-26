@@ -34,3 +34,14 @@ public struct MailBoard: Equatable, Sendable {
 
     public var isEmpty: Bool { dueSoon.isEmpty && important.isEmpty && maybe.isEmpty && security.isEmpty }
 }
+
+public extension MailSnapshot {
+    func importantArrivals(since earlier: MailSnapshot) -> [MailWithDeadline] {
+        let accountsReadBefore = Set(earlier.accounts.filter { $0.lastReadAt != nil }.map(\.id))
+        let known = Set((earlier.visible.map(\.item) + earlier.skipped).filter { $0.verdict == .important || $0.stage == .ready }.compactMap(\.id))
+        return shown.filter { mail in
+            guard let id = mail.item.id, !known.contains(id), accountsReadBefore.contains(mail.item.accountID) else { return false }
+            return mail.item.verdict == .important && mail.item.reason != .ownChoice && !mail.item.isOwnDeadline && !mail.isDone
+        }
+    }
+}
