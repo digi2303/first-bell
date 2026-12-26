@@ -5,6 +5,10 @@ import SwiftUI
     PopoverView().environment(BellModel.demo(arguments: ["--plain"]))
 }
 
+#Preview("Mail closed") {
+    PopoverView().environment(BellModel.demo(arguments: ["--plain", "--mail-closed"]))
+}
+
 #Preview("Permission") {
     PopoverView().environment(BellModel.demo(arguments: ["--not-asked"]))
 }

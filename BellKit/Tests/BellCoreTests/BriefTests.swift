@@ -1,3 +1,4 @@
+import BellGlance
 import Foundation
 import Testing
 @testable import BellCore
@@ -203,6 +204,25 @@ struct BriefDeskTests {
         #expect(try desk(time(21, 8)).dueBrief()?.kind == .morning)
     }
 
+    @Test func doneMailLeavesTheListAndTheBrief() async throws {
+        try await add(1, at: time(21, 7))
+        try await add(2, at: time(21, 6), verdict: .maybe)
+        try await add(3, at: time(21, 5), verdict: .security)
+        try await add(4, at: time(21, 4))
+        let ids = try store.snapshot().visible.filter { $0.item.libraryID < 4 }.map(\.id)
+        try await store.setDone(ids, at: time(21, 8))
+        let snapshot = try store.snapshot()
+        let board = MailBoard(snapshot, now: time(21, 9), calendar: istanbul)
+        #expect(board.important.map(\.item.libraryID) == [4])
+        #expect(board.maybe.isEmpty && board.security.isEmpty)
+        #expect(board.done.map(\.item.libraryID) == [1, 2, 3])
+        #expect(Glance(snapshot, now: time(21, 9), calendar: istanbul, language: "en")?.importantMail == [time(21, 4)])
+        #expect(try await publish(.morning, at: time(21, 9))?.newMailCount == 1)
+        #expect(try topics == [.newMail])
+        try await store.setDone(ids, at: nil)
+        #expect(MailBoard(try store.snapshot(), now: time(21, 9), calendar: istanbul).done.isEmpty)
+    }
+
     @Test func recapLooksBackAtTheWeek() async throws {
         try await add(1, at: time(15, 9), due: DueMoment(year: 2026, month: 12, day: 17))
         try await add(2, at: time(16, 9), due: DueMoment(year: 2026, month: 12, day: 16))
@@ -210,8 +230,8 @@ struct BriefDeskTests {
         try await add(4, at: time(18, 9))
         try await add(5, at: time(5, 9))
         try await add(6, at: time(19, 9), verdict: .maybe)
-        let finished = try #require(try store.snapshot().visible.first { $0.item.libraryID == 1 }?.deadline?.id)
-        try await store.setDone(finished, at: time(17, 8))
+        let finished = try #require(try store.snapshot().visible.first { $0.item.libraryID == 1 }?.id)
+        try await store.setDone([finished], at: time(17, 8))
         try await desk(time(20, 20, 30)).publishRecap(time(20, 20, 30))
         let recap = try #require(try store.snapshot().briefs.first)
         #expect(recap.kind == .weeklyRecap)

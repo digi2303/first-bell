@@ -96,6 +96,7 @@ public struct MailItem: Codable, Identifiable, Hashable, Sendable, FetchableReco
     public var eventMonth: Int?
     public var eventDay: Int?
     public var briefedAt: Date?
+    public var doneAt: Date?
 
     public init(
         id: Int64? = nil, messageID: String, accountID: String, libraryID: Int, threadKey: String,

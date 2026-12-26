@@ -80,7 +80,7 @@ struct OwnDeadlineRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            RowMark(deadline: mail.deadline)
+            RowMark(mail: mail)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(mail.item.subject)

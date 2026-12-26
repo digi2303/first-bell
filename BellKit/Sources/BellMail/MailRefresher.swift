@@ -50,19 +50,19 @@ public actor MailRefresher {
         self.systemLanguage = systemLanguage
     }
 
-    public func refresh(asking: Bool = false) async -> RefreshOutcome {
+    public func refresh(asking: Bool = false, forBrief: Bool = false) async -> RefreshOutcome {
         if let running { return await running.value }
-        let task = Task { await run(asking: asking) }
+        let task = Task { await run(asking: asking, forBrief: forBrief) }
         running = task
         let outcome = await task.value
         running = nil
         return outcome
     }
 
-    private func run(asking: Bool) async -> RefreshOutcome {
+    private func run(asking: Bool, forBrief: Bool) async -> RefreshOutcome {
         let preferences = (try? await store.preferences()) ?? MailPreferences()
         var access = await provider.access(asking: asking)
-        if access == .mailClosed, preferences.opensMailInBackground || asking {
+        if access == .mailClosed, asking || (forBrief && preferences.opensMailInBackground) {
             guard await provider.openMail() else { return .mailMissing }
             access = await provider.access(asking: asking)
             let start = ContinuousClock.now
@@ -165,6 +165,7 @@ public actor MailRefresher {
     }
 
     public func processPending() async {
+        guard await provider.access(asking: false) == .allowed else { return }
         guard let pending = try? await store.pendingItems(), !pending.isEmpty, let snapshot = try? store.snapshot() else { return }
         let included = Set(snapshot.accounts.filter(\.isIncluded).map(\.id))
         let ownAddresses = Set(snapshot.accounts.flatMap(\.addresses))

@@ -109,10 +109,31 @@ struct RefreshTests {
         #expect(await unasked.refresher.refresh(asking: true) == .finished(failedAccounts: []))
         let empty = try await Setup([:])
         #expect(await empty.refresher.refresh() == .noAccounts)
-        let closed = try await Setup(["a": []]) { $0.access = .mailClosed }
-        try await closed.store.updatePreferences { $0.opensMailInBackground = false }
-        #expect(await closed.refresher.refresh() == .mailClosed)
-        #expect(closed.provider.current.opened == false)
+    }
+
+    @Test func opensMailOnlyForABriefOrAClick() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]]) { $0.access = .mailClosed }
+        #expect(await setup.refresher.refresh() == .mailClosed)
+        #expect(setup.provider.current.opened == false)
+        #expect(await setup.refresher.refresh(forBrief: true) == .finished(failedAccounts: []))
+        #expect(setup.provider.current.opened)
+
+        setup.provider.change { $0.access = .mailClosed; $0.opened = false }
+        try await setup.store.updatePreferences { $0.opensMailInBackground = false }
+        #expect(await setup.refresher.refresh(forBrief: true) == .mailClosed)
+        #expect(setup.provider.current.opened == false)
+        #expect(await setup.refresher.refresh(asking: true) == .finished(failedAccounts: []))
+        #expect(setup.provider.current.opened)
+    }
+
+    @Test func leavesPendingMailAloneWhileMailIsClosed() async throws {
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 1)]]) { $0.failingBodies = [1] }
+        _ = await setup.refresher.refresh()
+        let before = try setup.store.snapshot().visible.first?.item.attempts
+        setup.provider.change { $0.access = .mailClosed }
+        await setup.refresher.processPending()
+        #expect(try setup.store.snapshot().visible.first?.item.attempts == before)
+        #expect(setup.provider.current.opened == false)
     }
 
     @Test func neverStoresACode() async throws {
@@ -216,11 +237,32 @@ struct RefreshTests {
     @Test func readingAMailAgainKeepsItDone() async throws {
         let setup = try await Setup(["a": [mail(1, hoursAgo: 1, sender: "Tom <tom@hillside.example>", subject: "Essay", body: "The essay is due Friday.")]])
         _ = await setup.refresher.refresh()
-        let deadline = try #require(try setup.store.snapshot().visible.first?.deadline?.id)
-        try await setup.store.setDone(deadline, at: monday)
+        let done = try #require(try setup.store.snapshot().visible.first)
+        try await setup.store.setDone([done.id], at: monday)
         try await setup.store.updatePreferences { $0.schoolDomains.append("hillside.example") }
         await setup.refresher.processPending()
         #expect(try setup.store.snapshot().visible.first?.deadline?.doneAt == monday)
+        #expect(try setup.store.snapshot().visible.first?.isDone == true)
+    }
+
+    @Test func aFollowUpToFinishedWorkIsStillShown() async throws {
+        let teacher = "Selin <selin@lakeside.example>"
+        let setup = try await Setup(["a": [mail(1, hoursAgo: 5, messageID: "essay@x", sender: teacher, subject: "Essay", body: "The essay is due on 23 December 2026.")]])
+        _ = await setup.refresher.refresh()
+        let first = try #require(try setup.store.snapshot().visible.first)
+        try await setup.store.setDone([first.id], at: monday)
+        setup.provider.change {
+            $0.mail["a"]?.insert(mail(
+                2, hoursAgo: 0.1, messageID: "reply@x", sender: teacher, subject: "Re: Essay", headers: "References: <essay@x>\n",
+                body: "The essay is due on 23 December 2026. Please bring a printed copy."
+            ), at: 0)
+        }
+        _ = await setup.refresher.refresh()
+        let board = MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul)
+        #expect(board.dueSoon.isEmpty)
+        #expect(board.important.map(\.item.libraryID) == [2])
+        #expect(board.important.first?.deadline?.doneAt == monday)
+        #expect(board.done.map(\.item.libraryID) == [1])
     }
 
     @Test func groupMailBelongsToThePerson() async throws {
@@ -328,10 +370,12 @@ struct SettingsChangeTests {
         #expect(MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul).dueSoon.count == 1)
         #expect(MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul).important.isEmpty)
         #expect(MailBoard(try setup.store.snapshot(), now: monday.addingTimeInterval(9 * 86400), calendar: istanbul).isEmpty)
-        let deadline = try #require(try setup.store.snapshot().visible.compactMap(\.deadline).first?.id)
-        try await setup.store.setDone(deadline, at: monday)
+        let done = try #require(try setup.store.snapshot().visible.first { $0.deadline != nil })
+        try await setup.store.setDone([done.id], at: monday)
         let board = MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul)
-        #expect(board.dueSoon.isEmpty)
-        #expect(board.important.count == 1)
+        #expect(board.isEmpty)
+        #expect(board.done.map(\.id) == [done.id])
+        try await setup.store.setDone([done.id], at: nil)
+        #expect(MailBoard(try setup.store.snapshot(), now: monday, calendar: istanbul).dueSoon.map(\.id) == [done.id])
     }
 }

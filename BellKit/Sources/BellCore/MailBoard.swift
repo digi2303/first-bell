@@ -5,6 +5,7 @@ public struct MailBoard: Equatable, Sendable {
     public var important: [MailWithDeadline] = []
     public var maybe: [MailWithDeadline] = []
     public var security: [MailItem] = []
+    public var done: [MailWithDeadline] = []
 
     public static let dueSoonDays = 3
     public static let recentDays = 3
@@ -21,6 +22,10 @@ public struct MailBoard: Equatable, Sendable {
         let dueSoonIDs = Set(dueSoon.map(\.id))
         for mail in shown where !dueSoonIDs.contains(mail.id) && !mail.item.isOwnDeadline {
             guard mail.item.receivedAt >= oldest else { continue }
+            guard !mail.isDone else {
+                if mail.item.verdict != .skipped { done.append(mail) }
+                continue
+            }
             switch mail.item.verdict {
             case .important: important.append(mail)
             case .maybe: maybe.append(mail)

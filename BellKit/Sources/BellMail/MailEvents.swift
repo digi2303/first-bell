@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 struct MailObject {
     let descriptor: NSAppleEventDescriptor
@@ -80,7 +80,12 @@ enum MailEvents {
         return event
     }
 
+    static var isMailRunning: Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: mailIdentifier).isEmpty
+    }
+
     private static func send(_ event: NSAppleEventDescriptor, timeout: TimeInterval) throws -> NSAppleEventDescriptor {
+        guard isMailRunning else { throw failure(Int(procNotFound)) }
         let reply: NSAppleEventDescriptor
         do {
             reply = try event.sendEvent(options: [.waitForReply, .neverInteract], timeout: timeout)

@@ -67,7 +67,7 @@ public struct BriefDesk: Sendable {
         let snapshot = try store.snapshot()
         let shown = snapshot.shown
         let fresh = shown.filter { !$0.item.isOwnDeadline && $0.item.briefedAt == nil && $0.item.receivedAt > now.addingTimeInterval(-Self.newMailWindow) }
-        let important = fresh.filter { $0.item.verdict == .important }
+        let important = fresh.filter { $0.item.verdict == .important && !$0.isDone }
         let today = clock.calendar.startOfDay(for: now)
         let open = shown.openDeadlines(now: now, calendar: clock.calendar)
 
@@ -98,7 +98,7 @@ public struct BriefDesk: Sendable {
             break
         }
         add(.newMail, important)
-        add(.security, fresh.filter { $0.item.verdict == .security })
+        add(.security, fresh.filter { $0.item.verdict == .security && !$0.isDone })
 
         let content = BriefContent(sections: sections, isMailMissing: isMailMissing, failedAccounts: failedAccounts)
         let brief = try await store.saveBrief(

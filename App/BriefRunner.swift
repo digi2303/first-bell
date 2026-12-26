@@ -13,22 +13,24 @@ final class BriefRunner {
     private let desk: BriefDesk
     private let clock: BellClock
     private let notifier: Notifier
-    private let refresh: () async -> RefreshResult
+    private let refresh: (_ forBrief: Bool) async -> RefreshResult
     private var loop: Task<Void, Never>?
     private var sleeper: Task<Void, Never>?
     private var observers: [Task<Void, Never>] = []
     private var activity: (any NSObjectProtocol)?
     private var lastPrune: Date?
+    private let startedAt: Date
 
     var lastRefresh: Date?
 
     private static let networkPause: Duration = .seconds(20)
 
-    init(store: BellStore, clock: BellClock, notifier: Notifier, refresh: @escaping () async -> RefreshResult) {
+    init(store: BellStore, clock: BellClock, notifier: Notifier, refresh: @escaping (_ forBrief: Bool) async -> RefreshResult) {
         self.store = store
         self.clock = clock
         self.notifier = notifier
         self.refresh = refresh
+        startedAt = clock.now()
         desk = BriefDesk(store: store, clock: clock)
     }
 
@@ -76,11 +78,12 @@ final class BriefRunner {
     private func tick() async {
         let now = clock.now()
         await prune(at: now)
-        let isBriefDue = (try? desk.dueBrief()) != nil
-        let isRecapDue = (try? desk.dueRecap()) != nil
+        let dueDates = [(try? desk.dueBrief())?.date, try? desk.dueRecap()]
+        let isBriefDue = dueDates[0] != nil
+        let isRecapDue = dueDates[1] != nil
         var result = RefreshResult(isMailMissing: false, failedAccounts: [])
         if isBriefDue || isRecapDue || RefreshPlan(isSavingPower: isSavingPower).isRefreshDue(at: now, lastRefresh: lastRefresh) {
-            result = await refresh()
+            result = await refresh(dueDates.contains { $0.map { $0 >= startedAt } ?? false })
             lastRefresh = clock.now()
         }
         let showsContent = (try? store.snapshot().briefPreferences.showsContentInNotifications) ?? false

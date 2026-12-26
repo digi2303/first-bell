@@ -9,7 +9,8 @@ struct HelpTopic: Identifiable {
     static func all(for role: SchoolRole) -> [HelpTopic] { [
         HelpTopic(id: "start", title: "The basics", paragraphs: [
             "First Bell looks through the recent mail in Apple Mail and shows you the important ones: one sentence each, plus the deadline if there is one.",
-            "Click the bell in the menu bar for a quick look. Click a mail to open it in Mail. For all your deadlines, past briefs and skipped mail, click \u{201C}Open First Bell\u{201D}."
+            "Click the bell in the menu bar for a quick look. Click a mail to open it in Mail. For all your deadlines, past briefs and skipped mail, click \u{201C}Open First Bell\u{201D}.",
+            "Seen it? Click the circle and the mail leaves the list. It stays in Mail as it is, and you can bring it back under Completed."
         ]),
         HelpTopic(id: "mail", title: "Connecting your mail", paragraphs: [
             "Your account needs to be in the Mail app on this Mac. In Mail, choose Mail > Add Account and sign in there. First Bell never asks for your password.",
@@ -29,7 +30,7 @@ struct HelpTopic: Identifiable {
         ]),
         HelpTopic(id: "briefs", title: "Briefs and notifications", paragraphs: [
             "You get a brief in the morning, one after school and one in the evening. On Sunday evening, a recap of the week waits in History. You can change the times in Settings > Briefs.",
-            "First Bell has to be open to prepare a brief. If your Mac was asleep, you just get the latest one.",
+            "First Bell has to be open to prepare a brief. If your Mac was asleep, you just get the latest one. If Mail is closed when a brief is due, First Bell opens it in the background. You can turn this off in Settings > Mail.",
             "If there\u{2019}s nothing new, you won\u{2019}t get a notification.",
             "Looking for something older? Open History and search for a name or a word. First Bell searches senders, subjects and summaries, not the full mails."
         ]),

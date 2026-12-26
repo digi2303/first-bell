@@ -66,6 +66,7 @@ final class BellModel {
     let isDemo: Bool
     private var showsSetupInDemo = false
     private var hasOwnDeadlineInDemo = false
+    private var closeMailInDemo: (() -> Void)?
     private var opensMailInDemo = false
     private(set) var showsSettingsInDemo = false
     private let store: BellStore?
@@ -120,8 +121,11 @@ final class BellModel {
         if arguments.contains("--one-fails") { state.failingAccounts = ["home"] }
         if arguments.contains("--slow") { state.slowAccounts = ["school": .milliseconds(300), "home": .milliseconds(300)] }
         let summaries = arguments.contains("--plain") ? SummaryService.plainOnly : SummaryService()
-        let model = BellModel(store: try? BellStore(), provider: ScriptedMailProvider(state), summaries: summaries, isDemo: true)
+        let provider = ScriptedMailProvider(state)
+        let model = BellModel(store: try? BellStore(), provider: provider, summaries: summaries, isDemo: true)
+        if arguments.contains("--mail-closed") { model.closeMailInDemo = { provider.change { $0.access = .mailClosed } } }
         if arguments.contains("--offer") { model.notificationPermission = .notAsked }
+        if arguments.contains("--today") { model.show(.today) }
         if arguments.contains("--history") { model.show(.history) }
         if arguments.contains("--deadlines") { model.show(.deadlines) }
         if arguments.contains("--own-deadline") { model.hasOwnDeadlineInDemo = true }
@@ -163,6 +167,10 @@ final class BellModel {
                 if hasOwnDeadlineInDemo { await addDemoDeadlines(to: store) }
                 await refresh()
                 await publishDemoBriefs()
+                if let closeMailInDemo {
+                    closeMailInDemo()
+                    await refresh()
+                }
             } else {
                 await checkNotifications()
                 startRunner(store)
@@ -180,9 +188,9 @@ final class BellModel {
             case .deadlines: self?.show(.deadlines)
             }
         }
-        let runner = BriefRunner(store: store, clock: clock, notifier: notifier) { [weak self] in
+        let runner = BriefRunner(store: store, clock: clock, notifier: notifier) { [weak self] forBrief in
             guard let self else { return BriefRunner.RefreshResult(isMailMissing: true, failedAccounts: []) }
-            await refresh()
+            await refresh(forBrief: forBrief)
             return BriefRunner.RefreshResult(isMailMissing: phase != .ready, failedAccounts: failedAccounts)
         }
         self.runner = runner
@@ -366,7 +374,7 @@ final class BellModel {
         deadlines = shown.openDeadlines(now: now, calendar: clock.calendar)
         unclearDeadlines = board.important.filter { $0.deadline != nil && $0.deadline?.moment == nil && $0.deadline?.doneAt == nil }
         missedDeadlines = shown.missedOwnDeadlines(now: now, calendar: clock.calendar)
-        doneDeadlines = shown.filter { $0.deadline?.doneAt != nil }.sorted { ($0.deadline?.doneAt ?? now) > ($1.deadline?.doneAt ?? now) }
+        doneDeadlines = shown.compactMap(\.withDoneDeadline).sorted { ($0.deadline?.doneAt ?? now) > ($1.deadline?.doneAt ?? now) }
     }
 
     var lastUpdated: Date? {
@@ -394,20 +402,20 @@ final class BellModel {
         }
     }
 
-    func refresh(asking: Bool = false) async {
+    func refresh(asking: Bool = false, forBrief: Bool = false) async {
         while let runningRefresh {
             await runningRefresh.value
-            guard asking, phase != .ready else { return }
+            guard asking || forBrief, phase != .ready else { return }
         }
         let task = Task {
-            await read(asking: asking)
+            await read(asking: asking, forBrief: forBrief)
             runningRefresh = nil
         }
         runningRefresh = task
         await task.value
     }
 
-    private func read(asking: Bool) async {
+    private func read(asking: Bool, forBrief: Bool) async {
         guard let refresher, let store, !isDeleting else { return }
         if asking {
             try? await store.updateSetup { $0.isMailConnected = true }
@@ -417,7 +425,7 @@ final class BellModel {
         }
         isRefreshing = true
         defer { isRefreshing = false }
-        let outcome = await refresher.refresh(asking: asking)
+        let outcome = await refresher.refresh(asking: asking, forBrief: forBrief)
         runner?.lastRefresh = clock.now()
         failedAccounts = []
         switch outcome {
@@ -561,10 +569,14 @@ final class BellModel {
         openSetup()
     }
 
-    func setDone(_ isDone: Bool, deadline: Deadline) {
-        guard let id = deadline.id else { return }
+    func setDone(_ isDone: Bool, for mail: MailWithDeadline) {
+        setDone(isDone, mails: [mail.item])
+    }
+
+    func setDone(_ isDone: Bool, mails: [MailItem]) {
+        let ids = mails.compactMap(\.id)
         let date = isDone ? clock.now() : nil
-        save { try await $0.setDone(id, at: date) }
+        save { try await $0.setDone(ids, at: date) }
     }
 
     func newDeadline() {

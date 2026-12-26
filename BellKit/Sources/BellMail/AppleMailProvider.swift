@@ -21,7 +21,7 @@ public final class AppleMailProvider: MailProvider {
     public init() {}
 
     public func openMail() async -> Bool {
-        if isRunning { return true }
+        if MailEvents.isMailRunning { return true }
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: MailEvents.mailIdentifier) else { return false }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
@@ -32,7 +32,7 @@ public final class AppleMailProvider: MailProvider {
 
     public func access(asking: Bool) async -> MailAccess {
         guard NSWorkspace.shared.urlForApplication(withBundleIdentifier: MailEvents.mailIdentifier) != nil else { return .mailMissing }
-        guard isRunning else { return .mailClosed }
+        guard MailEvents.isMailRunning else { return .mailClosed }
         let status = await onQueue { () -> OSStatus in
             let target = NSAppleEventDescriptor(bundleIdentifier: MailEvents.mailIdentifier)
             guard let address = target.aeDesc else { return OSStatus(procNotFound) }
@@ -117,10 +117,6 @@ public final class AppleMailProvider: MailProvider {
         return try await throwingOnQueue {
             try MailEvents.get(place.object.element("mssg", identifier: libraryID).property("ctnt"), asText: true, timeout: 10).stringValue ?? ""
         }
-    }
-
-    private var isRunning: Bool {
-        !NSRunningApplication.runningApplications(withBundleIdentifier: MailEvents.mailIdentifier).isEmpty
     }
 
     private func place(of account: String) throws -> Place {

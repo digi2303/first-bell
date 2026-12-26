@@ -7,7 +7,7 @@ struct MailRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            RowMark(deadline: mail.deadline)
+            RowMark(mail: mail)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(mail.item.displaySender)
@@ -73,15 +73,15 @@ private struct OpenArea: View {
 }
 
 struct RowMark: View {
-    let deadline: Deadline?
+    let mail: MailWithDeadline
     @Environment(BellModel.self) private var model
 
     var body: some View {
         Group {
-            if let deadline, model.briefPreferences.offersDone || deadline.doneAt != nil {
-                DoneButton(deadline: deadline)
+            if mail.deadline == nil || model.briefPreferences.offersDone || mail.isDone {
+                DoneButton(isDone: mail.isDone) { model.setDone(!mail.isDone, for: mail) }
             } else {
-                Image(systemName: deadline == nil ? "envelope" : "calendar")
+                Image(systemName: "calendar")
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                     .allowsHitTesting(false)
@@ -91,16 +91,14 @@ struct RowMark: View {
     }
 }
 
-private struct DoneButton: View {
-    let deadline: Deadline
-    @Environment(BellModel.self) private var model
-
-    private var isDone: Bool { deadline.doneAt != nil }
+struct DoneButton: View {
+    let isDone: Bool
+    let toggle: () -> Void
 
     private var title: LocalizedStringResource { isDone ? "Mark as not done" : "Mark as done" }
 
     var body: some View {
-        Button { model.setDone(!isDone, deadline: deadline) } label: {
+        Button(action: toggle) {
             Label { Text(title) } icon: { Image(systemName: isDone ? "checkmark.circle.fill" : "circle") }
                 .contentShape(.rect)
         }

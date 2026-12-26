@@ -76,7 +76,7 @@ private struct RefreshStatus: View {
             } else {
                 if let lastUpdated { Text("Updated \(lastUpdated, format: format(lastUpdated))") }
                 Button("Refresh", systemImage: "arrow.clockwise") {
-                    Task { await model.refresh(asking: model.phase == .notAsked) }
+                    Task { await model.refresh(asking: true) }
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
@@ -112,11 +112,12 @@ struct PopoverContent: View {
             if model.offersNotifications { NotificationOffer() }
             if let version = model.updater.availableVersion { UpdateNotice(version: version) }
             if model.board.isEmpty {
-                if model.phase == .ready { CalmView() }
+                if model.phase == .ready || (model.phase == .mailClosed && model.lastUpdated != nil) { CalmView() }
                 if model.phase == .starting { LoadingView() }
             } else {
                 BoardView(board: model.board)
             }
+            if !model.board.done.isEmpty { FoldedSection(title: "Completed", mails: model.board.done) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -140,8 +141,8 @@ private struct BoardView: View {
 
     var body: some View {
         if !board.dueSoon.isEmpty { MailSection(title: "Due soon", mails: board.dueSoon) }
-        if !board.important.isEmpty { MailSection(title: "Important mail", mails: board.important) }
-        if !board.maybe.isEmpty { MaybeSection(mails: board.maybe) }
+        if !board.important.isEmpty { MailSection(title: "Important mail", mails: board.important, offersMarkingAll: true) }
+        if !board.maybe.isEmpty { FoldedSection(title: "Maybe important", mails: board.maybe) }
         if !board.security.isEmpty { SecurityLines(items: board.security) }
     }
 }
@@ -149,10 +150,23 @@ private struct BoardView: View {
 struct MailSection: View {
     let title: LocalizedStringResource
     let mails: [MailWithDeadline]
+    var offersMarkingAll = false
+    @Environment(BellModel.self) private var model
+
+    private var withoutDeadline: [MailItem] { mails.filter { $0.deadline == nil }.map(\.item) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionTitle(title: title)
+            HStack(alignment: .firstTextBaseline) {
+                SectionTitle(title: title)
+                if offersMarkingAll, withoutDeadline.count > 1 {
+                    Spacer()
+                    Button("Mark all as done") { model.setDone(true, mails: withoutDeadline) }
+                        .buttonStyle(.link)
+                        .font(.subheadline)
+                        .help("Mails with a deadline stay on the list.")
+                }
+            }
             ForEach(mails) { mail in
                 if mail.item.isOwnDeadline { OwnDeadlineRow(mail: mail) } else { MailRow(mail: mail) }
             }
@@ -171,7 +185,8 @@ struct SectionTitle: View {
     }
 }
 
-private struct MaybeSection: View {
+private struct FoldedSection: View {
+    let title: LocalizedStringResource
     let mails: [MailWithDeadline]
     @State private var isOpen = false
 
@@ -183,7 +198,7 @@ private struct MaybeSection: View {
             .padding(.top, 10)
         } label: {
             HStack(spacing: 6) {
-                SectionTitle(title: "Maybe important")
+                SectionTitle(title: title)
                 Text(mails.count, format: .number)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -204,6 +219,8 @@ private struct SecurityLines: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
+            DoneButton(isDone: false) { model.setDone(true, mails: items) }
+                .frame(width: 20)
             Label {
                 Text("Security notice from \(senders.formatted(.list(type: .and)))")
                     .fixedSize(horizontal: false, vertical: true)

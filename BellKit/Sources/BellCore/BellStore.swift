@@ -11,6 +11,15 @@ public struct MailWithDeadline: Identifiable, Hashable, Sendable {
     }
 
     public var id: Int64 { item.id ?? 0 }
+
+    public var isDone: Bool { item.doneAt != nil }
+
+    public var withDoneDeadline: MailWithDeadline? {
+        guard let doneAt = deadline?.doneAt else { return nil }
+        var mail = self
+        mail.item.doneAt = doneAt
+        return mail
+    }
 }
 
 public struct MailSnapshot: Equatable, Sendable {
@@ -133,6 +142,12 @@ public final class BellStore: Sendable {
             }
             try db.execute(sql: "UPDATE mailItem SET stage = 'pending', attempts = 0 WHERE instr(senderName, ?) > 0", arguments: ["' via "])
             try db.execute(sql: "UPDATE mailItem SET senderName = substr(senderName, 1, instr(senderName, ?) - 1) WHERE instr(senderName, ?) > 1", arguments: ["' via ", "' via "])
+        }
+        migrator.registerMigration("doneMail") { db in
+            try db.alter(table: "mailItem") { table in
+                table.add(column: "doneAt", .datetime)
+            }
+            try db.execute(sql: "UPDATE mailItem SET doneAt = (SELECT doneAt FROM deadline WHERE deadline.mailItemID = mailItem.id)")
         }
         return migrator
     }
@@ -405,6 +420,8 @@ public final class BellStore: Sendable {
                 item.verdict = stored.verdict
                 item.reason = stored.reason
             }
+            item.doneAt = stored.doneAt
+            item.briefedAt = stored.briefedAt
             item.stage = .ready
             try item.update(db)
             guard item.verdict != .skipped, let deadline else { return }
@@ -437,12 +454,17 @@ public final class BellStore: Sendable {
             }
             try Deadline.filter(Column("mailItemID") == id).deleteAll(db)
             try fresh.insert(db)
+            if fresh.doneAt == nil, item.doneAt != nil {
+                item.doneAt = nil
+                try item.update(db)
+            }
         }
     }
 
-    public func setDone(_ deadlineID: Int64, at date: Date?) async throws {
+    public func setDone(_ mails: [Int64], at date: Date?) async throws {
         try await writer.write { db in
-            try db.execute(sql: "UPDATE deadline SET doneAt = ? WHERE id = ?", arguments: [date, deadlineID])
+            _ = try MailItem.filter(mails.contains(Column("id"))).updateAll(db, Column("doneAt").set(to: date))
+            _ = try Deadline.filter(mails.contains(Column("mailItemID"))).updateAll(db, Column("doneAt").set(to: date))
         }
     }
 
@@ -480,6 +502,7 @@ public final class BellStore: Sendable {
         try await writer.write { db in
             guard var item = try MailItem.fetchOne(db, key: itemID) else { return }
             Self.apply(verdict, reason: .ownChoice, to: &item)
+            item.doneAt = nil
             try item.update(db)
         }
     }

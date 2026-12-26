@@ -50,7 +50,7 @@ struct MainView: View {
                             .help("Add deadline")
                     }
                     ToolbarItem {
-                        Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh(asking: model.phase == .notAsked) } }
+                        Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh(asking: true) } }
                             .keyboardShortcut("r")
                             .disabled(model.isRefreshing)
                             .help("Refresh")

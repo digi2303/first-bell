@@ -85,4 +85,25 @@ struct CoreTests {
         #expect(snapshot.skipped.map(\.stage) == [.ready])
         #expect(snapshot.visible.first?.item.eventText == nil)
     }
+
+    @Test func workFinishedInAnOlderVersionStaysDone() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = try DatabaseQueue(path: folder.appendingPathComponent("FirstBell.sqlite").path)
+        try BellStore.migrator.migrate(old, upTo: "briefs")
+        try await old.write { db in
+            for (id, doneAt) in [(1, "2026-12-21 10:00:00.000"), (2, nil)] as [(Int, String?)] {
+                try db.execute(sql: """
+                    INSERT INTO mailItem (id, messageID, accountID, libraryID, threadKey, senderName, senderAddress, senderDomain, subject, receivedAt, kind, verdict, reason, stage, attempts)
+                    VALUES (?, ?, 'a', ?, ?, 'Ana', 'ana@x.example', 'x.example', 'Hello', '2026-12-21 09:00:00.000', 'person', 'important', 'directPerson', 'ready', 0)
+                    """, arguments: [id, "\(id)@x", id, "\(id)"])
+                try db.execute(sql: "INSERT INTO deadline (mailItemID, threadKey, originalText, doneAt) VALUES (?, ?, 'then', ?)", arguments: [id, "\(id)", doneAt])
+            }
+        }
+        try old.close()
+        let visible = try BellStore(folder: folder).snapshot().visible
+        #expect(Set(visible.filter(\.isDone).map(\.id)) == [1])
+        #expect(visible.count == 2)
+    }
 }

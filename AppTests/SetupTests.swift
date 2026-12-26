@@ -218,6 +218,38 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Completed"].waitForExistence(timeout: 5))
     }
 
+    func testDoneMailLeavesTheListAndCanComeBack() {
+        let app = launch("--today")
+        let markAll = app.descendants(matching: .any)["Mark all as done"].firstMatch
+        XCTAssertTrue(markAll.waitForExistence(timeout: 10))
+        let completed = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Completed'")).firstMatch
+        XCTAssertFalse(completed.exists)
+        markAll.click()
+        XCTAssertTrue(completed.waitForExistence(timeout: 5))
+        XCTAssertTrue(markAll.waitForNonExistence(timeout: 5))
+        completed.click()
+        let back = app.descendants(matching: .any)["Mark as not done"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+        picture.name = "completed"
+        picture.lifetime = .keepAlways
+        add(picture)
+        let ticked = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Mark as not done'"))
+        let before = ticked.count
+        back.click()
+        expectation(for: NSPredicate { _, _ in ticked.count < before }, evaluatedWith: nil)
+        waitForExpectations(timeout: 5)
+    }
+
+    func testClosedMailKeepsTheListAndIsNotOpened() {
+        let app = launch("--today", "--mail-closed")
+        XCTAssertTrue(app.buttons["Get new mail"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Important mail"].exists)
+        app.buttons["Get new mail"].click()
+        XCTAssertTrue(app.buttons["Get new mail"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Important mail"].exists)
+    }
+
     func testSettingsAndHelpAreInTheMainWindow() {
         let app = launch("--deadlines")
         let settings = app.buttons["Settings\u{2026}"].firstMatch

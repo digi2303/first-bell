@@ -78,10 +78,11 @@ struct PhaseNotice: View {
                 TryAgainButton()
             }
         case .mailClosed:
-            NoticeCard(systemImage: "envelope", title: "Mail is closed", text: "Open Mail to get new messages. If you like, First Bell can open it in the background for you. You\u{2019}ll find that in Settings > Mail.") {
-                Button("Open Mail") { model.openMailApp() }
-                    .buttonStyle(.borderedProminent)
-                TryAgainButton()
+            VStack(alignment: .leading, spacing: 8) {
+                NoticeLine(systemImage: "envelope", text: "Mail is closed, so newer mail isn\u{2019}t here yet.")
+                Button("Get new mail") { Task { await model.refresh(asking: true) } }
+                    .controlSize(.small)
+                    .disabled(model.isRefreshing)
             }
         case .mailMissing:
             NoticeCard(systemImage: "envelope", title: "Can\u{2019}t find Apple Mail", text: "First Bell works with the Mail app that comes with your Mac.") {

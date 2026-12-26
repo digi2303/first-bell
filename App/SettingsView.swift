@@ -201,7 +201,7 @@ struct MailSettings: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(model.accounts) { AccountToggle(account: $0) }
-                PreferenceToggle(title: "Open Mail in the background if it\u{2019}s closed", preference: \.opensMailInBackground)
+                PreferenceToggle(title: "Open Mail in the background when a brief is due", preference: \.opensMailInBackground)
             } header: {
                 Text("Accounts")
             }
