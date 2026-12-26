@@ -85,7 +85,7 @@ private struct MenuBarLabel: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Image(systemName: model.hasNewBrief ? "bell.badge" : "bell")
+        Image(nsImage: model.hasNewBrief ? MenuBarIcon.badged : MenuBarIcon.plain)
             .accessibilityLabel(model.hasNewBrief ? Text("First Bell, new brief") : Text("First Bell"))
             .task {
                 model.connectWindows { openWindow(id: $0) }
