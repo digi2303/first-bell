@@ -76,7 +76,7 @@ struct MainView: View {
 
     @ViewBuilder private var detail: some View {
         switch model.section {
-        case .today: Page { PopoverContent() }
+        case .today: Page { PopoverContent().settles(after: model.board) }
         case .deadlines: DeadlinesView()
         case .history: HistoryView()
         case .skipped: SkippedView()
@@ -136,6 +136,7 @@ private struct DeadlinesView: View {
                     if !model.missedDeadlines.isEmpty { MailSection(title: "Past their date", mails: model.missedDeadlines) }
                     if !model.doneDeadlines.isEmpty { MailSection(title: "Completed", mails: model.doneDeadlines) }
                 }
+                .settles(after: [model.deadlines, model.unclearDeadlines, model.missedDeadlines, model.doneDeadlines])
             }
         }
     }
@@ -320,5 +321,20 @@ extension View {
         frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
             .onTapGesture { isOpen.wrappedValue.toggle() }
+    }
+}
+
+private struct SettlingRows<Value: Equatable>: ViewModifier {
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.animation(reduceMotion ? nil : .snappy(duration: 0.25), value: value)
+    }
+}
+
+private extension View {
+    func settles(after value: some Equatable) -> some View {
+        modifier(SettlingRows(value: value))
     }
 }

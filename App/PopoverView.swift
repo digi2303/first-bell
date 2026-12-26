@@ -156,7 +156,7 @@ struct MailSection: View {
     private var withoutDeadline: [MailItem] { mails.filter { $0.deadline == nil }.map(\.item) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 SectionTitle(title: title)
                 if offersMarkingAll, withoutDeadline.count > 1 {
@@ -176,8 +176,13 @@ private struct MailRows: View {
     let mails: [MailWithDeadline]
 
     var body: some View {
-        ForEach(mails) { mail in
-            if mail.item.isOwnDeadline { OwnDeadlineRow(mail: mail) } else { MailRow(mail: mail) }
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(mails) { mail in
+                VStack(alignment: .leading, spacing: 10) {
+                    if mail.id != mails.first?.id { Divider().padding(.leading, 28) }
+                    if mail.item.isOwnDeadline { OwnDeadlineRow(mail: mail) } else { MailRow(mail: mail) }
+                }
+            }
         }
     }
 }
@@ -200,10 +205,8 @@ private struct FoldedSection: View {
 
     var body: some View {
         DisclosureGroup(isExpanded: $isOpen) {
-            VStack(alignment: .leading, spacing: 14) {
-                MailRows(mails: mails)
-            }
-            .padding(.top, 10)
+            MailRows(mails: mails)
+                .padding(.top, 10)
         } label: {
             HStack(spacing: 6) {
                 SectionTitle(title: title)

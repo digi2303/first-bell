@@ -218,6 +218,19 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Completed"].waitForExistence(timeout: 5))
     }
 
+    func testRightClickShowsTheActionsOfAMail() {
+        let app = launch("--today")
+        let subject = app.staticTexts["Lab report"].firstMatch
+        XCTAssertTrue(subject.waitForExistence(timeout: 10))
+        subject.rightClick()
+        let notImportant = app.menuItems["Not important\u{2026}"].firstMatch
+        XCTAssertTrue(notImportant.waitForExistence(timeout: 5))
+        notImportant.click()
+        XCTAssertTrue(app.radioButtons["Only this mail"].firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Cancel"].firstMatch.click()
+        XCTAssertTrue(app.radioButtons["Only this mail"].firstMatch.waitForNonExistence(timeout: 5))
+    }
+
     func testDoneMailLeavesTheListAndCanComeBack() {
         let app = launch("--today")
         let markAll = app.descendants(matching: .any)["Mark all as done"].firstMatch

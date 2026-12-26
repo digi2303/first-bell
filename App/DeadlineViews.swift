@@ -91,10 +91,7 @@ struct OwnDeadlineRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Menu("More actions", systemImage: "ellipsis") {
-                        Button("Edit\u{2026}") { model.editDeadline(mail) }
-                        if let deadline = mail.deadline, deadline.doneAt == nil { KeeperButtons(mail: mail, deadline: deadline) }
-                        Divider()
-                        Button("Delete\u{2026}") { isAskingToDelete = true }
+                        menuItems
                     }
                     .labelStyle(.iconOnly)
                     .menuStyle(.button)
@@ -107,7 +104,16 @@ struct OwnDeadlineRow: View {
                 if isAskingToDelete { question }
             }
         }
+        .contentShape(.rect)
+        .contextMenu { menuItems }
         .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private var menuItems: some View {
+        Button("Edit\u{2026}") { model.editDeadline(mail) }
+        if let deadline = mail.deadline, deadline.doneAt == nil { KeeperButtons(mail: mail, deadline: deadline) }
+        Divider()
+        Button("Delete\u{2026}") { isAskingToDelete = true }
     }
 
     private var isKeptElsewhere: Bool {
@@ -124,6 +130,7 @@ struct OwnDeadlineRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack {
+                Spacer()
                 Button("Cancel") { isAskingToDelete = false }
                     .keyboardShortcut(.cancelAction)
                 Button("Delete", role: .destructive) { model.deleteDeadline(mail) }

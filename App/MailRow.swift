@@ -38,6 +38,8 @@ struct MailRow: View {
             }
         }
         .background { OpenArea(item: mail.item, tip: showsSubject ? nil : mail.item.subject) }
+        .contentShape(.rect)
+        .contextMenu { MailMenuItems(mail: mail, isChoosingRule: $isChoosingRule) }
         .accessibilityElement(children: .contain)
     }
 
@@ -94,23 +96,44 @@ struct RowMark: View {
 struct DoneButton: View {
     let isDone: Bool
     let toggle: () -> Void
+    @State private var target: Bool?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let pause = Duration.milliseconds(300)
 
     private var title: LocalizedStringResource { isDone ? "Mark as not done" : "Mark as done" }
+    private var looksDone: Bool { target ?? isDone }
 
     var body: some View {
-        Button(action: toggle) {
-            Label { Text(title) } icon: { Image(systemName: isDone ? "checkmark.circle.fill" : "circle") }
-                .contentShape(.rect)
+        Button(action: change) {
+            Label { Text(title) } icon: {
+                Image(systemName: looksDone ? "checkmark.circle.fill" : "circle")
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .contentShape(.rect)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
         .font(.title3)
-        .foregroundStyle(isDone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+        .foregroundStyle(looksDone ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
         .help(Text(title))
+        .onChange(of: isDone) { target = nil }
+    }
+
+    private func change() {
+        guard target == nil else { return }
+        guard !reduceMotion else { return toggle() }
+        withAnimation(.snappy(duration: 0.2)) { target = !isDone }
+        Task {
+            try? await Task.sleep(for: Self.pause)
+            toggle()
+            try? await Task.sleep(for: Self.pause)
+            target = nil
+        }
     }
 }
 
-private struct MailActions: View {
+private struct MailMenuItems: View {
     let mail: MailWithDeadline
     @Binding var isChoosingRule: Bool
     @Environment(BellModel.self) private var model
@@ -118,26 +141,35 @@ private struct MailActions: View {
     private var item: MailItem { mail.item }
 
     var body: some View {
+        if model.canOpen(item.messageID) {
+            Button("Open in Mail") { model.open(item.messageID) }
+        }
+        if let deadline = mail.deadline, deadline.doneAt == nil, deadline.moment != nil {
+            KeeperButtons(mail: mail, deadline: deadline)
+        }
+        if item.verdict == .maybe {
+            Button("This is important") { model.choose(.important, for: item) }
+        }
+        TeacherButton(address: item.senderAddress)
+        Divider()
+        Button("Not important\u{2026}") { isChoosingRule = true }
+    }
+}
+
+private struct MailActions: View {
+    let mail: MailWithDeadline
+    @Binding var isChoosingRule: Bool
+
+    var body: some View {
         Menu("More actions", systemImage: "ellipsis") {
-            if model.canOpen(item.messageID) {
-                Button("Open in Mail") { model.open(item.messageID) }
-            }
-            if let deadline = mail.deadline, deadline.doneAt == nil, deadline.moment != nil {
-                KeeperButtons(mail: mail, deadline: deadline)
-            }
-            if item.verdict == .maybe {
-                Button("This is important") { model.choose(.important, for: item) }
-            }
-            TeacherButton(address: item.senderAddress)
-            Divider()
-            Button("Not important\u{2026}") { isChoosingRule = true }
+            MailMenuItems(mail: mail, isChoosingRule: $isChoosingRule)
         }
         .labelStyle(.iconOnly)
         .menuStyle(.button)
         .buttonStyle(.borderless)
         .menuIndicator(.hidden)
         .fixedSize()
-        .accessibilityLabel(Text("Actions for mail from \(item.displaySender)"))
+        .accessibilityLabel(Text("Actions for mail from \(mail.item.displaySender)"))
     }
 }
 
@@ -266,6 +298,7 @@ struct RulePicker: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
+                Spacer()
                 Button("Cancel") { isShown = false }
                     .keyboardShortcut(.cancelAction)
                 Button("Save") { save() }
