@@ -9,7 +9,7 @@ struct PopoverView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PopoverHeader(now: model.now, board: model.board, lastUpdated: model.lastUpdated)
+            PopoverHeader(now: model.now, lastUpdated: model.lastUpdated)
             Divider()
             ScrollView {
                 PopoverContent()
@@ -28,65 +28,50 @@ struct PopoverView: View {
 
 private struct PopoverHeader: View {
     let now: Date
-    let board: MailBoard
     let lastUpdated: Date?
+    @Environment(BellModel.self) private var model
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(spacing: 2) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
                     .font(.title3.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
-                if !board.dueSoon.isEmpty || !board.important.isEmpty { overview }
+                status
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            RefreshStatus(lastUpdated: lastUpdated, now: now)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-
-    private var overview: some View {
-        HStack(spacing: 6) {
-            if !board.dueSoon.isEmpty { Text("\(board.dueSoon.count) due soon") }
-            if !board.dueSoon.isEmpty, !board.important.isEmpty {
-                Text(verbatim: "\u{00B7}").accessibilityHidden(true)
-            }
-            if !board.important.isEmpty { Text("\(board.important.count) important") }
-        }
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-    }
-}
-
-private struct RefreshStatus: View {
-    let lastUpdated: Date?
-    let now: Date
-    @Environment(BellModel.self) private var model
-
-    var body: some View {
-        HStack(spacing: 6) {
+            Spacer(minLength: 8)
             if model.isRefreshing {
-                Text("Checking mail\u{2026}")
                 ProgressView()
                     .controlSize(.small)
+                    .frame(width: 28, height: 28)
                     .accessibilityHidden(true)
             } else {
-                if let lastUpdated { Text("Updated \(lastUpdated, format: format(lastUpdated))") }
                 Button("Refresh", systemImage: "arrow.clockwise") {
                     Task { await model.refresh(asking: true) }
                 }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
                 .keyboardShortcut("r")
                 .help("Refresh")
             }
+            Button("Add deadline", systemImage: "plus") { model.newDeadline() }
+                .keyboardShortcut("n")
+                .help("Add deadline")
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .fixedSize()
+        .buttonStyle(QuietIconStyle())
+        .padding(.leading, 16)
+        .padding(.trailing, 10)
+        .padding(.vertical, 10)
+    }
+
+    @ViewBuilder private var status: some View {
+        if model.isRefreshing {
+            Text("Checking mail\u{2026}")
+        } else if let lastUpdated {
+            Text("Updated \(lastUpdated, format: format(lastUpdated))")
+        }
     }
 
     private func format(_ date: Date) -> Date.FormatStyle {
@@ -102,6 +87,7 @@ struct PopoverContent: View {
             if model.couldNotSave {
                 NoticeLine(systemImage: "exclamationmark.triangle", text: "Your last change couldn\u{2019}t be saved.")
             }
+            if !model.setup.isFinished, model.phase != .starting { SetupReminder() }
             if model.phase != .ready, model.phase != .starting {
                 PhaseNotice(phase: model.phase)
             }
@@ -120,6 +106,18 @@ struct PopoverContent: View {
             if !model.board.done.isEmpty { FoldedSection(title: "Completed", mails: model.board.done) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct SetupReminder: View {
+    @Environment(BellModel.self) private var model
+
+    var body: some View {
+        HStack {
+            Label("Setup isn\u{2019}t finished yet", systemImage: "list.bullet.clipboard")
+            Spacer()
+            Button("Finish setup") { model.openSetup() }
+        }
     }
 }
 
@@ -214,8 +212,8 @@ private struct FoldedSection: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            .togglesOnClick($isOpen)
         }
+        .disclosureGroupStyle(QuietFoldStyle())
     }
 }
 
@@ -288,40 +286,23 @@ private struct PopoverFooter: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button("Open First Bell", systemImage: "macwindow") { model.show(.today) }
-                .labelStyle(.titleAndIcon)
-                .buttonStyle(.bordered)
-                .keyboardShortcut("o")
-            Spacer()
-            Button("Add deadline", systemImage: "plus") { model.newDeadline() }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                .keyboardShortcut("n")
-                .help("Add deadline")
-            Menu("More", systemImage: "ellipsis.circle") {
-                if !model.setup.isFinished {
-                    Button("Finish setup") { model.openSetup() }
-                    Divider()
-                }
-                Button("Settings\u{2026}") { openSettings.inFront() }
-                    .keyboardShortcut(",")
-                Button("Help") { model.openHelp() }
-                Divider()
-                Button("Quit First Bell") { NSApplication.shared.terminate(nil) }
-                    .keyboardShortcut("q")
-            }
-            .menuStyle(.button)
-            .buttonStyle(.borderless)
-            .menuIndicator(.hidden)
-            .foregroundStyle(.secondary)
-            .fixedSize()
-            .help("More")
+        Button("Open First Bell") { model.show(.today) }
+            .buttonStyle(MenuRowStyle())
+            .keyboardShortcut("o")
+            .padding(6)
+            .background { shortcuts }
+    }
+
+    private var shortcuts: some View {
+        Group {
+            Button("Settings\u{2026}") { openSettings.inFront() }
+                .keyboardShortcut(",")
+            Button("Quit First Bell") { NSApplication.shared.terminate(nil) }
+                .keyboardShortcut("q")
         }
-        .labelStyle(.iconOnly)
-        .imageScale(.large)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .opacity(0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

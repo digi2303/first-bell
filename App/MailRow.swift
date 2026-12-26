@@ -161,12 +161,13 @@ private struct MailActions: View {
     @Binding var isChoosingRule: Bool
 
     var body: some View {
-        Menu("More actions", systemImage: "ellipsis") {
+        Menu {
             MailMenuItems(mail: mail, isChoosingRule: $isChoosingRule)
+        } label: {
+            Label("More actions", systemImage: "ellipsis")
         }
-        .labelStyle(.iconOnly)
         .menuStyle(.button)
-        .buttonStyle(.borderless)
+        .buttonStyle(QuietIconStyle(size: 22))
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel(Text("Actions for mail from \(mail.item.displaySender)"))

@@ -90,12 +90,13 @@ struct OwnDeadlineRow: View {
                     Text("Added by you")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Menu("More actions", systemImage: "ellipsis") {
+                    Menu {
                         menuItems
+                    } label: {
+                        Label("More actions", systemImage: "ellipsis")
                     }
-                    .labelStyle(.iconOnly)
                     .menuStyle(.button)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(QuietIconStyle(size: 22))
                     .menuIndicator(.hidden)
                     .fixedSize()
                     .accessibilityLabel(Text("Actions for \(mail.item.subject)"))

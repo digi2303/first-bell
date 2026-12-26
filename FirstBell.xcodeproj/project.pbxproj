@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		03EF4936474BEEF74A7BB11A /* BriefRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67FFDC54739ACC38D99C4B8 /* BriefRunner.swift */; };
 		06B7E8AAB448F704A8998AD6 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD620668DB9222B626E6F6FD /* MainView.swift */; };
+		070CA86CBECA57AA36592650 /* QuietStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = D798CABDC048693A01676103 /* QuietStyles.swift */; };
 		10A6BD438EB8C793BD737A30 /* FirstBellWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 545261C2A8BE0327789E4FE5 /* FirstBellWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		122403B3A0E39C8515D99BA9 /* SkippedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */; };
 		1290B781E820BFCE32CA6C71 /* MailText.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD31DD00037EE264C7288E9E /* MailText.swift */; };
@@ -111,6 +112,7 @@
 		CD31DD00037EE264C7288E9E /* MailText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailText.swift; sourceTree = "<group>"; };
 		CFC0E4E8B7258907A2EBCFAC /* MailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailRow.swift; sourceTree = "<group>"; };
 		D76C3D50E845157215017900 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D798CABDC048693A01676103 /* QuietStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuietStyles.swift; sourceTree = "<group>"; };
 		D91D7650E147F22A57A6106A /* SetupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupModel.swift; sourceTree = "<group>"; };
 		D9AD96C55E6722DF21F6DD5C /* BellWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BellWidget.swift; sourceTree = "<group>"; };
 		DADDE4750C1AB2B13C2B7D98 /* SkippedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkippedView.swift; sourceTree = "<group>"; };
@@ -236,6 +238,7 @@
 				416F9A3FF4679B29C3368CA4 /* Notifier.swift */,
 				1DF6256F15AD2DE792D1ACEF /* PopoverView.swift */,
 				FD6F2D4C2477537AD6421FAE /* Previews.swift */,
+				D798CABDC048693A01676103 /* QuietStyles.swift */,
 				7F03E3AC42B2E846428D6994 /* RoleViews.swift */,
 				D76C3D50E845157215017900 /* SettingsView.swift */,
 				D91D7650E147F22A57A6106A /* SetupModel.swift */,
@@ -406,6 +409,7 @@
 				7571CD2C387EC2B3ABD120D9 /* Notifier.swift in Sources */,
 				78ED0E39121C0BAE7E9864E4 /* PopoverView.swift in Sources */,
 				CCFB91FD608C8A0BB6941DCE /* Previews.swift in Sources */,
+				070CA86CBECA57AA36592650 /* QuietStyles.swift in Sources */,
 				A61D29104977B61BC8CDEB0D /* RoleViews.swift in Sources */,
 				F83D78462FCE0D42ABEFF6B6 /* SettingsView.swift in Sources */,
 				726C6970309AC3C2C064BDCF /* SetupModel.swift in Sources */,

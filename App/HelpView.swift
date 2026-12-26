@@ -137,12 +137,7 @@ private struct TopicView: View {
             .padding(.vertical, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
-            Button { isOpen.toggle() } label: {
-                Text(topic.title)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
+            FoldTitle(title: Text(topic.title), isOpen: $isOpen)
         }
     }
 }

@@ -66,6 +66,7 @@ struct MainView: View {
         VStack(alignment: .leading, spacing: 10) {
             Button { openSettings.inFront() } label: { SidebarFooterLabel(title: "Settings\u{2026}", systemImage: "gearshape") }
             Button { model.openHelp() } label: { SidebarFooterLabel(title: "Help", systemImage: "questionmark.circle") }
+            Button { NSApplication.shared.terminate(nil) } label: { SidebarFooterLabel(title: "Quit First Bell", systemImage: "power") }
         }
         .buttonStyle(.borderless)
         .foregroundStyle(.primary)
@@ -240,8 +241,8 @@ private struct BriefCard: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            .togglesOnClick($isOpen)
         }
+        .disclosureGroupStyle(QuietFoldStyle())
         .padding(14)
         .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 10))
         .onChange(of: model.openBriefID) { _, id in
@@ -313,14 +314,6 @@ private struct BriefLine: View {
                     .accessibilityLabel(Text("Open in Mail"))
             }
         }
-    }
-}
-
-extension View {
-    func togglesOnClick(_ isOpen: Binding<Bool>) -> some View {
-        frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(.rect)
-            .onTapGesture { isOpen.wrappedValue.toggle() }
     }
 }
 

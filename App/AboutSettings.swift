@@ -100,7 +100,7 @@ private struct LicenseRow: View {
                 .font(.callout)
                 .textSelection(.enabled)
         } label: {
-            Text(verbatim: name).togglesOnClick($isOpen)
+            FoldTitle(title: Text(verbatim: name), isOpen: $isOpen)
         }
     }
 }

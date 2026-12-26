@@ -157,7 +157,7 @@ final class SetupTests: XCTestCase {
 
     func testWeeklyRecapOpensInHistory() {
         let app = launch("--history", language: "tr")
-        let recap = app.staticTexts["Haftal\u{0131}k \u{00F6}zet"].firstMatch
+        let recap = briefTitle("Haftal\u{0131}k \u{00F6}zet", in: app)
         XCTAssertTrue(recap.waitForExistence(timeout: 10))
         recap.click()
         XCTAssertTrue(app.staticTexts["Bu haftan\u{0131}n \u{00F6}nemli mailleri"].waitForExistence(timeout: 5))
@@ -165,6 +165,10 @@ final class SetupTests: XCTestCase {
         picture.name = "recap"
         picture.lifetime = .keepAlways
         add(picture)
+    }
+
+    private func briefTitle(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.disclosureTriangles.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
     private func choose(_ item: String, for title: String, in app: XCUIApplication) {
@@ -277,11 +281,12 @@ final class SetupTests: XCTestCase {
 
     func testSearchFindsMailInOldBriefs() {
         let app = launch("--history")
-        XCTAssertTrue(app.staticTexts["Weekly recap"].firstMatch.waitForExistence(timeout: 10))
+        let recap = briefTitle("Weekly recap", in: app)
+        XCTAssertTrue(recap.waitForExistence(timeout: 10))
         app.typeKey("f", modifierFlags: .command)
         app.typeText("bennett")
         XCTAssertTrue(app.staticTexts["Laura Bennett"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Weekly recap"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(recap.waitForNonExistence(timeout: 5))
         let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         picture.name = "search"
         picture.lifetime = .keepAlways
